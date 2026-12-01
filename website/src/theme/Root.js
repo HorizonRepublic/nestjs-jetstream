@@ -24,12 +24,21 @@ export default function Root({ children }) {
         "@type": "Organization",
         "@id": "https://nestjs-jetstream.horizon-republic.dev/#organization",
         "name": "Horizon Republic",
-        "url": "https://nestjs-jetstream.horizon-republic.dev"
+        "url": "https://nestjs-jetstream.horizon-republic.dev",
+        "logo": "https://nestjs-jetstream.horizon-republic.dev/img/favicon-512.png",
+        "sameAs": [
+          "https://github.com/HorizonRepublic"
+        ]
       },
       "website": {
         "@type": "WebSite",
         "@id": "https://nestjs-jetstream.horizon-republic.dev/#website",
-        "name": "@horizon-republic/nestjs-jetstream",
+        "name": "nestjs-jetstream",
+        "alternateName": [
+          "NestJS JetStream",
+          "@horizon-republic/nestjs-jetstream",
+          "nestjs-jetstream.horizon-republic.dev"
+        ],
         "description": "A NATS JetStream transport for NestJS microservices: durable events, broadcast, ordered delivery, RPC and dead letters.",
         "url": "https://nestjs-jetstream.horizon-republic.dev",
         "publisher": {
@@ -441,7 +450,7 @@ export default function Root({ children }) {
       '@type': 'WebPage',
       '@id': `${fullUrl}#webpage`,
       url: fullUrl,
-      name: contentData && contentData.headline ? contentData.headline : '@horizon-republic/nestjs-jetstream',
+      name: contentData && contentData.headline ? contentData.headline : 'nestjs-jetstream',
       description: contentData && contentData.description ? contentData.description : undefined,
       inLanguage: currentLocale || 'en-US',
       isPartOf: {
