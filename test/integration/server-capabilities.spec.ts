@@ -11,7 +11,7 @@ import { ConnectionProvider } from '../../src/connection/connection.provider';
 import { NatsCapability } from '../../src/connection/server-capabilities.types';
 import { EventBus } from '../../src/hooks';
 import { createTestApp, uniqueServiceName } from './helpers';
-import { startNatsContainer } from './nats-container';
+import { NATS_FLOOR_IMAGES, NATS_IMAGE, startNatsContainer } from './nats-container';
 
 @Controller()
 class EventsController {
@@ -22,12 +22,38 @@ class EventsController {
 describe('Server capabilities', () => {
   afterEach(vi.resetAllMocks);
 
-  it.each([
-    ['nats:2.12.6', 3, false],
-    ['nats:2.15.3', 5, true],
-  ])('should read the API level of %s', async (image, level, recurring) => {
-    // Given
-    const { container, port } = await startNatsContainer(image);
+  it.each([[NATS_FLOOR_IMAGES.apiLevel3, 3, false]])(
+    'should read the API level of %s',
+    async (image, level, recurring) => {
+      // Given
+      const { container, port } = await startNatsContainer(image);
+      const sut = new ConnectionProvider(
+        { name: faker.lorem.word(), servers: [`nats://localhost:${port}`] },
+        createMock<EventBus>(),
+      );
+
+      try {
+        // When
+        const capabilities = await sut.getCapabilities();
+
+        // Then
+        expect(capabilities.apiLevel).toBe(level);
+        expect(capabilities.supports(NatsCapability.RecurringSchedules)).toBe(recurring);
+      } finally {
+        try {
+          await sut.shutdown();
+        } finally {
+          await container.stop();
+        }
+      }
+    },
+  );
+});
+
+describe('The CI server image', () => {
+  it('should support every capability the transport gates', async () => {
+    // Given the image every other suite runs
+    const { container, port } = await startNatsContainer(NATS_IMAGE);
     const sut = new ConnectionProvider(
       { name: faker.lorem.word(), servers: [`nats://localhost:${port}`] },
       createMock<EventBus>(),
@@ -37,9 +63,13 @@ describe('Server capabilities', () => {
       // When
       const capabilities = await sut.getCapabilities();
 
-      // Then
-      expect(capabilities.apiLevel).toBe(level);
-      expect(capabilities.supports(NatsCapability.RecurringSchedules)).toBe(recurring);
+      // Then: no feature is gated off on the server the suites trust
+      for (const capability of Object.values(NatsCapability)) {
+        expect({ capability, supported: capabilities.supports(capability) }).toEqual({
+          capability,
+          supported: true,
+        });
+      }
     } finally {
       try {
         await sut.shutdown();
@@ -53,7 +83,7 @@ describe('Server capabilities', () => {
 describe('Server capability gates on real servers', () => {
   it('should refuse to provision message TTL on NATS 2.10, which ignores it', async () => {
     // Given
-    const { container, port } = await startNatsContainer('nats:2.10');
+    const { container, port } = await startNatsContainer(NATS_FLOOR_IMAGES.noApiLevel);
 
     try {
       // When / Then
@@ -70,7 +100,7 @@ describe('Server capability gates on real servers', () => {
 
   it('should refuse scheduleAt() on NATS 2.11, which stores the holder and never fires it', async () => {
     // Given
-    const { container, port } = await startNatsContainer('nats:2.11.0');
+    const { container, port } = await startNatsContainer(NATS_FLOOR_IMAGES.apiLevel1);
     const service = uniqueServiceName();
 
     try {

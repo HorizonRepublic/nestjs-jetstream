@@ -28,7 +28,7 @@ import {
   uniqueServiceName,
   waitForCondition,
 } from './helpers';
-import { startNatsContainer } from './nats-container';
+import { NATS_FLOOR_IMAGES, startNatsContainer } from './nats-container';
 
 @Controller()
 class OrdersController {
@@ -266,7 +266,7 @@ describe('Stream discard policy on the oldest supported server', () => {
   let serviceName: string;
 
   beforeAll(async () => {
-    ({ container, port } = await startNatsContainer('nats:2.10'));
+    ({ container, port } = await startNatsContainer(NATS_FLOOR_IMAGES.noApiLevel));
     nc = await createNatsConnection(port);
   });
 

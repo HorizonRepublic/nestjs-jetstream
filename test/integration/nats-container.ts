@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { jetstreamManager } from '@nats-io/jetstream';
 import { connect } from '@nats-io/transport-node';
 
@@ -8,8 +10,30 @@ import {
   StartedTestContainer,
   Wait,
 } from 'testcontainers';
+import { parse } from 'yaml';
 
-export const NATS_IMAGE = 'nats:2.15.3';
+interface ComposeFile {
+  services: Record<string, { image: string }>;
+}
+
+const compose = parse(
+  readFileSync(new URL('../../docker-compose.yaml', import.meta.url), 'utf8'),
+) as ComposeFile;
+
+const composedImage = compose.services['nats']?.image;
+
+if (composedImage === undefined)
+  throw new Error('docker-compose.yaml must define services.nats.image');
+
+/** The image every suite runs; docker-compose.yaml holds it, so Renovate bumps one place. */
+export const NATS_IMAGE: string = composedImage;
+
+/** Older servers the capability gates are checked against, oldest first. */
+export const NATS_FLOOR_IMAGES = {
+  noApiLevel: 'nats:2.10',
+  apiLevel1: 'nats:2.11.0',
+  apiLevel3: 'nats:2.12.6',
+} as const;
 
 export interface NatsContainerResult {
   container: StartedTestContainer;

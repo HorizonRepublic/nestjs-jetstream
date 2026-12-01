@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { DocsFacts } from '../../tools/docs/docs-facts.mjs';
+import { NATS_IMAGE } from '../integration/nats-container';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -109,6 +110,10 @@ describe(DocsFacts, () => {
       for (const [key, value] of Object.entries(expected)) {
         expect({ key, value: sut.get(key) }).toEqual({ key, value });
       }
+    });
+
+    it('runs the test suites on the docker-compose image', () => {
+      expect(NATS_IMAGE).toBe(sut.get('nats.image'));
     });
 
     it('throws on an unknown fact', () => {

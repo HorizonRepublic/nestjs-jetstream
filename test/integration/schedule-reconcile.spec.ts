@@ -16,7 +16,7 @@ import {
   uniqueServiceName,
   waitForCondition,
 } from './helpers';
-import { startNatsContainer } from './nats-container';
+import { NATS_FLOOR_IMAGES, startNatsContainer } from './nats-container';
 
 interface TickCounter {
   ticks: number;
@@ -134,7 +134,7 @@ describe('Schedule reconcile', () => {
 describe('Schedule reconcile on NATS 2.12', () => {
   it('should refuse to start, naming the requirement', async () => {
     // Given
-    const { container, port } = await startNatsContainer('nats:2.12.6');
+    const { container, port } = await startNatsContainer(NATS_FLOOR_IMAGES.apiLevel3);
     const service = uniqueServiceName();
 
     try {
