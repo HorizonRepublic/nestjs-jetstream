@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Record Builder"
-title: "JetstreamRecordBuilder: Headers, Message IDs & Deduplication"
-description: "Build NestJS NATS messages with custom headers, deterministic message IDs for publish-side deduplication, and per-request RPC timeouts."
+title: "JetstreamRecordBuilder: Headers & Dedup"
+description: "Build NestJS NATS messages with custom headers, deterministic message IDs for JetStream publish deduplication, and per-request RPC timeouts."
 schema:
   type: Article
-  headline: "JetstreamRecordBuilder: Headers, Message IDs & Deduplication"
-  description: "Build NestJS NATS messages with custom headers, deterministic message IDs for publish-side deduplication, and per-request RPC timeouts."
+  headline: "JetstreamRecordBuilder: Headers & Dedup"
+  description: "Build NestJS NATS messages with custom headers, deterministic message IDs for JetStream publish deduplication, and per-request RPC timeouts."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Record Builder & Deduplication

@@ -1,13 +1,13 @@
 ---
 sidebar_label: "Upgrading"
-title: "Upgrading NestJS JetStream between major versions"
-description: "What changes when you upgrade @horizon-republic/nestjs-jetstream, release by release: renamed options, changed defaults, and how to keep the previous behaviour."
+title: "Upgrading NestJS JetStream Versions"
+description: "What to change when you upgrade @horizon-republic/nestjs-jetstream, release by release: renamed options, changed defaults, keeping old behaviour."
 schema:
   type: Article
-  headline: "Upgrading NestJS JetStream between major versions"
-  description: "Renamed options, changed defaults and how to keep the previous behaviour, release by release."
+  headline: "Upgrading NestJS JetStream Versions"
+  description: "What to change when you upgrade @horizon-republic/nestjs-jetstream, release by release: renamed options, changed defaults, keeping old behaviour."
   datePublished: "2026-10-23"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Upgrading

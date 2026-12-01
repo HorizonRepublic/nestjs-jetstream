@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Prometheus Metrics"
-title: "Prometheus Metrics: NestJS JetStream Transport"
-description: "Built-in Prometheus metrics for NATS JetStream transport: throughput, handler latency, consumer lag, dead letters, and publish errors. Zero-config integration with @willsoto/nestjs-prometheus."
+title: "Prometheus Metrics for NATS JetStream"
+description: "Built-in Prometheus metrics for NestJS on NATS JetStream: throughput, handler latency, consumer lag, dead letters and publish errors, with PromQL examples."
 schema:
   type: Article
-  headline: "Prometheus Metrics: NestJS JetStream Transport"
-  description: "Built-in Prometheus metrics for NATS JetStream transport: throughput, handler latency, consumer lag, dead letters, and publish errors."
+  headline: "Prometheus Metrics for NATS JetStream"
+  description: "Built-in Prometheus metrics for NestJS on NATS JetStream: throughput, handler latency, consumer lag, dead letters and publish errors, with PromQL examples."
   datePublished: "2026-05-27"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Prometheus Metrics

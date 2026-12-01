@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 sidebar_label: "Bring Your Own Infrastructure"
-title: "Bring Your Own Infrastructure (bind-only mode): NestJS JetStream"
-description: "Bind NestJS JetStream to externally managed NATS streams and consumers provisioned by Terraform, ArgoCD, or a platform team. No auto-provisioning."
+title: "Bring Your Own JetStream Infrastructure"
+description: "Bind NestJS JetStream to NATS streams and consumers provisioned by Terraform, ArgoCD or a platform team: manual management mode, no auto-provisioning."
 schema:
   type: Article
-  headline: "Bring Your Own Infrastructure (bind-only mode)"
-  description: "Bind NestJS JetStream to externally managed NATS streams and consumers provisioned by Terraform, ArgoCD, or a platform team."
+  headline: "Bring Your Own JetStream Infrastructure"
+  description: "Bind NestJS JetStream to NATS streams and consumers provisioned by Terraform, ArgoCD or a platform team: manual management mode, no auto-provisioning."
   datePublished: "2026-06-12"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Bring Your Own Infrastructure (bind-only mode)

@@ -2,14 +2,14 @@
 slug: /
 sidebar_position: 1
 sidebar_label: "Introduction"
-title: "NestJS NATS Transport with JetStream: Introduction"
-description: "A NestJS NATS microservice transport backed by JetStream: durable events, broadcast, ordered delivery, RPC, and dead letter queues."
+title: "NestJS NATS JetStream Transport"
+description: "A NestJS microservice transport for NATS JetStream: durable workqueue events, broadcast, ordered delivery, Core or JetStream RPC and dead letter queues."
 schema:
   type: Article
-  headline: "NestJS NATS Transport with JetStream: Introduction"
-  description: "A NestJS NATS microservice transport backed by JetStream: durable events, broadcast, ordered delivery, RPC, and dead letter queues."
+  headline: "NestJS NATS JetStream Transport"
+  description: "A NestJS microservice transport for NATS JetStream: durable workqueue events, broadcast, ordered delivery, Core or JetStream RPC and dead letter queues."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # What do you need right now?

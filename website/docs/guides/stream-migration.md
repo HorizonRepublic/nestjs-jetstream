@@ -1,14 +1,14 @@
 ---
 sidebar_position: 4
 sidebar_label: "Stream Migration"
-title: "How to migrate immutable stream properties: NestJS JetStream"
-description: "Safely change immutable NATS JetStream stream properties (storage, retention) without losing messages, via automatic blue-green sourcing."
+title: "JetStream Stream Migration (Blue-Green)"
+description: "Change immutable NATS JetStream stream properties such as storage or retention without losing messages, via automatic blue-green sourcing and a lock."
 schema:
   type: Article
-  headline: "How to migrate immutable stream properties"
-  description: "Safely change immutable stream properties without losing messages via blue-green sourcing."
+  headline: "JetStream Stream Migration (Blue-Green)"
+  description: "Change immutable NATS JetStream stream properties such as storage or retention without losing messages, via automatic blue-green sourcing and a lock."
   datePublished: "2026-04-02"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # How to migrate immutable stream properties

@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Dead Letter Queue"
-title: "How to configure a Dead Letter Queue: NestJS JetStream"
-description: "Capture NestJS NATS JetStream messages that exhaust all delivery attempts: via a built-in DLQ stream with tracking headers or an onDeadLetter callback."
+title: "Dead Letter Queue for NestJS JetStream"
+description: "Capture NATS JetStream messages that exhaust every retry in a DLQ stream with tracking headers or an onDeadLetter callback, then redrive or purge them."
 schema:
   type: Article
-  headline: "How to configure a Dead Letter Queue"
-  description: "Capture NestJS NATS JetStream messages that exhaust all delivery attempts via a DLQ stream or onDeadLetter callback."
+  headline: "Dead Letter Queue for NestJS JetStream"
+  description: "Capture NATS JetStream messages that exhaust every retry in a DLQ stream with tracking headers or an onDeadLetter callback, then redrive or purge them."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # How to configure a Dead Letter Queue

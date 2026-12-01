@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Broadcast Events"
-title: "Broadcast Events: NestJS JetStream Fan-Out Delivery"
-description: "Fan-out NATS JetStream events to every NestJS service instance via per-service durable consumers on a shared broadcast stream."
+title: "Broadcast Events: NATS JetStream Fan-Out"
+description: "Fan out NATS JetStream events to every NestJS service that subscribes, through per-service durable consumers on one shared broadcast stream."
 schema:
   type: Article
-  headline: "Broadcast Events: NestJS JetStream Fan-Out Delivery"
-  description: "Fan-out NATS JetStream events to every NestJS service instance via per-service durable consumers on a shared broadcast stream."
+  headline: "Broadcast Events: NATS JetStream Fan-Out"
+  description: "Fan out NATS JetStream events to every NestJS service that subscribes, through per-service durable consumers on one shared broadcast stream."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Broadcast Events

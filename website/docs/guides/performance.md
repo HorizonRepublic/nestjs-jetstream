@@ -1,13 +1,14 @@
 ---
 sidebar_position: 6
-title: "Performance Tuning"
-description: "Tune ackWait, maxAckPending, batch sizes, and ack extension for high-throughput workloads."
+sidebar_label: "Performance Tuning"
+title: "NestJS JetStream Performance Tuning"
+description: "Tune NestJS JetStream throughput: max_ack_pending, ack_wait, concurrency, prefetch batch sizes and ack extension for long-running or high-volume handlers."
 schema:
   type: Article
-  headline: "Performance Tuning"
-  description: "Tune ackWait, maxAckPending, batch sizes, and ack extension for high-throughput workloads."
+  headline: "NestJS JetStream Performance Tuning"
+  description: "Tune NestJS JetStream throughput: max_ack_pending, ack_wait, concurrency, prefetch batch sizes and ack extension for long-running or high-volume handlers."
   datePublished: "2026-03-26"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Performance Tuning

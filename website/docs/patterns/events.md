@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Events (Workqueue)"
-title: "Workqueue Events: NestJS JetStream At-Least-Once Delivery"
-description: "NestJS NATS JetStream workqueue events with at-least-once delivery, automatic retry, publish-side deduplication, and dead letter handling."
+title: "Workqueue Events in NestJS JetStream"
+description: "NestJS NATS JetStream workqueue events: at-least-once delivery to one replica, paced retries, publish-side deduplication and dead letter handling."
 schema:
   type: Article
-  headline: "Workqueue Events: NestJS JetStream At-Least-Once Delivery"
-  description: "NestJS NATS JetStream workqueue events with at-least-once delivery, automatic retry, publish-side deduplication, and dead letter handling."
+  headline: "Workqueue Events in NestJS JetStream"
+  description: "NestJS NATS JetStream workqueue events: at-least-once delivery to one replica, paced retries, publish-side deduplication and dead letter handling."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Events (Workqueue)

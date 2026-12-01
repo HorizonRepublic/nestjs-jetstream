@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Installation"
-title: Installation
-description: Install the package, set up NATS with Docker, and configure peer dependencies.
+title: "Install NestJS JetStream with NATS"
+description: "Install the NestJS NATS JetStream transport, run NATS with Docker, line up peer dependencies, and check the NestJS, Node.js and NATS versions CI tests."
 schema:
   type: Article
-  headline: "Installation"
-  description: "Install the package, set up NATS with Docker, and configure peer dependencies."
+  headline: "Install NestJS JetStream with NATS"
+  description: "Install the NestJS NATS JetStream transport, run NATS with Docker, line up peer dependencies, and check the NestJS, Node.js and NATS versions CI tests."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # Installation

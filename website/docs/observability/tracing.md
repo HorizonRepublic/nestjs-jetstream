@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Distributed Tracing"
-title: "Distributed Tracing: NestJS JetStream Transport"
-description: "Built-in W3C Trace Context propagation and OpenTelemetry spans for every publish, consume, and RPC round-trip. Works zero-config with Sentry, Datadog, Jaeger, Tempo, Honeycomb, and any OTel-compatible APM."
+title: "OpenTelemetry Tracing for NATS JetStream"
+description: "W3C Trace Context propagation and OpenTelemetry spans for every NATS publish, consume and RPC round-trip in NestJS, for any OTel-compatible APM backend."
 schema:
   type: Article
-  headline: "Distributed Tracing: NestJS JetStream Transport"
-  description: "Built-in W3C Trace Context propagation and OpenTelemetry spans for every publish, consume, and RPC round-trip."
+  headline: "OpenTelemetry Tracing for NATS JetStream"
+  description: "W3C Trace Context propagation and OpenTelemetry spans for every NATS publish, consume and RPC round-trip in NestJS, for any OTel-compatible APM backend."
   datePublished: "2026-04-24"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Distributed Tracing

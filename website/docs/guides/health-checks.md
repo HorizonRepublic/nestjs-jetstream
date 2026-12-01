@@ -1,14 +1,14 @@
 ---
 sidebar_position: 3
 sidebar_label: "Health Checks"
-title: "How to expose health checks: NestJS JetStream"
-description: "Expose NATS connection status, RTT latency and consumer health as a Kubernetes readiness probe with the JetstreamHealthIndicator, with or without @nestjs/terminus."
+title: "NATS JetStream Health Checks for NestJS"
+description: "Expose NATS connection status, RTT and consumer health as a Kubernetes readiness probe with JetstreamHealthIndicator, with or without @nestjs/terminus."
 schema:
   type: Article
-  headline: "How to expose health checks for NATS JetStream"
-  description: "Expose NATS connection status, RTT latency and consumer health as a Kubernetes readiness probe using JetstreamHealthIndicator."
+  headline: "NATS JetStream Health Checks for NestJS"
+  description: "Expose NATS connection status, RTT and consumer health as a Kubernetes readiness probe with JetstreamHealthIndicator, with or without @nestjs/terminus."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # How to expose health checks

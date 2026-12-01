@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Overview"
-title: "Scheduling and expiry in NestJS JetStream: which tool to use"
-description: "Delayed events, one-shot and recurring schedules, and per-message TTL in NestJS on NATS JetStream: which API fits which job, and the NATS version each one needs."
+title: "NATS JetStream Scheduling Overview"
+description: "Delayed events, one-shot and cron schedules, and per-message TTL in NestJS on NATS JetStream: which API fits which job and the NATS version it needs."
 schema:
   type: Article
-  headline: "Scheduling and expiry in NestJS JetStream: which tool to use"
-  description: "Delayed events, one-shot and recurring schedules, and per-message TTL on NATS JetStream."
+  headline: "NATS JetStream Scheduling Overview"
+  description: "Delayed events, one-shot and cron schedules, and per-message TTL in NestJS on NATS JetStream: which API fits which job and the NATS version it needs."
   datePublished: "2026-10-23"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # Scheduling and expiry

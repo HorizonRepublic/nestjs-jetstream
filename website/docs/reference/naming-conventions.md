@@ -1,13 +1,14 @@
 ---
 sidebar_position: 1
-title: Naming Conventions
-description: "Stream, consumer, and subject naming patterns derived from the service name."
+sidebar_label: "Naming Conventions"
+title: "JetStream Stream & Consumer Naming"
+description: "How NestJS JetStream derives NATS stream, consumer and subject names from the service name, per stream kind, and how custom names override them."
 schema:
   type: Article
-  headline: Naming Conventions
-  description: "Stream, consumer, and subject naming patterns derived from the service name."
+  headline: "JetStream Stream & Consumer Naming"
+  description: "How NestJS JetStream derives NATS stream, consumer and subject names from the service name, per stream kind, and how custom names override them."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Naming Conventions

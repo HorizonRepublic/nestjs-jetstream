@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Default Configs"
-title: "Default Stream & Consumer Configs for NATS JetStream"
-description: "Default stream, consumer, and connection settings for every NestJS JetStream StreamKind (event, broadcast, ordered, command, schedule, DLQ)."
+title: "Default JetStream Stream & Consumer Configs"
+description: "Default stream, consumer and connection settings for every NestJS JetStream kind: events, broadcast, ordered, commands, schedules and the DLQ stream."
 schema:
   type: Article
-  headline: "Default Stream & Consumer Configs for NATS JetStream"
-  description: "Default stream, consumer, and connection settings for every NestJS JetStream StreamKind (event, broadcast, ordered, command, schedule, DLQ)."
+  headline: "Default JetStream Stream & Consumer Configs"
+  description: "Default stream, consumer and connection settings for every NestJS JetStream kind: events, broadcast, ordered, commands, schedules and the DLQ stream."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Default Configs

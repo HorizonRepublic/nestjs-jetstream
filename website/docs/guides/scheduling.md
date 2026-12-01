@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Delayed messages"
-title: "How to schedule delayed messages: NestJS JetStream (NATS 2.12)"
-description: "One-shot delayed NestJS NATS JetStream message delivery via the Nats-Schedule header (NATS 2.12, ADR-51). Replace Bull or Agenda for simple delayed jobs."
+title: "Delayed Messages with NATS JetStream"
+description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS 2.12): scheduleAt(), the stream flag, max_age limits and caveats."
 schema:
   type: Article
-  headline: "How to schedule delayed messages with NestJS JetStream"
-  description: "One-shot delayed message delivery via the Nats-Schedule header (NATS 2.12, ADR-51)."
+  headline: "Delayed Messages with NATS JetStream"
+  description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS 2.12): scheduleAt(), the stream flag, max_age limits and caveats."
   datePublished: "2026-04-01"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # How to schedule delayed messages

@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 sidebar_label: "Errors"
-title: "Errors: Typed Errors Thrown by the Transport"
-description: "Every error class the NestJS JetStream transport throws or rejects with, the reason values each one carries, and how to catch them by area or by exact cause."
+title: "NestJS JetStream Error Reference"
+description: "Every typed error the NestJS JetStream transport throws or rejects with, the reason values each carries, and how to catch them by area or exact cause."
 schema:
   type: Article
-  headline: "Errors: Typed Errors Thrown by the Transport"
-  description: "Typed error classes, their reason values, and how to catch them."
+  headline: "NestJS JetStream Error Reference"
+  description: "Every typed error the NestJS JetStream transport throws or rejects with, the reason values each carries, and how to catch them by area or exact cause."
   datePublished: "2026-10-27"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Errors

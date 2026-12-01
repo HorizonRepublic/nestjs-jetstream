@@ -1,14 +1,14 @@
 ---
 sidebar_position: 4
 sidebar_label: "Message TTL"
-title: "How to set per-message TTL: NestJS JetStream"
-description: "Set individual NATS JetStream message expiration via the Nats-TTL header (NATS 2.11, ADR-43), independent of the stream's max_age."
+title: "Per-Message TTL in NATS JetStream"
+description: "Expire individual NATS JetStream messages with the Nats-TTL header from NestJS: ttl() on the record builder, allow_msg_ttl, max_age and NATS 2.11."
 schema:
   type: Article
-  headline: "How to set per-message TTL on NATS JetStream messages"
-  description: "Set individual message expiration via the Nats-TTL header (NATS 2.11, ADR-43)."
+  headline: "Per-Message TTL in NATS JetStream"
+  description: "Expire individual NATS JetStream messages with the Nats-TTL header from NestJS: ttl() on the record builder, allow_msg_ttl, max_age and NATS 2.11."
   datePublished: "2026-04-02"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # How to set per-message TTL

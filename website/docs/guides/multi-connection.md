@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 sidebar_label: "Multiple connections"
-title: "Multiple NATS connections in one NestJS service"
-description: "Connect one NestJS service to several NATS clusters with named connections: per-cluster handlers and clients, critical versus degradable connections, health, and shutdown."
+title: "Multiple NATS Connections in NestJS"
+description: "Connect one NestJS service to several NATS clusters with named connections: per-cluster handlers and clients, critical connections, health, shutdown."
 schema:
   type: Article
-  headline: "Multiple NATS connections in one NestJS service"
-  description: "Named NATS connections in NestJS JetStream: configuration, handler binding, criticality, health, and shutdown."
+  headline: "Multiple NATS Connections in NestJS"
+  description: "Connect one NestJS service to several NATS clusters with named connections: per-cluster handlers and clients, critical connections, health, shutdown."
   datePublished: "2026-08-03"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Multiple NATS connections in one service

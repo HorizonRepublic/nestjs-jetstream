@@ -1,13 +1,14 @@
 ---
 sidebar_position: 5
-title: "Graceful Shutdown"
-description: "Automatic shutdown handling: consumption stops, handlers already running finish and settle, then the NATS connection drains."
+sidebar_label: "Graceful Shutdown"
+title: "Graceful Shutdown for NestJS NATS"
+description: "How NestJS JetStream shuts down without losing messages: consumption stops, running handlers finish and settle, then each NATS connection drains."
 schema:
   type: Article
-  headline: "Graceful Shutdown"
-  description: "Automatic shutdown handling: consumption stops, handlers already running finish and settle, then the NATS connection drains."
+  headline: "Graceful Shutdown for NestJS NATS"
+  description: "How NestJS JetStream shuts down without losing messages: consumption stops, running handlers finish and settle, then each NATS connection drains."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Graceful Shutdown

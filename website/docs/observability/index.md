@@ -1,14 +1,14 @@
 ---
 sidebar_position: 0
 sidebar_label: "Overview"
-title: "Observability: NestJS JetStream Transport"
-description: "Built-in distributed tracing and Prometheus metrics for NATS JetStream. Trace individual messages end-to-end across services, and alert on aggregate health from a single /metrics endpoint."
+title: "Observability for NestJS NATS JetStream"
+description: "Built-in OpenTelemetry tracing and Prometheus metrics for NestJS on NATS JetStream: what each answers, what it costs when off, and how to enable both."
 schema:
   type: Article
-  headline: "Observability: NestJS JetStream Transport"
-  description: "Distributed tracing and Prometheus metrics built into the transport. Zero-config integration with OpenTelemetry SDKs and Prometheus client exporters."
+  headline: "Observability for NestJS NATS JetStream"
+  description: "Built-in OpenTelemetry tracing and Prometheus metrics for NestJS on NATS JetStream: what each answers, what it costs when off, and how to enable both."
   datePublished: "2026-05-27"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # Observability

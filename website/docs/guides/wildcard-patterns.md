@@ -1,13 +1,13 @@
 ---
 sidebar_label: "Wildcard Patterns"
-title: "Wildcard Patterns: NATS * and > Subjects in NestJS Handlers"
-description: "Handle many NATS subjects with one NestJS handler using * and > wildcards in @EventPattern and @MessagePattern, with exact-match precedence and startup validation."
+title: "NATS Wildcard Patterns in NestJS Handlers"
+description: "Serve many NATS subjects from one NestJS handler with * and > wildcards in @EventPattern and @MessagePattern, exact-match precedence and validation."
 schema:
   type: Article
-  headline: "Wildcard Patterns: NATS * and > Subjects in NestJS Handlers"
-  description: "Handle many NATS subjects with one NestJS handler using * and > wildcards, with exact-match precedence and startup validation."
+  headline: "NATS Wildcard Patterns in NestJS Handlers"
+  description: "Serve many NATS subjects from one NestJS handler with * and > wildcards in @EventPattern and @MessagePattern, exact-match precedence and validation."
   datePublished: "2026-11-02"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Wildcard Patterns

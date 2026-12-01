@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Quick Start"
-title: Quick Start
-description: "Complete working example in four steps: register, connect, handle, and send."
+title: "NestJS NATS JetStream Quick Start"
+description: "A working NestJS service on NATS JetStream in four steps: register the module, connect the transport, define event and RPC handlers, send messages."
 schema:
   type: Article
-  headline: "Quick Start"
-  description: "Complete working example in four steps: register the module, connect the transport, define handlers, and send messages."
+  headline: "NestJS NATS JetStream Quick Start"
+  description: "A working NestJS service on NATS JetStream in four steps: register the module, connect the transport, define event and RPC handlers, send messages."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-29"
+  dateModified: "2026-12-01"
 ---
 
 # Quick Start

@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Handler Context"
-title: "RpcContext: Handler Context & Message Settlement"
-description: "Access JetStream metadata and control ack, retry, and terminate actions in NestJS message handlers via RpcContext."
+title: "RpcContext and Message Settlement"
+description: "Read JetStream metadata, headers and subjects in NestJS handlers through RpcContext, and control ack, retry and terminate settlement per message."
 schema:
   type: Article
-  headline: "RpcContext: Handler Context & Message Settlement"
-  description: "Access JetStream metadata and control ack, retry, and terminate actions in NestJS message handlers via RpcContext."
+  headline: "RpcContext and Message Settlement"
+  description: "Read JetStream metadata, headers and subjects in NestJS handlers through RpcContext, and control ack, retry and terminate settlement per message."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-29"
+  dateModified: "2026-12-01"
 ---
 
 # Handler Context

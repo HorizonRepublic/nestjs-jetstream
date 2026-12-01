@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "RPC (Request/Reply)"
-title: "NestJS NATS RPC: Core vs JetStream Request/Reply"
-description: "Synchronous NestJS NATS request-reply in Core NATS or JetStream mode, with timeout handling, error serialization, and per-request overrides."
+title: "NestJS NATS RPC: Core vs JetStream"
+description: "Request/reply between NestJS services over NATS in Core or JetStream mode, with timeouts, error serialization, reconnects and per-request overrides."
 schema:
   type: Article
-  headline: "NestJS NATS RPC: Core vs JetStream Request/Reply"
-  description: "Synchronous NestJS NATS request-reply in Core NATS or JetStream mode, with timeout handling, error serialization, and per-request overrides."
+  headline: "NestJS NATS RPC: Core vs JetStream"
+  description: "Request/reply between NestJS services over NATS in Core or JetStream mode, with timeouts, error serialization, reconnects and per-request overrides."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # RPC (Request/Reply)
