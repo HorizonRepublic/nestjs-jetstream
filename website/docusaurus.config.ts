@@ -92,11 +92,14 @@ const config: Config = {
             },
           },
         ]),
-    { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/img/favicon.svg' } },
-    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/img/favicon-48.png' } },
-    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/img/favicon-96.png' } },
-    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/img/favicon-192.png' } },
-    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/img/favicon-512.png' } },
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16.png' } },
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' } },
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon-48.png' } },
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon-96.png' } },
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192.png' } },
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/favicon-512.png' } },
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' } },
+    { tagName: 'link', attributes: { rel: 'shortcut icon', type: 'image/x-icon', href: '/favicon.ico' } },
     {
       tagName: 'link',
       attributes: {
@@ -106,7 +109,7 @@ const config: Config = {
         href: 'https://github.com/HorizonRepublic/nestjs-jetstream/releases.atom',
       },
     },
-    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png' } },
+    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' } },
     {
       tagName: 'script',
       attributes: { type: 'application/ld+json' },
@@ -118,7 +121,7 @@ const config: Config = {
             '@id': `${SITE_URL}/#organization`,
             name: 'Horizon Republic',
             url: SITE_URL,
-            logo: `${SITE_URL}/img/favicon-512.png`,
+            logo: `${SITE_URL}/favicon-512.png`,
             sameAs: ['https://github.com/HorizonRepublic'],
           },
           {
