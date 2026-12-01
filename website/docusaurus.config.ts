@@ -5,7 +5,7 @@ import npm2yarn from '@docusaurus/remark-plugin-npm2yarn';
 import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
 
 const config: Config = {
-  title: '@horizon-republic/nestjs-jetstream',
+  title: 'nestjs-jetstream',
   tagline: 'Durable events, broadcast, ordered delivery and RPC for NestJS, backed by NATS JetStream',
   favicon: 'favicon.ico',
   url: 'https://nestjs-jetstream.horizon-republic.dev',
@@ -14,6 +14,7 @@ const config: Config = {
   projectName: 'nestjs-jetstream',
   trailingSlash: false,
   onBrokenLinks: 'throw',
+  baseUrlIssueBanner: false,
   markdown: {
     mermaid: true,
     hooks: { onBrokenMarkdownLinks: 'throw' },
@@ -35,11 +36,9 @@ const config: Config = {
         blog: false,
         theme: { customCss: './src/css/custom.css' },
         sitemap: {
-          // priority/changefreq are mostly ignored by Google. lastmod is the
-          // signal that actually moves the needle, pulled from git for each doc.
           lastmod: 'date',
-          changefreq: 'weekly',
-          priority: 0.5,
+          changefreq: null,
+          priority: null,
           filename: 'sitemap.xml',
           // The generated API reference carries `noindex` and the plugin drops
           // those on its own; /404 has no such tag and has to be named. Category
@@ -73,12 +72,15 @@ const config: Config = {
             '@id': '${DOCUSAURUS_CONFIG_URL}/#organization',
             name: 'Horizon Republic',
             url: '${DOCUSAURUS_CONFIG_URL}',
+            logo: '${DOCUSAURUS_CONFIG_URL}/img/favicon-512.png',
+            sameAs: ['https://github.com/HorizonRepublic'],
           },
           // WebPage.isPartOf references this @id on every route.
           website: {
             '@type': 'WebSite',
             '@id': '${DOCUSAURUS_CONFIG_URL}/#website',
-            name: '@horizon-republic/nestjs-jetstream',
+            name: 'nestjs-jetstream',
+            alternateName: ['NestJS JetStream', '@horizon-republic/nestjs-jetstream', 'nestjs-jetstream.horizon-republic.dev'],
             description:
               'A NATS JetStream transport for NestJS microservices: durable events, broadcast, ordered delivery, RPC and dead letters.',
             url: '${DOCUSAURUS_CONFIG_URL}',
@@ -136,14 +138,8 @@ const config: Config = {
     image: 'img/og-image.png',
     metadata: [
       { name: 'google-site-verification', content: 'wuC1grxtPowMVSi5W2hFEB2W_rRe4bhOA-xaynJNKbg' },
-      { name: 'description', content: 'NestJS NATS transport powered by JetStream: durable events, broadcast, ordered delivery, RPC and dead letter queues for production microservices.' },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:title', content: 'nestjs-jetstream: production NATS JetStream transport for NestJS' },
-      { property: 'og:description', content: 'Durable, retried and traced NATS JetStream transport for NestJS, under the same @EventPattern decorators you already use.' },
       { property: 'og:site_name', content: 'nestjs-jetstream' },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: 'nestjs-jetstream: production NATS JetStream transport for NestJS' },
-      { name: 'twitter:description', content: 'Durable, retried and traced NATS JetStream transport for NestJS, under the same @EventPattern decorators you already use.' },
     ],
     mermaid: {
       theme: { light: 'neutral', dark: 'dark' },
