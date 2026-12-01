@@ -49,12 +49,12 @@ const liveSource = (msg: JsMsg, logger: Logger): DeadLetterSource => ({
   streamSequence: msg.info.streamSequence,
   deliveryCount: msg.info.deliveryCount,
   timestamp: new Date(msg.info.timestampNanos / 1_000_000),
-  release: async (reason) => {
+  release: async (reason): Promise<void> => {
     settleQuietly(logger, `Failed to term ${msg.subject}:`, () => {
       msg.term(reason);
     });
   },
-  retain: () => {
+  retain: (): void => {
     settleQuietly(logger, `Failed to nak ${msg.subject}:`, () => {
       msg.nak();
     });

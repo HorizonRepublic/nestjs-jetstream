@@ -35,7 +35,7 @@ const startDeadline = (ms: number): Deadline => {
 
   return {
     reached,
-    cancel: () => {
+    cancel: (): void => {
       clearTimeout(timeoutId);
     },
   };

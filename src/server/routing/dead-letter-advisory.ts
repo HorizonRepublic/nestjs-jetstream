@@ -211,7 +211,7 @@ export class DeadLetterAdvisoryListener {
       streamSequence: stored.seq,
       deliveryCount,
       timestamp: stored.time,
-      release: async () => {
+      release: async (): Promise<void> => {
         if (!this.workQueues.has(target.stream)) return;
 
         try {

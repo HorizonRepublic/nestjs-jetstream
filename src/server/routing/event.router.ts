@@ -322,13 +322,13 @@ export class EventRouter {
 
     return {
       // An unlimited consumer would hand an orphan around forever; bound it like the default.
-      maxDeliver: () => {
+      maxDeliver: (): number => {
         const configured = this.maxDeliverByStream.get(stream) ?? 0;
 
         return configured > 0 ? configured : ORPHAN_FALLBACK_DELIVERIES;
       },
       redeliverDelayMs: ORPHAN_REDELIVER_DELAY_MS,
-      cancelIfOrphaned: async (holderSubject) => {
+      cancelIfOrphaned: async (holderSubject): Promise<OrphanOutcome> => {
         const writtenAt = await scheduleStore.writtenAt(holderSubject);
 
         if (writtenAt === null) return OrphanOutcome.Gone;

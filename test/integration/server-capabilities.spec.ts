@@ -24,7 +24,7 @@ describe('Server capabilities', () => {
 
   it.each([
     ['nats:2.12.6', 3, false],
-    ['nats:2.15.1', 5, true],
+    ['nats:2.15.3', 5, true],
   ])('should read the API level of %s', async (image, level, recurring) => {
     // Given
     const { container, port } = await startNatsContainer(image);

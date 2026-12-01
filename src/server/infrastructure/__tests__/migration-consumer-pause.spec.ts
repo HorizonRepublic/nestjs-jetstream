@@ -21,7 +21,7 @@ const consumerNotFound = (): JetStreamApiError =>
   new JetStreamApiError({ err_code: 10014, code: 404, description: 'consumer not found' });
 
 const listOf = (infos: ConsumerInfo[]): AsyncIterable<ConsumerInfo> => ({
-  async *[Symbol.asyncIterator]() {
+  async *[Symbol.asyncIterator](): AsyncGenerator<ConsumerInfo> {
     yield* infos;
   },
 });
