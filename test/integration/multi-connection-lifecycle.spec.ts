@@ -4,10 +4,11 @@ import { EventPattern, Payload } from '@nestjs/microservices';
 import type { ClientProxy } from '@nestjs/microservices';
 
 import { jetstream } from '@nats-io/jetstream';
+import type { FirstConnectFn } from '@nats-io/transport-node';
 
 import { firstValueFrom } from 'rxjs';
 import type { StartedTestContainer } from 'testcontainers';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   buildSubject,
@@ -207,5 +208,33 @@ describe('multi-connection lifecycle', () => {
         controllers: [],
       }),
     ).rejects.toThrow();
+  });
+
+  it('should keep dialing a critical connection until waitOnFirstConnect gives up', async () => {
+    // Given a critical connection that allows three failed first dials
+    const attemptsAllowed = 3;
+    const keepDialing = vi.fn<FirstConnectFn>(({ attempts }) => attempts < attemptsAllowed);
+
+    // When the app is bootstrapped
+    await expect(
+      createMultiConnectionApp({
+        name: uniqueServiceName(),
+        connections: {
+          primary: { servers: [`nats://localhost:${port}`] },
+          audit: {
+            servers: [`nats://localhost:${OTHER_DEAD_PORT}`],
+            connectionOptions: { waitOnFirstConnect: keepDialing, reconnectTimeWait: 50 },
+          },
+        },
+        defaultConnection: 'primary',
+        controllers: [],
+      }),
+    ).rejects.toThrow();
+
+    // Then the client dialed until the function stopped it
+    expect(keepDialing).toHaveBeenCalledTimes(attemptsAllowed);
+    expect(keepDialing).toHaveBeenLastCalledWith(
+      expect.objectContaining({ server: expect.stringContaining(String(OTHER_DEAD_PORT)) }),
+    );
   });
 });
