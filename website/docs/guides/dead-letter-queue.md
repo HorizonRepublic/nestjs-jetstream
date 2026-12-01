@@ -35,8 +35,8 @@ The original bytes are preserved either way.
 1. The publisher emits to the source stream, which delivers to the consumer, attempt 1 up to `max_deliver`.
 2. The consumer invokes the handler, which fails on every attempt.
 3. When the delivery count reaches `max_deliver`, the consumer emits the `TransportEvent.DeadLetter` hook.
-4. With a DLQ configured, the consumer republishes the message to the DLQ stream with tracking headers and waits for its ack. If `onDeadLetter` is also set, it is called as a notification; errors there are logged and the message still terminates. The original message is then terminated with `term()`.
-5. Without a DLQ, `onDeadLetter(info)` is the primary capture: once it resolves, the original message is terminated with `term()`.
+4. With a DLQ configured, the consumer republishes the message to the DLQ stream with tracking headers and waits for its ack. If `onDeadLetter` is also set, it is called as a notification; errors there are logged and the message still terminates. The original message is then terminated with `term()`. If the DLQ publish still fails after three attempts, `onDeadLetter` becomes the primary capture, as in step 5.
+5. Without a DLQ, `onDeadLetter(info)` is the primary capture: once it resolves, the original message is terminated with `term()`. If it throws, or nothing captured the message, the message is `nak`ed and left in the stream rather than terminated.
 
 </DeadLetterFlow>
 

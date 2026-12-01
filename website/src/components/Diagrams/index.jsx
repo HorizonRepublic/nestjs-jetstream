@@ -46,7 +46,7 @@ export const OrderedFanout = ({ children }) => (
     id="ordered-fanout"
     title="Every instance reads the whole ordered stream"
     origin={{ title: 'Publisher', sub: 'client.emit()' }}
-    source={{ title: 'ordered-stream', lines: ['Limits retention', 'strict sequence'] }}
+    source={{ title: '{svc}…_ordered-stream', lines: ['one per service', 'Limits retention'] }}
     targets={[
       { title: 'Instance A', sub: 'own ordered consumer' },
       { title: 'Instance B', sub: 'own ordered consumer' },
@@ -164,6 +164,7 @@ export const SettlementDecisions = ({ children }) => (
         start: 'Handler returns',
         decisions: [
           { question: 'ctx.shouldTerminate?', yes: { label: 'msg.term()', state: 'dlq' } },
+          { question: 'retry on last attempt?', yes: { label: 'DLQ → term', state: 'dlq' } },
           { question: 'ctx.shouldRetry?', yes: { label: 'msg.nak()', state: 'redeliver' } },
         ],
         otherwise: { label: 'msg.ack()', state: 'ack' },
@@ -217,13 +218,14 @@ export const ShutdownTimeline = ({ children }) => {
         <path d={`M${2 * (cardW + gap) + cardW / 2} 60 V${barY - 34}`} className={cx('edge')} markerEnd={`url(#${arrow})`} />
 
         <text x={0} y={barY - 22} className={cx('tick')}>shutdownTimeout</text>
+        <text x={waitW + 4} y={barY - 22} className={cx('tick')}>reserve ≥ min(½ budget, 2 s)</text>
         <g className={cx('deliver')}>
           <rect x={0} y={barY - 14} width={waitW} height={28} rx={8} className={cx('stateFill')} />
           <text x={14} y={barY + 4} className={cx('stateText')}>wait for in-flight handlers to settle</text>
         </g>
         <g className={cx('redeliver')}>
           <rect x={waitW + 4} y={barY - 14} width={barEnd - waitW - 4} height={28} rx={8} className={cx('stateFill')} />
-          <text x={waitW + 16} y={barY + 4} className={cx('stateText')}>drain, ½ budget ≤ 2 s</text>
+          <text x={waitW + 16} y={barY + 4} className={cx('stateText')}>drain the connection</text>
         </g>
         <line x1={barEnd + 4} y1={barY} x2={barEnd + 30} y2={barY} className={cx('edge')} markerEnd={`url(#${arrow})`} />
         <Pill x={barEnd + 34} y={barY} text="ShutdownComplete" state="ack" anchor="start" mono={false} />
@@ -234,7 +236,7 @@ export const ShutdownTimeline = ({ children }) => {
         </g>
 
         <text x={0} y={H - 6} className={cx('caption')}>
-          Handlers get the budget minus the drain's reserve; a drain still running at the end is cut short.
+          Handlers get the budget minus the reserve; the drain gets the rest and is cut short when it runs out.
         </text>
       </>
     }>

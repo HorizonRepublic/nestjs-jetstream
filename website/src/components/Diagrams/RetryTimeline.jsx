@@ -89,7 +89,7 @@ export default function RetryTimeline({ delays = [2, 10, 30, 60], children }) {
             <text x={632} y={AXIS_Y - 20} className={cx('stateText')} style={{ fontSize: 14 }}>
               Dead letter
             </text>
-            {['DLQ stream', 'onDeadLetter', 'msg.term()'].map((line, i) => (
+            {['DLQ stream', 'onDeadLetter?', 'msg.term()'].map((line, i) => (
               <text key={line} x={632} y={AXIS_Y + 2 + i * 17} className={cx('sub', 'mono')}>
                 {line}
               </text>

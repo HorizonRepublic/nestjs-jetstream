@@ -60,7 +60,7 @@ We welcome contributions from the community. The full contribution guidelines li
 | ------------------- | ------------------------------------------------------------------ |
 | `pnpm build`        | Build the library with tsdown, dual CJS/ESM                        |
 | `pnpm build:watch`  | Build in watch mode                                                |
-| `pnpm typecheck`    | Type-check against `tsconfig.build.json`                           |
+| `pnpm typecheck`    | Type-check the library, the tests and the examples                 |
 | `pnpm lint`         | Lint with oxlint, type-aware rules included                        |
 | `pnpm lint:fix`     | Lint and apply fixes                                               |
 | `pnpm lint:md`      | Lint markdown structure with markdownlint                          |

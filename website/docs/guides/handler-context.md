@@ -185,7 +185,7 @@ async handle(@Payload() data: OrderDto, @Ctx() ctx: RpcContext) {
 
 <SettlementDecisions>
 
-When the handler returns: with `ctx.shouldTerminate` set the message is terminated with `msg.term()`; otherwise, with `ctx.shouldRetry` set, it is redelivered with `msg.nak()`; otherwise it is acked with `msg.ack()`. When the handler throws: on the last attempt the message is dead-lettered (`onDeadLetter`, then `msg.term()`); before that it is `msg.nak()`ed and retried.
+When the handler returns: with `ctx.shouldTerminate` set the message is terminated with `msg.term()`; otherwise, with `ctx.shouldRetry` set, it is redelivered with `msg.nak()`, unless this is the last attempt, where it is dead-lettered like a throw; otherwise it is acked with `msg.ack()`. When the handler throws: on the last attempt the message is dead-lettered (DLQ stream and `onDeadLetter`, then `msg.term()`); before that it is `msg.nak()`ed and retried. With `dlq: false` and no `onDeadLetter` there is no dead-letter step: the last failure is `nak`ed and the message stays in the stream undelivered.
 
 </SettlementDecisions>
 

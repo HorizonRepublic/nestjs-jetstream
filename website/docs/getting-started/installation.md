@@ -52,7 +52,7 @@ What the CI workflow runs on every pull request and every push to `main`:
 | ----------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | NestJS 12   | `^12.0.0`                      | Lint, type check and the full unit and integration suite with coverage, against NestJS 12.3, the release the repository develops on                                    |
 | NestJS 11   | `^11.0.0`                      | Type check, build, loading the built package as CommonJS and as ES module, and the full unit and integration suite                                                     |
-| NestJS 10   | `^10.2.0`                      | Same as NestJS 11                                                                                                                                                      |
+| NestJS 10   | `^10.2.0`                      | Same as NestJS 11, against the latest 10.x; the `10.2.0` floor is not run separately                                                                                   |
 | Node.js     | `>= 22.0.0` (`engines`)        | Every job runs on Node.js 26; Node.js 22 and 24 are within `engines` but not run in CI                                                                                 |
 | NATS Server | `>= 2.10`, see the table below | Integration suites start `nats:2.15.1` per suite through Testcontainers, including a three-node cluster; version gates are checked against 2.10, 2.11 and 2.12 servers |
 

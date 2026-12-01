@@ -3,11 +3,20 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import npm2yarn from '@docusaurus/remark-plugin-npm2yarn';
 import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import rootPkg from '../package.json';
 
 const SITE_URL = 'https://nestjs-jetstream.horizon-republic.dev';
 const VERSION: string = rootPkg.version;
 const [MAJOR, MINOR] = VERSION.split('.');
+const DAY_MS = 86_400_000;
+// The release bar hides itself 30 days after the release date Release Please wrote to the changelog.
+const RELEASED = readFileSync(resolve(process.cwd(), '../CHANGELOG.md'), 'utf8').match(
+  new RegExp(`^## \\[${VERSION.replaceAll('.', '\\.')}\\]\\([^)]*\\) \\((\\d{4}-\\d{2}-\\d{2})\\)`, 'm'),
+)?.[1];
+const BAR_EXPIRES = RELEASED === undefined ? 0 : Date.parse(RELEASED) + 30 * DAY_MS;
+const SHOW_BAR = Date.now() < BAR_EXPIRES;
 // Set only by the deploy build, so local and preview builds count nothing.
 const ANALYTICS_TOKEN = (process.env.CF_WEB_ANALYTICS_TOKEN ?? '').trim();
 
@@ -20,6 +29,7 @@ const config: Config = {
   organizationName: 'HorizonRepublic',
   projectName: 'nestjs-jetstream',
   trailingSlash: false,
+  customFields: { announcementExpires: BAR_EXPIRES },
   future: { v4: { removeLegacyPostBuildHeadAttribute: true }, faster: true },
   onBrokenLinks: 'throw',
   baseUrlIssueBanner: false,
@@ -59,6 +69,15 @@ const config: Config = {
     ['docusaurus-plugin-llms', { generateMarkdownFiles: true }],
     './plugins/github-data.mjs',
     './plugins/font-preload.mjs',
+    // Runs after the theme's own bar script, so an expired bar starts hidden like a dismissed one.
+    () => ({
+      name: 'announcement-expiry',
+      injectHtmlTags: () => ({
+        preBodyTags: [
+          `<script>if (Date.now() > ${BAR_EXPIRES}) document.documentElement.setAttribute('data-announcement-bar-initially-dismissed', 'true');</script>`,
+        ],
+      }),
+    }),
   ],
   headTags: [
     ...(ANALYTICS_TOKEN === ''
@@ -119,11 +138,15 @@ const config: Config = {
   ],
   themeConfig: {
     image: 'img/og-image.png',
-    announcementBar: {
-      id: `release-${VERSION}`,
-      content: `nestjs-jetstream ${VERSION} is out. <a href="/docs/reference/release-notes#v${MAJOR}${MINOR}">See what's new</a>`,
-      isCloseable: true,
-    },
+    ...(SHOW_BAR
+      ? {
+          announcementBar: {
+            id: `release-${VERSION}`,
+            content: `nestjs-jetstream ${VERSION} is out. <a href="/docs/reference/release-notes#v${MAJOR}${MINOR}">See what's new</a>`,
+            isCloseable: true,
+          },
+        }
+      : {}),
     metadata: [
       { name: 'google-site-verification', content: 'wuC1grxtPowMVSi5W2hFEB2W_rRe4bhOA-xaynJNKbg' },
       { property: 'og:site_name', content: 'nestjs-jetstream' },

@@ -43,7 +43,7 @@ The process dies on the signal without calling `onApplicationShutdown()`, and th
 
 <ShutdownTimeline>
 
-On SIGTERM, `onApplicationShutdown` runs the `ShutdownStart` hook and stops the consumers, handing queued messages back with a `nak`. Handlers already running get the `shutdownTimeout` budget minus the drain's reserve (half the budget, at most 2 s) to finish and settle. The connection drains within the reserve, and a drain still running when the budget is spent is cut short by closing the connection. The `ShutdownComplete` hook runs last.
+On SIGTERM, `onApplicationShutdown` runs the `ShutdownStart` hook and stops the consumers, handing queued messages back with a `nak`. Handlers already running get the `shutdownTimeout` budget minus the drain's reserve (half the budget, at most 2 s) to finish and settle. The connection then drains in the time that remains, at least the reserve, and a drain still running when the whole budget is spent is cut short by closing the connection. The `ShutdownComplete` hook runs last.
 
 </ShutdownTimeline>
 

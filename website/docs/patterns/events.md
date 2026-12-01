@@ -104,7 +104,7 @@ By default a message gets five attempts (`max_deliver: 5`), with redeliveries 2 
 
 <RetryTimeline>
 
-A failing handler gets five attempts. After each of the first four failures the message is nak'ed and redelivered 2 s, 10 s, 30 s and 60 s later, about 100 s in all. When the fifth attempt also throws, `max_deliver` is reached: the message is dead-lettered (DLQ stream and `onDeadLetter`) and then terminated with `msg.term()`.
+A failing handler gets five attempts. After each of the first four failures the message is nak'ed and redelivered 2 s, 10 s, 30 s and 60 s later, about 100 s in all. When the fifth attempt also throws, `max_deliver` is reached: the message is dead-lettered (to the DLQ stream, on by default, and to `onDeadLetter` if set) and then terminated with `msg.term()`.
 
 </RetryTimeline>
 
