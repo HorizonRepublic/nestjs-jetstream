@@ -51,7 +51,7 @@ export default function LayoutWrapper(props) {
       <Head>
         <meta property="og:image" content={image} />
         <meta name="twitter:image" content={image} />
-        <link rel="alternate" type="text/markdown" href={`${metadata.permalink}.md`} />
+        <link rel="alternate" type="text/markdown" href={`${metadata.permalink.replace(/\/$/, '')}.md`} />
         {schema && (
           <script type="application/ld+json">
             {JSON.stringify(pageGraph(siteConfig.url, url, image, schema))}
