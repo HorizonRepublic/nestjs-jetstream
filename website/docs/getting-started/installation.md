@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Installation"
-title: Installation
-description: Install the package, set up NATS with Docker, and configure peer dependencies.
+title: "Install NestJS JetStream with NATS"
+description: "Install the NestJS NATS JetStream transport, run NATS with Docker, line up peer dependencies, and check the NestJS, Node.js and NATS versions CI tests."
 schema:
   type: Article
-  headline: "Installation"
-  description: "Install the package, set up NATS with Docker, and configure peer dependencies."
+  headline: "Install NestJS JetStream with NATS"
+  description: "Install the NestJS NATS JetStream transport, run NATS with Docker, line up peer dependencies, and check the NestJS, Node.js and NATS versions CI tests."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # Installation
@@ -16,7 +16,7 @@ schema:
 > **Use when:** you are setting the package up for the first time, or lining up peer dependencies.
 > **You get:** the install command, a local NATS through Docker, and the version ranges that matter.
 
-Get the package installed, NATS running locally, and the peer dependencies lined up. If you already have NATS, skip straight to [Quick Start](./quick-start).
+Get the package installed, NATS running locally, and the peer dependencies lined up. If you already have NATS, skip straight to [Quick Start](./quick-start). Still deciding whether you need durable messaging at all? [Why JetStream?](/docs/getting-started/why-jetstream) compares it with the built-in NestJS NATS transport, and [migrating from the built-in transport](/docs/guides/migration) keeps your existing handlers.
 
 ## Install the package
 
@@ -44,7 +44,21 @@ Optional, install only for the feature that needs it:
 - **TypeScript** >= 5.7 (required by `@nats-io/*` v3 typed array generics), with `moduleResolution` set to `node16`, `nodenext` or `bundler`: the `@nats-io/*` v3 type declarations do not resolve under the legacy `node10` setting
 - **NATS Server** >= 2.10 with JetStream enabled; some features need a newer server, see below
 
-## NATS server versions
+## Compatibility
+
+What the CI workflow runs on every pull request and every push to `main`:
+
+| Component   | Supported range                | Verified in CI                                                                                                                                                         |
+| ----------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NestJS 12   | `^12.0.0`                      | Lint, type check and the full unit and integration suite with coverage, against NestJS 12.3, the release the repository develops on                                    |
+| NestJS 11   | `^11.0.0`                      | Type check, build, loading the built package as CommonJS and as ES module, and the full unit and integration suite                                                     |
+| NestJS 10   | `^10.2.0`                      | Same as NestJS 11                                                                                                                                                      |
+| Node.js     | `>= 22.0.0` (`engines`)        | Every job runs on Node.js 26; Node.js 22 and 24 are within `engines` but not run in CI                                                                                 |
+| NATS Server | `>= 2.10`, see the table below | Integration suites start `nats:2.15.1` per suite through Testcontainers, including a three-node cluster; version gates are checked against 2.10, 2.11 and 2.12 servers |
+
+What each release changed is in the [release notes](/docs/reference/release-notes), and what to do when upgrading between versions is in the [upgrading guide](/docs/reference/upgrading).
+
+### NATS server versions
 
 Measured against real servers. A feature used on an older server fails the boot, or the call, with a `JetstreamCapabilityError`, because those servers accept the settings and silently ignore them.
 
@@ -57,7 +71,7 @@ Measured against real servers. A feature used on an older server fails the boot,
 
 In a cluster, upgrade every node before using a feature: the check reads the level of the server the client talks to, which says nothing about a stream leader still on an older node.
 
-### Server upgrades that need a config change
+#### Server upgrades that need a config change
 
 - **NATS 2.15** caps a stream at 1000 consumers unless its config or the account sets `max_consumers` (server option `jetstream.limits.default_max_consumers`). Streams this library creates set `max_consumers` explicitly; a stream you [provision yourself](/docs/guides/external-infrastructure) falls under the cap.
 - **NATS 2.16** switches acknowledgements to a new subject format. Subject permissions or account imports and exports that name `$JS.ACK.<stream>.>` or `$JS.FC.<stream>.>` stop matching: change them to `$JS.ACK.>` and `$JS.FC.>` before upgrading. The library reads acks through the client, so its code needs no change. See the [NATS 2.15 upgrade notes](https://docs.nats.io/release-notes/upgrade-to-2.15).

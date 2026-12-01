@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 sidebar_label: "Migrate from built-in NATS"
-title: "How to migrate from @nestjs/microservices NATS to JetStream"
-description: "Step-by-step migration from the built-in NestJS NATS transport (@nestjs/microservices) to @horizon-republic/nestjs-jetstream, keeping your existing handlers."
+title: "Migrate from NestJS NATS to JetStream"
+description: "Step-by-step migration from the built-in @nestjs/microservices NATS transport to durable JetStream delivery, keeping your existing NestJS handlers."
 schema:
   type: Article
-  headline: "How to migrate from @nestjs/microservices NATS to JetStream"
-  description: "Step-by-step migration from the built-in NestJS NATS transport to durable JetStream-backed delivery."
+  headline: "Migrate from NestJS NATS to JetStream"
+  description: "Step-by-step migration from the built-in @nestjs/microservices NATS transport to durable JetStream delivery, keeping your existing NestJS handlers."
   datePublished: "2026-03-26"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # How to migrate from `@nestjs/microservices` NATS to JetStream

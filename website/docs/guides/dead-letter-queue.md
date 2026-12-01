@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Dead Letter Queue"
-title: "How to configure a Dead Letter Queue: NestJS JetStream"
-description: "Capture NestJS NATS JetStream messages that exhaust all delivery attempts: via a built-in DLQ stream with tracking headers or an onDeadLetter callback."
+title: "Dead Letter Queue for NestJS JetStream"
+description: "Capture NATS JetStream messages that exhaust every retry in a DLQ stream with tracking headers or an onDeadLetter callback, then redrive or purge them."
 schema:
   type: Article
-  headline: "How to configure a Dead Letter Queue"
-  description: "Capture NestJS NATS JetStream messages that exhaust all delivery attempts via a DLQ stream or onDeadLetter callback."
+  headline: "Dead Letter Queue for NestJS JetStream"
+  description: "Capture NATS JetStream messages that exhaust every retry in a DLQ stream with tracking headers or an onDeadLetter callback, then redrive or purge them."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # How to configure a Dead Letter Queue
@@ -78,7 +78,7 @@ JetstreamModule.forRoot({
 
 ### Defaults
 
-The stream is `{service}__microservice_dlq-stream`, reserves **256 MB** and keeps messages for **30 days** under `Limits` retention, so reading a dead letter does not consume it. It holds up to 500,000 dead letters; once full it rejects new ones, and each goes to `onDeadLetter` instead. Everything else matches the other streams; the [full table](/docs/reference/default-configs#stream-defaults) has the exact values, and `DEFAULT_DLQ_STREAM_CONFIG` is exported if you want to compose overrides on top of it.
+The stream is `{service}__microservice_dlq-stream`, reserves **256 MB** and keeps messages for **30 days** under `Limits` retention, so reading a dead letter does not consume it. It holds up to 500,000 dead letters; once full it rejects new ones, and each goes to `onDeadLetter` instead. Everything else matches the other streams; the [full table](/docs/reference/default-configs#stream-defaults) has the exact values, and `DEFAULT_DLQ_STREAM_CONFIG` is exported if you want to compose overrides on top of it. The 256 MB counts against the server file store from the moment the stream exists; [storage budgeting](/docs/guides/storage-budgeting) shows how the reservations of every service add up.
 
 Override through `dlq.stream`. Leave `name` out and it is derived from the service name, which keeps DLQ streams predictable across a fleet. Set it to bind to an externally provisioned stream, as [External DLQ](/docs/guides/external-infrastructure#external-dlq) does. Use the exported `dlqStreamName(serviceName)` helper instead of hardcoding the derived pattern.
 
@@ -218,7 +218,7 @@ export class DlqService {
 }
 ```
 
-## Redriving dead letters
+## Redriving dead letters <Since v="3.1" /> {#redriving-dead-letters}
 
 Once a fix ships, the messages that failed before it can go back to their handlers. `JetstreamDlq` is exported by `JetstreamModule.forRoot()` and works on the DLQ stream; nothing in it runs on its own, so you decide when and what goes back. It has three methods:
 
@@ -343,6 +343,8 @@ The hook is synchronous and fire-and-forget, for metrics and logs. The callback 
 ## Scope
 
 Dead letters apply to [workqueue](/docs/patterns/events) and [broadcast](/docs/patterns/broadcast) events, to [schedule ticks](/docs/guides/recurring-schedules), and to JetStream-mode commands abandoned by a crash or a stop. Otherwise [RPC](/docs/patterns/rpc) returns errors to the caller under its own timeout, and [ordered events](/docs/patterns/ordered-events) are auto-acknowledged without an ack/nak cycle, so exhaustion has no meaning there.
+
+<Example dir="04-dead-letter">A handler that always fails, so the message exhausts `max_deliver: 3`, lands in the DLQ stream and reaches `onDeadLetter`.</Example>
 
 ## Next
 

@@ -1,14 +1,14 @@
 ---
 sidebar_position: 4
 sidebar_label: "Custom Codec"
-title: "How to use a custom codec: NestJS JetStream"
-description: "Replace the default JSON codec with the built-in MessagePack codec, Protobuf, or any custom binary format for NATS message serialization."
+title: "Custom Codecs: MessagePack and Protobuf"
+description: "Replace the default JSON codec in NestJS JetStream with the built-in MessagePack codec, Protobuf, or any custom binary format for NATS message payloads."
 schema:
   type: Article
-  headline: "How to use a custom codec with NestJS JetStream"
-  description: "Replace JSON with MessagePack, Protobuf, or a custom binary codec for NATS message serialization."
+  headline: "Custom Codecs: MessagePack and Protobuf"
+  description: "Replace the default JSON codec in NestJS JetStream with the built-in MessagePack codec, Protobuf, or any custom binary format for NATS message payloads."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # How to use a custom codec

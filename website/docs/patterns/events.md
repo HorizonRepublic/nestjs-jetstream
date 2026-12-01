@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Events (Workqueue)"
-title: "Workqueue Events: NestJS JetStream At-Least-Once Delivery"
-description: "NestJS NATS JetStream workqueue events with at-least-once delivery, automatic retry, publish-side deduplication, and dead letter handling."
+title: "Workqueue Events in NestJS JetStream"
+description: "NestJS NATS JetStream workqueue events: at-least-once delivery to one replica, paced retries, publish-side deduplication and dead letter handling."
 schema:
   type: Article
-  headline: "Workqueue Events: NestJS JetStream At-Least-Once Delivery"
-  description: "NestJS NATS JetStream workqueue events with at-least-once delivery, automatic retry, publish-side deduplication, and dead letter handling."
+  headline: "Workqueue Events in NestJS JetStream"
+  description: "NestJS NATS JetStream workqueue events: at-least-once delivery to one replica, paced retries, publish-side deduplication and dead letter handling."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Events (Workqueue)
@@ -210,6 +210,12 @@ JetstreamModule.forRoot({
 - Raise `max_deliver` when failures are transient and frequent, such as an unreliable third-party service.
 
 Defaults for every field are in [Default Configs](/docs/reference/default-configs#stream-defaults), and the option reference is in [Module Configuration](/docs/reference/module-configuration).
+
+## Delayed and expiring events
+
+A workqueue event can also be delivered later, on a cron timetable, or expire before anyone reads it. The [scheduling overview](/docs/guides/scheduling-overview) maps `scheduleAt()`, recurring schedules and per-message `ttl()` to the jobs they fit and the NATS version each needs.
+
+<Example dir="01-basic">A workqueue event, a broadcast and a Core RPC in one service, each triggered from an HTTP endpoint.</Example>
 
 ## What's next?
 

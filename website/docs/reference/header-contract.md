@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 sidebar_label: "Header Contract"
-title: "Header Contract: NATS Message Headers Used by the Transport"
-description: "Stable contract for the NATS message headers this transport reads and writes, from W3C Trace Context to JetStream metadata and library-internal markers."
+title: "NATS Message Header Contract"
+description: "The NATS message headers the NestJS JetStream transport reads and writes, from W3C Trace Context to JetStream metadata and library-internal markers."
 schema:
   type: Article
-  headline: "Header Contract: NATS Message Headers Used by the Transport"
-  description: "Stable contract for NATS message headers the transport reads and writes."
+  headline: "NATS Message Header Contract"
+  description: "The NATS message headers the NestJS JetStream transport reads and writes, from W3C Trace Context to JetStream metadata and library-internal markers."
   datePublished: "2026-04-24"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Header Contract

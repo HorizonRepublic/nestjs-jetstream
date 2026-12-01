@@ -1,13 +1,14 @@
 ---
 sidebar_position: 1
-title: Testing
-description: "Running unit and integration tests with Vitest and Testcontainers."
+sidebar_label: "Testing"
+title: "Testing the NestJS NATS Transport"
+description: "How the NestJS JetStream test suite runs: Vitest unit and integration projects, real NATS servers via Testcontainers, conventions and coverage."
 schema:
   type: Article
-  headline: Testing
-  description: "Running unit and integration tests with Vitest and Testcontainers."
+  headline: "Testing the NestJS NATS Transport"
+  description: "How the NestJS JetStream test suite runs: Vitest unit and integration projects, real NATS servers via Testcontainers, conventions and coverage."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 <head>

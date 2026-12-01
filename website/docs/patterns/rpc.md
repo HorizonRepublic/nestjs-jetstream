@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "RPC (Request/Reply)"
-title: "NestJS NATS RPC: Core vs JetStream Request/Reply"
-description: "Synchronous NestJS NATS request-reply in Core NATS or JetStream mode, with timeout handling, error serialization, and per-request overrides."
+title: "NestJS NATS RPC: Core vs JetStream"
+description: "Request/reply between NestJS services over NATS in Core or JetStream mode, with timeouts, error serialization, reconnects and per-request overrides."
 schema:
   type: Article
-  headline: "NestJS NATS RPC: Core vs JetStream Request/Reply"
-  description: "Synchronous NestJS NATS request-reply in Core NATS or JetStream mode, with timeout handling, error serialization, and per-request overrides."
+  headline: "NestJS NATS RPC: Core vs JetStream"
+  description: "Request/reply between NestJS services over NATS in Core or JetStream mode, with timeouts, error serialization, reconnects and per-request overrides."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # RPC (Request/Reply)
@@ -212,6 +212,8 @@ This protects only calls whose command was published before the connection dropp
 A connection that closes for good, for example once `maxReconnectAttempts` runs out, is different. In JetStream mode every pending call fails at once with `connection-lost`, the client drops its inbox, and the next call dials a new connection and opens a new inbox. In Core mode NATS rejects pending `nc.request()` calls itself.
 
 In JetStream mode, unsubscribing from `send()` before it settles, through `timeout()` or `takeUntil()` for example, abandons the call: the `RpcClientSend` span ends with an `rpc.cancelled` event and `RpcCompleted` reports `cancelled`. A command that was already published still runs; only its reply is ignored. In Core mode the request runs on after an unsubscribe, and the span and `RpcCompleted` report its real outcome, `success` or `timeout`.
+
+<Example dir="02-rpc-jetstream">A payment command over JetStream-mode RPC, sent with `JetstreamRecordBuilder`, a per-request timeout and an `x-request-id` header the handler reads back.</Example>
 
 ## See also
 

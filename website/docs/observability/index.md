@@ -1,14 +1,14 @@
 ---
 sidebar_position: 0
 sidebar_label: "Overview"
-title: "Observability: NestJS JetStream Transport"
-description: "Built-in distributed tracing and Prometheus metrics for NATS JetStream. Trace individual messages end-to-end across services, and alert on aggregate health from a single /metrics endpoint."
+title: "Observability for NestJS NATS JetStream"
+description: "Built-in OpenTelemetry tracing and Prometheus metrics for NestJS on NATS JetStream: what each answers, what it costs when off, and how to enable both."
 schema:
   type: Article
-  headline: "Observability: NestJS JetStream Transport"
-  description: "Distributed tracing and Prometheus metrics built into the transport. Zero-config integration with OpenTelemetry SDKs and Prometheus client exporters."
+  headline: "Observability for NestJS NATS JetStream"
+  description: "Built-in OpenTelemetry tracing and Prometheus metrics for NestJS on NATS JetStream: what each answers, what it costs when off, and how to enable both."
   datePublished: "2026-05-27"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # Observability
@@ -59,4 +59,44 @@ import { JetstreamModule } from '@horizon-republic/nestjs-jetstream';
 export class AppModule {}
 ```
 
-[Tracing](/docs/observability/tracing) covers the OpenTelemetry options and span catalog, [Metrics](/docs/observability/metrics) the Prometheus catalog.
+The tracing half needs nothing in `forRoot()`: once an OpenTelemetry SDK is registered, `PRODUCER`, `CONSUMER`, `CLIENT` and dead-letter spans start flowing with the W3C `traceparent` header carried in every NATS message. The metrics half needs `metrics: true` and a `/metrics` exporter; `@willsoto/nestjs-prometheus` writes to the same global registry, so no further wiring is needed.
+
+## What tracing gives you
+
+Trace context travels in NATS message headers, so one trace follows a message from `client.emit()` through every consumer, RPC hop and dead-letter branch, across services and across languages that speak W3C Trace Context. Four span kinds are on by default:
+
+| Trace kind      | Span       | Fires on                                                     |
+| --------------- | ---------- | ------------------------------------------------------------ |
+| `Publish`       | `PRODUCER` | every `client.emit()` and the publish leg of `client.send()` |
+| `Consume`       | `CONSUMER` | every handler invocation, one span per delivery attempt      |
+| `RpcClientSend` | `CLIENT`   | the full RPC round-trip on the caller                        |
+| `DeadLetter`    | `INTERNAL` | a message that exhausts its delivery attempts                |
+
+Connection lifecycle, self-healing, provisioning, migration and shutdown spans are opt-in through `otel.traces`. Header capture is an allowlist, `x-request-id` by default, and payload capture is off unless you turn it on. Hooks such as `consumeHook` let you add your own attributes. The span catalog and every option are on the [tracing page](/docs/observability/tracing).
+
+## What metrics give you
+
+Metrics answer aggregate questions: does a consumer keep up, what is the p99 handler latency for `order.created`, how many messages reached the DLQ in the last hour. Names start with `jetstream_`, and every label value is bounded, so cardinality grows with your handler count only.
+
+| Question                        | Metric                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| Is a consumer falling behind?   | `jetstream_consumer_num_pending`, `jetstream_consumer_num_ack_pending`     |
+| How slow are handlers?          | `jetstream_handler_duration_seconds`                                       |
+| Are handlers failing?           | `jetstream_messages_processed_total` by `status`, `jetstream_errors_total` |
+| Are messages being lost to DLQ? | `jetstream_messages_dead_letter_total`                                     |
+| Do RPC callers give up?         | `jetstream_rpc_timeout_total` by `side`, `jetstream_rpc_duration_seconds`  |
+| Is NATS reachable?              | `jetstream_connection_up`                                                  |
+
+Gauges are polled every 15 seconds by default (`metrics.pollInterval`); counters and histograms update from transport events as they happen. The full catalog, bucket layout and PromQL starters are on the [metrics page](/docs/observability/metrics).
+
+## Beyond traces and metrics
+
+Both surfaces are built on transport events that you can subscribe to yourself. [Lifecycle hooks](/docs/guides/lifecycle-hooks) expose the same stream, from `Connect` and `Disconnect` to `HandlerCompleted`, `RpcCompleted` and `DeadLetter`, for structured logs or a metrics backend other than Prometheus. For a readiness probe, the [health indicator](/docs/guides/health-checks) reports connection state, round-trip time and whether every consumer is live, and the [dead letter queue](/docs/guides/dead-letter-queue) keeps failed messages for inspection.
+
+<Example dir="10-distributed-tracing">Publishes, consumes and RPC calls exporting spans to the console, so one trace can be followed across every participant.</Example>
+
+## See also
+
+- [Distributed tracing](/docs/observability/tracing): OpenTelemetry options, span catalog and attributes
+- [Prometheus metrics](/docs/observability/metrics): the metric catalog and PromQL examples
+- [Lifecycle hooks](/docs/guides/lifecycle-hooks): subscribe to transport events directly

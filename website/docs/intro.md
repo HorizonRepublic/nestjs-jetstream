@@ -2,25 +2,77 @@
 slug: /
 sidebar_position: 1
 sidebar_label: "Introduction"
-title: "NestJS NATS Transport with JetStream: Introduction"
-description: "A NestJS NATS microservice transport backed by JetStream: durable events, broadcast, ordered delivery, RPC, and dead letter queues."
+title: "NestJS NATS JetStream Transport"
+description: "A NestJS microservice transport for NATS JetStream: durable workqueue events, broadcast, ordered delivery, Core or JetStream RPC and dead letter queues."
 schema:
   type: Article
-  headline: "NestJS NATS Transport with JetStream: Introduction"
-  description: "A NestJS NATS microservice transport backed by JetStream: durable events, broadcast, ordered delivery, RPC, and dead letter queues."
+  headline: "NestJS NATS JetStream Transport"
+  description: "A NestJS microservice transport for NATS JetStream: durable workqueue events, broadcast, ordered delivery, Core or JetStream RPC and dead letter queues."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
-# What do you need right now?
+# NestJS NATS JetStream transport
 
-NestJS' [built-in NATS transport](https://docs.nestjs.com/microservices/nats) loses messages on pod restart, never retries, and leaves nothing to debug with. This library keeps the decorators and changes what happens underneath: durability, bounded retries, dead letters and W3C tracing.
+`@horizon-republic/nestjs-jetstream` is a NestJS microservice transport for NATS JetStream. You keep `@EventPattern`, `@MessagePattern`, `client.emit()` and `client.send()`; underneath, messages are stored in JetStream streams, acknowledged only after the handler resolves, retried on a bounded curve and dead-lettered when they run out of attempts.
 
-Three doors, by situation. The full map is in the sidebar.
+NestJS' [built-in NATS transport](https://docs.nestjs.com/microservices/nats) runs on Core NATS: it loses messages on pod restart, never retries, and leaves nothing to debug with. [Why JetStream?](/docs/getting-started/why-jetstream) draws the line where Core NATS stops being enough, and where the built-in transport is still the right call.
 
-## "Is this production-ready?"
+## What it looks like
 
-[Why JetStream?](/docs/getting-started/why-jetstream) states the trade-offs, the cases where the built-in transport is enough on its own, and where Core NATS drops messages. [Testing](/docs/development/testing) covers what the suite exercises against a real NATS server.
+Register the module once, attach the strategy in `main.ts`, and write handlers with the decorators you already know:
+
+```typescript title="app.module.ts"
+import { Module } from '@nestjs/common';
+import { JetstreamModule } from '@horizon-republic/nestjs-jetstream';
+
+@Module({
+  imports: [
+    JetstreamModule.forRoot({ name: 'orders', servers: ['nats://localhost:4222'] }),
+    JetstreamModule.forFeature({ name: 'orders' }), // client for emit() and send()
+  ],
+  controllers: [OrdersController],
+})
+export class AppModule {}
+```
+
+```typescript title="orders.controller.ts"
+@Controller()
+export class OrdersController {
+  @EventPattern('order.created')
+  async onCreated(@Payload() order: Order): Promise<void> {
+    await this.billing.charge(order); // a throw is retried, then dead-lettered
+  }
+
+  @MessagePattern('order.get')
+  getOrder(@Payload() data: { id: number }): OrderView {
+    return this.orders.find(data.id); // the return value is the RPC reply
+  }
+}
+```
+
+```typescript title="main.ts"
+app.connectMicroservice({ strategy: app.get(JetstreamStrategy) }, { inheritAppConfig: true });
+app.enableShutdownHooks();
+await app.startAllMicroservices();
+```
+
+On boot the transport creates the streams and durable consumers this service needs, named after `name`. By default an event gets five attempts with redeliveries 2, 10, 30 and 60 seconds apart, then lands in a dead-letter stream with its original headers. The full walkthrough is in the [Quick Start](/docs/getting-started/quick-start).
+
+## Pick your path
+
+| You want to                                        | Start here                                                                                                                             |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Decide whether you need JetStream at all           | [Why JetStream?](/docs/getting-started/why-jetstream)                                                                                  |
+| Get a service running in five minutes              | [Installation](/docs/getting-started/installation), then [Quick Start](/docs/getting-started/quick-start)                              |
+| Move off the built-in `@nestjs/microservices` NATS | [Migrate from NestJS NATS](/docs/guides/migration)                                                                                     |
+| Hand each event to one replica, with retries       | [Workqueue events](/docs/patterns/events)                                                                                              |
+| Deliver an event to every service                  | [Broadcast events](/docs/patterns/broadcast)                                                                                           |
+| Keep strict order for projections                  | [Ordered events](/docs/patterns/ordered-events)                                                                                        |
+| Call another service and wait for the answer       | [RPC in Core or JetStream mode](/docs/patterns/rpc)                                                                                    |
+| Delay, schedule or expire messages                 | [Scheduling overview](/docs/guides/scheduling-overview)                                                                                |
+| Run it in production                               | [Graceful shutdown](/docs/guides/graceful-shutdown), [health checks](/docs/guides/health-checks), [observability](/docs/observability) |
+| Upgrade to a newer release                         | [Release notes](/docs/reference/release-notes) and [upgrading guide](/docs/reference/upgrading)                                        |
 
 ## "I need the exact key"
 
@@ -39,10 +91,10 @@ By symptom:
 | Handlers never fire           | [Startup issues](/docs/guides/troubleshooting#startup-issues)                                                              |
 | Stream config change rejected | [Stream migration](/docs/guides/stream-migration)                                                                          |
 
-## New here
+## "Is this production-ready?"
 
-[Quick start](/docs/getting-started/quick-start) gets a consumer running in five minutes, then [events](/docs/patterns/events) is the delivery pattern everything else builds on. Coming from the built-in transport, [migrating](/docs/guides/migration) maps each old option to its replacement.
+[Why JetStream?](/docs/getting-started/why-jetstream) states the trade-offs. [Testing](/docs/development/testing) covers what the suite exercises against a real NATS server, and the [compatibility table](/docs/getting-started/installation#compatibility) lists the NestJS, Node.js and NATS versions CI runs it on.
 
 :::tip Runnable examples
-The repository has [twelve self-contained demos](https://github.com/HorizonRepublic/nestjs-jetstream/tree/main/examples), one per feature, from basic events to multiple connections and cron schedules. Clone and run.
+The repository has [thirteen self-contained demos](https://github.com/HorizonRepublic/nestjs-jetstream/tree/main/examples), one per feature, from basic events to multiple connections, cron schedules and wildcard patterns. Clone and run.
 :::

@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Broadcast Events"
-title: "Broadcast Events: NestJS JetStream Fan-Out Delivery"
-description: "Fan-out NATS JetStream events to every NestJS service instance via per-service durable consumers on a shared broadcast stream."
+title: "Broadcast Events: NATS JetStream Fan-Out"
+description: "Fan out NATS JetStream events to every NestJS service that subscribes, through per-service durable consumers on one shared broadcast stream."
 schema:
   type: Article
-  headline: "Broadcast Events: NestJS JetStream Fan-Out Delivery"
-  description: "Fan-out NATS JetStream events to every NestJS service instance via per-service durable consumers on a shared broadcast stream."
+  headline: "Broadcast Events: NATS JetStream Fan-Out"
+  description: "Fan out NATS JetStream events to every NestJS service that subscribes, through per-service durable consumers on one shared broadcast stream."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Broadcast Events
@@ -175,8 +175,11 @@ handleCacheInvalidation(@Payload() data: CacheInvalidationEvent): void {
 
 Config propagation and feature-flag toggles follow the same shape: publish once with the prefix, handle in each service with `{ broadcast: true }`.
 
+<Example dir="01-basic">A broadcast handler with `{ broadcast: true }` next to a workqueue event and a Core RPC, triggered over HTTP.</Example>
+
 ## See also
 
 - [Performance Tuning](/docs/guides/performance#concurrency-control): broadcast and workqueue consumers share the concurrency budget
 - [Dead Letter Queue](/docs/guides/dead-letter-queue#scope): per-consumer dead letters
 - [Edge Cases](/docs/reference/edge-cases#broadcast-stream-is-shared): why the stream has no service prefix
+- [Scheduling overview](/docs/guides/scheduling-overview): delayed broadcasts with `scheduleAt()`, which needs `allow_msg_schedules` on `broadcast.stream`

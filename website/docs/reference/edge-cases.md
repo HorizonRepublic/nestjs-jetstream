@@ -1,14 +1,14 @@
 ---
 sidebar_position: 3
 sidebar_label: "Edge Cases & FAQ"
-title: "Edge Cases & FAQ: NestJS JetStream Transport"
-description: "NestJS JetStream transport FAQ: publisher-only mode, consumer self-healing, NATS header limits, fire-and-forget messaging, and DeliverPolicy edge cases."
+title: "NestJS JetStream Edge Cases & FAQ"
+description: "NestJS JetStream FAQ: publisher-only mode, consumer self-healing, NATS header size limits, fire-and-forget messaging and DeliverPolicy edge cases."
 schema:
   type: Article
-  headline: "Edge Cases & FAQ: NestJS JetStream Transport"
-  description: "NestJS JetStream transport FAQ: publisher-only mode, consumer self-healing, NATS header limits, fire-and-forget messaging, and DeliverPolicy edge cases."
+  headline: "NestJS JetStream Edge Cases & FAQ"
+  description: "NestJS JetStream FAQ: publisher-only mode, consumer self-healing, NATS header size limits, fire-and-forget messaging and DeliverPolicy edge cases."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Edge Cases & FAQ
@@ -41,6 +41,8 @@ JetstreamModule.forRoot({
   publisherOnly: true,
 });
 ```
+
+<Example dir="07-publisher-only">An API gateway in `publisherOnly` mode that emits `order.placed` to the orders service without creating any streams or consumers of its own.</Example>
 
 ## Broadcast Stream is Shared
 

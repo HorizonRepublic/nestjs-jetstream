@@ -1,14 +1,14 @@
 ---
 sidebar_position: 6
 sidebar_label: "Storage budgeting"
-title: "Storage budgeting & provisioning: NestJS JetStream"
-description: "How JetStream stream reservations relate to the server max_file_store, and how to read the boot-time provisioning summary."
+title: "JetStream Storage Budgeting & Provisioning"
+description: "How NATS JetStream stream reservations add up against the server max_file_store, and how to read the NestJS JetStream boot-time provisioning summary."
 schema:
   type: Article
-  headline: "Storage budgeting & provisioning"
-  description: "How JetStream stream reservations relate to the server max_file_store, and how to read the boot-time provisioning summary."
+  headline: "JetStream Storage Budgeting & Provisioning"
+  description: "How NATS JetStream stream reservations add up against the server max_file_store, and how to read the NestJS JetStream boot-time provisioning summary."
   datePublished: "2026-06-02"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # Storage budgeting & provisioning

@@ -1,16 +1,18 @@
 ---
 sidebar_label: "Wildcard Patterns"
-title: "Wildcard Patterns: NATS * and > Subjects in NestJS Handlers"
-description: "Handle many NATS subjects with one NestJS handler using * and > wildcards in @EventPattern and @MessagePattern, with exact-match precedence and startup validation."
+title: "NATS Wildcard Patterns in NestJS Handlers"
+description: "Serve many NATS subjects from one NestJS handler with * and > wildcards in @EventPattern and @MessagePattern, exact-match precedence and validation."
 schema:
   type: Article
-  headline: "Wildcard Patterns: NATS * and > Subjects in NestJS Handlers"
-  description: "Handle many NATS subjects with one NestJS handler using * and > wildcards, with exact-match precedence and startup validation."
+  headline: "NATS Wildcard Patterns in NestJS Handlers"
+  description: "Serve many NATS subjects from one NestJS handler with * and > wildcards in @EventPattern and @MessagePattern, exact-match precedence and validation."
   datePublished: "2026-11-02"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Wildcard Patterns
+
+<Since v="3.2" />
 
 > **Use when:** one handler should serve a family of subjects, such as every `orders.*` event or every subject under `audit.`.
 > **You get:** NATS `*` and `>` in `@EventPattern` and `@MessagePattern`, the subject that actually arrived, and startup checks that keep routing unambiguous.
@@ -107,8 +109,9 @@ Changing handlers between deploys updates the durable consumer in place, includi
 - The `subject` label of [metrics](/docs/observability/metrics) and the `messaging.destination.template` attribute of consume and dead-letter [spans](/docs/observability/tracing) hold the declared pattern (`orders.*`), not the arrived subject, so wildcard handlers do not raise label cardinality.
 - [Handler metadata](/docs/patterns/handler-metadata#kv-key-format) keys escape `*` and `>`, because NATS KV keys cannot hold them: `orders.*` is stored as `orders.=2a`. Build keys with `metadataKey()`.
 
+<Example dir="13-wildcard-patterns">`orders.*` and `audit.>` handlers next to an exact `orders.special` handler that wins over the wildcard.</Example>
+
 ## See also
 
 - [Naming Conventions](/docs/reference/naming-conventions): the subject each kind publishes to
 - [Errors](/docs/reference/errors#jetstreamconfigerror): every startup configuration error
-- [`examples/13-wildcard-patterns`](https://github.com/HorizonRepublic/nestjs-jetstream/tree/main/examples/13-wildcard-patterns): a runnable service

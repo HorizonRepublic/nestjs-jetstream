@@ -1,13 +1,14 @@
 ---
 sidebar_position: 2
-title: Contributing
-description: "How to contribute to the project."
+sidebar_label: "Contributing"
+title: "Contributing to NestJS JetStream"
+description: "How to contribute to the NestJS JetStream transport: fork and setup, development commands, Conventional Commits for Release Please, and pull requests."
 schema:
   type: Article
-  headline: "Contributing"
-  description: "How to contribute to the project."
+  headline: "Contributing to NestJS JetStream"
+  description: "How to contribute to the NestJS JetStream transport: fork and setup, development commands, Conventional Commits for Release Please, and pull requests."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 <head>
