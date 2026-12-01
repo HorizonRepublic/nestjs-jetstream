@@ -139,6 +139,8 @@ export class ShutdownManager {
         this.logger.warn(
           `Connection "${scope.name}" still had handlers running after ${handlerBudget}ms; draining anyway`,
         );
+        // A parked message must not start once its connection is draining.
+        scope.strategy?.abandonParked();
       }
 
       const drained = await Promise.race([

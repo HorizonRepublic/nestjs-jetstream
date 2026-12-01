@@ -259,6 +259,40 @@ describe(ShutdownManager, () => {
         expect(hung.connection.forceClose).not.toHaveBeenCalled();
       });
 
+      it('should abandon parked messages once the handler budget runs out', async () => {
+        // Given handlers that never finish and a one-second budget
+        vi.useFakeTimers();
+
+        const hung = makeScope('hung', { shutdownTimeout: 1_000 });
+
+        hung.strategy.whenIdle.mockReturnValue(new Promise<void>(() => {}));
+        sut = new ShutdownManager(registryOf([hung]), eventBus, 30_000);
+
+        // When the handler budget passes
+        const pending = sut.shutdown();
+
+        await vi.advanceTimersByTimeAsync(499);
+        expect(hung.strategy.abandonParked).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(1);
+
+        // Then messages still waiting for a slot are given up before the drain
+        expect(hung.strategy.abandonParked).toHaveBeenCalledOnce();
+        await expect(pending).resolves.toBeUndefined();
+      });
+
+      it('should not abandon anything when handlers settle in time', async () => {
+        // Given handlers that settle at once
+        const calm = makeScope('calm');
+
+        sut = new ShutdownManager(registryOf([calm]), eventBus, timeout);
+
+        // When
+        await sut.shutdown();
+
+        // Then
+        expect(calm.strategy.abandonParked).not.toHaveBeenCalled();
+      });
+
       it('should keep half of a small budget for the drain', async () => {
         // Given handlers that never finish and a one-second budget
         vi.useFakeTimers();

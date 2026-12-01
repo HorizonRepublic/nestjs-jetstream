@@ -50,7 +50,8 @@ export class RpcRouter {
   private resolvedAckExtension: AckExtension | undefined;
   private resolvedForAckWait: number | undefined;
   private subscription: Subscription | null = null;
-  private gate: ConcurrencyGate | null = null;
+  /** Live gate, and disposed ones until their parked final deliveries started. */
+  private readonly gates = new Set<ConcurrencyGate>();
   private cachedNc: NatsConnection | null = null;
   private readonly inFlight = new InFlightTracker();
 
@@ -163,7 +164,7 @@ export class RpcRouter {
       stallHandBackDelayMs: STALL_HAND_BACK_DELAY_MS,
     });
 
-    this.gate = gate;
+    this.gates.add(gate);
 
     this.subscription = this.messageProvider.commands$.subscribe({
       next: (msg: JsMsg): void => {
@@ -176,6 +177,7 @@ export class RpcRouter {
 
     this.subscription.add(() => {
       gate.dispose();
+      void gate.whenDrained().then(() => this.gates.delete(gate));
     });
   }
 
@@ -185,8 +187,13 @@ export class RpcRouter {
    */
   public async whenIdle(): Promise<void> {
     // Parked final deliveries start only as slots free; wait for them to start first.
-    await this.gate?.whenDrained();
+    await Promise.all([...this.gates].map(async (gate) => gate.whenDrained()));
     await this.inFlight.whenIdle();
+  }
+
+  /** Give up commands still waiting for a handler slot: the shutdown budget ran out. */
+  public abandonParked(): void {
+    for (const gate of this.gates) gate.abandon();
   }
 
   /** Stop routing and unsubscribe; commands already running still settle and reply. */
