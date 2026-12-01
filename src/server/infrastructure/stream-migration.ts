@@ -29,7 +29,7 @@ export const MIGRATION_PAUSED_CONSUMERS_KEY = 'nestjs-jetstream-migration-paused
 const MIGRATION_OWNER_KEY = 'nestjs-jetstream-migration-owner';
 const MIGRATION_STARTED_AT_KEY = 'nestjs-jetstream-migration-started-at';
 
-const DEFAULT_TIMING: MigrationTiming = {
+export const DEFAULT_MIGRATION_TIMING: MigrationTiming = {
   heartbeatIntervalMs: 5_000,
   abandonedAfterMs: 30_000,
   stallTimeoutMs: 30_000,
@@ -42,8 +42,9 @@ const OVERFULL_SUBJECTS_SHOWN = 3;
  * re-checks them, and a reused message id would drop a distinct message.
  */
 const REPUBLISH_DROPPED_HEADER = /^Nats-(Expected-|Stream-Source$|Msg-Id$)/i;
+
 /** Backups written before the heartbeat existed: younger ones belong to a live migration. */
-const LEGACY_ACTIVE_GRACE_MS = 90_000;
+export const LEGACY_ACTIVE_GRACE_MS = 90_000;
 
 /** Desired stream configuration shape accepted by migration entry points. */
 type MigrationStreamConfig = Partial<StreamConfig> & { name: string; subjects: string[] };
@@ -300,7 +301,7 @@ export class StreamMigration {
   private readonly timing: MigrationTiming;
 
   public constructor(timing: Partial<MigrationTiming> = {}) {
-    this.timing = { ...DEFAULT_TIMING, ...timing };
+    this.timing = { ...DEFAULT_MIGRATION_TIMING, ...timing };
   }
 
   public async migrate(

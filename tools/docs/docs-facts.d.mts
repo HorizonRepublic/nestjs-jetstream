@@ -8,6 +8,9 @@ export declare class DocsFacts {
   /** "500 ms", "10 s", "3 min", "1 hour", "30 days": the largest unit that divides evenly. */
   static duration(ms: number): string;
 
+  /** Always in seconds: "60 s", "0.5 s". */
+  static seconds(ms: number): string;
+
   /** "256 MB", "1.75 GB". */
   static bytes(bytes: number): string;
 

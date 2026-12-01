@@ -8,6 +8,7 @@ import {
   StoreCompression,
 } from '@nats-io/jetstream';
 import type { ConsumerConfig, StreamConfig } from '@nats-io/jetstream';
+import type { ConnectionOptions } from '@nats-io/transport-node';
 
 import { StreamKind } from './interfaces';
 import type { JetStreamRpcConfig, RpcConfig, SubjectKind } from './interfaces';
@@ -218,8 +219,8 @@ export const DEFAULT_DLQ_STREAM_CONFIG: Partial<StreamConfig> = {
  */
 export const DEFAULT_RETRY_DELAYS_MS: readonly number[] = [2_000, 10_000, 30_000, 60_000];
 
-/** Default config for workqueue event consumers. */
-export const DEFAULT_EVENT_CONSUMER_CONFIG: Partial<ConsumerConfig> = {
+/** Base consumer config shared by every durable consumer kind. */
+const baseConsumerConfig: Partial<ConsumerConfig> = {
   ack_wait: toNanos(10, 'seconds'),
   max_deliver: 5,
   max_ack_pending: 100,
@@ -227,42 +228,34 @@ export const DEFAULT_EVENT_CONSUMER_CONFIG: Partial<ConsumerConfig> = {
   deliver_policy: DeliverPolicy.All,
   replay_policy: ReplayPolicy.Instant,
 };
+
+/** Default config for workqueue event consumers. */
+export const DEFAULT_EVENT_CONSUMER_CONFIG: Partial<ConsumerConfig> = { ...baseConsumerConfig };
 
 /** Default config for RPC command consumers (jetstream mode only). */
 export const DEFAULT_COMMAND_CONSUMER_CONFIG: Partial<ConsumerConfig> = {
+  ...baseConsumerConfig,
   ack_wait: toNanos(5, 'minutes'),
   max_deliver: 1,
-  max_ack_pending: 100,
-  ack_policy: AckPolicy.Explicit,
-  deliver_policy: DeliverPolicy.All,
-  replay_policy: ReplayPolicy.Instant,
 };
 
 /** Default config for schedule tick consumers. */
-export const DEFAULT_SCHEDULE_CONSUMER_CONFIG: Partial<ConsumerConfig> = {
-  ack_wait: toNanos(10, 'seconds'),
-  max_deliver: 5,
-  max_ack_pending: 100,
-  ack_policy: AckPolicy.Explicit,
-  deliver_policy: DeliverPolicy.All,
-  replay_policy: ReplayPolicy.Instant,
-};
+export const DEFAULT_SCHEDULE_CONSUMER_CONFIG: Partial<ConsumerConfig> = { ...baseConsumerConfig };
 
 /** Default config for broadcast event consumers. */
-export const DEFAULT_BROADCAST_CONSUMER_CONFIG: Partial<ConsumerConfig> = {
-  ack_wait: toNanos(10, 'seconds'),
-  max_deliver: 5,
-  max_ack_pending: 100,
-  ack_policy: AckPolicy.Explicit,
-  deliver_policy: DeliverPolicy.All,
-  replay_policy: ReplayPolicy.Instant,
-};
+export const DEFAULT_BROADCAST_CONSUMER_CONFIG: Partial<ConsumerConfig> = { ...baseConsumerConfig };
 
 /** Default RPC timeout for Core mode (30 seconds). */
 export const DEFAULT_RPC_TIMEOUT = 30_000;
 
 /** Default RPC timeout for JetStream mode (3 minutes). */
 export const DEFAULT_JETSTREAM_RPC_TIMEOUT = 180_000;
+
+/** Default NATS connection options: reconnect forever, a second apart. */
+export const DEFAULT_CONNECTION_OPTIONS: Partial<ConnectionOptions> = {
+  maxReconnectAttempts: -1,
+  reconnectTimeWait: 1_000,
+};
 
 /** Default graceful shutdown timeout (10 seconds). */
 export const DEFAULT_SHUTDOWN_TIMEOUT = 10_000;

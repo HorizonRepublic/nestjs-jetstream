@@ -70,6 +70,7 @@ export class DocsFacts {
       ['nats.version', version],
       ['nats.minor', DocsFacts.leadingVersion(version, 2)],
       ...(await DocsFacts.capabilityFacts(rootDir)),
+      ...(await DocsFacts.defaultFacts(rootDir)),
     ]);
 
     return new DocsFacts(facts);
@@ -81,6 +82,11 @@ export class DocsFacts {
     const value = ms / unit;
 
     return `${value} ${value === 1 ? one : many}`;
+  }
+
+  /** @param {number} ms */
+  static seconds(ms) {
+    return `${ms / 1_000} s`;
   }
 
   /** @param {number} bytes */
@@ -127,6 +133,147 @@ export class DocsFacts {
 
       return value;
     });
+  }
+
+  /** @param {string} rootDir @param {string} path */
+  static async module(rootDir, path) {
+    return tsImport(pathToFileURL(join(rootDir, path)).href, import.meta.url);
+  }
+
+  /** @param {number} nanos */
+  static nanosDuration(nanos) {
+    return DocsFacts.duration(nanos / 1_000_000);
+  }
+
+  /** @param {number | undefined} n */
+  static limit(n) {
+    return n === -1 || n === 0 ? 'unlimited' : DocsFacts.count(n);
+  }
+
+  /** @param {string} rootDir */
+  static async defaultFacts(rootDir) {
+    const c = await DocsFacts.module(rootDir, 'src/jetstream.constants.ts');
+    const { DEFAULT_MAX_ACK_EXTENSION_MS } = await DocsFacts.module(
+      rootDir,
+      'src/utils/ack-extension.ts',
+    );
+    const { DRAIN_RESERVE_MAX_MS } = await DocsFacts.module(
+      rootDir,
+      'src/shutdown/shutdown.manager.ts',
+    );
+    const flow = await DocsFacts.module(rootDir, 'src/server/infrastructure/message.provider.ts');
+    const { RETRY_MAX_DELAY_MS } = await DocsFacts.module(rootDir, 'src/server/strategy.ts');
+    const { DLQ_PUBLISH_ATTEMPTS } = await DocsFacts.module(
+      rootDir,
+      'src/server/routing/dead-letter-capture.ts',
+    );
+    const migration = await DocsFacts.module(
+      rootDir,
+      'src/server/infrastructure/stream-migration.ts',
+    );
+    const health = await DocsFacts.module(rootDir, 'src/health/jetstream.health-indicator.ts');
+    const otel = await DocsFacts.module(rootDir, 'src/otel/config.ts');
+    const { DEFAULT_TRACES, JetstreamTrace } = await DocsFacts.module(
+      rootDir,
+      'src/otel/trace-kinds.ts',
+    );
+    const metrics = await DocsFacts.module(rootDir, 'src/metrics/metrics.constants.ts');
+    const retry = c.DEFAULT_RETRY_DELAYS_MS;
+    const retrySpan = retry.reduce((sum, ms) => sum + ms, 0);
+    const traceName = (value) => Object.entries(JetstreamTrace).find(([, v]) => v === value)?.[0];
+    const streams = {
+      event: c.DEFAULT_EVENT_STREAM_CONFIG,
+      command: c.DEFAULT_COMMAND_STREAM_CONFIG,
+      broadcast: c.DEFAULT_BROADCAST_STREAM_CONFIG,
+      ordered: c.DEFAULT_ORDERED_STREAM_CONFIG,
+      schedule: c.DEFAULT_SCHEDULE_STREAM_CONFIG,
+      dlq: c.DEFAULT_DLQ_STREAM_CONFIG,
+    };
+    const streamFacts = Object.entries(streams).flatMap(([kind, config]) =>
+      [
+        ['maxAge', config.max_age === 0 ? 'unlimited' : DocsFacts.nanosDuration(config.max_age)],
+        [
+          'maxBytes',
+          config.max_bytes === undefined ? undefined : DocsFacts.bytes(config.max_bytes),
+        ],
+        ['maxMsgs', config.max_msgs === undefined ? undefined : DocsFacts.limit(config.max_msgs)],
+        [
+          'maxMsgsPerSubject',
+          config.max_msgs_per_subject === undefined
+            ? undefined
+            : DocsFacts.limit(config.max_msgs_per_subject),
+        ],
+      ]
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => [`defaults.stream.${kind}.${key}`, value]),
+    );
+
+    return [
+      ['defaults.retry.curve', DocsFacts.list(retry.map((ms) => DocsFacts.seconds(ms)))],
+      ['defaults.retry.span', `about ${Math.round(retrySpan / 10_000) * 10} s`],
+      ...streamFacts,
+      ['defaults.consumer.maxDeliver', String(c.DEFAULT_EVENT_CONSUMER_CONFIG.max_deliver)],
+      ['defaults.consumer.maxAckPending', String(c.DEFAULT_EVENT_CONSUMER_CONFIG.max_ack_pending)],
+      [
+        'defaults.consumer.ackWait',
+        DocsFacts.nanosDuration(c.DEFAULT_EVENT_CONSUMER_CONFIG.ack_wait),
+      ],
+      [
+        'defaults.consumer.commandAckWait',
+        DocsFacts.nanosDuration(c.DEFAULT_COMMAND_CONSUMER_CONFIG.ack_wait),
+      ],
+      [
+        'defaults.consumer.commandMaxDeliver',
+        String(c.DEFAULT_COMMAND_CONSUMER_CONFIG.max_deliver),
+      ],
+      ['defaults.rpc.core', DocsFacts.duration(c.DEFAULT_RPC_TIMEOUT)],
+      ['defaults.rpc.jetstream', DocsFacts.duration(c.DEFAULT_JETSTREAM_RPC_TIMEOUT)],
+      ['defaults.shutdown.timeout', DocsFacts.duration(c.DEFAULT_SHUTDOWN_TIMEOUT)],
+      ['defaults.shutdown.drainReserve', DocsFacts.duration(DRAIN_RESERVE_MAX_MS)],
+      ['defaults.ackExtension.max', DocsFacts.duration(DEFAULT_MAX_ACK_EXTENSION_MS)],
+      [
+        'defaults.connection.maxReconnectAttempts',
+        String(c.DEFAULT_CONNECTION_OPTIONS.maxReconnectAttempts),
+      ],
+      [
+        'defaults.connection.reconnectTimeWait',
+        DocsFacts.duration(c.DEFAULT_CONNECTION_OPTIONS.reconnectTimeWait),
+      ],
+      ['defaults.selfHeal.base', DocsFacts.duration(flow.SELF_HEAL_BASE_DELAY_MS)],
+      ['defaults.selfHeal.max', DocsFacts.duration(flow.SELF_HEAL_MAX_DELAY_MS)],
+      ['defaults.nonCritical.retryMax', DocsFacts.duration(RETRY_MAX_DELAY_MS)],
+      ['defaults.broadcast.positionRefresh', DocsFacts.duration(flow.POSITION_REFRESH_MS)],
+      ['defaults.dlq.publishAttempts', String(DLQ_PUBLISH_ATTEMPTS)],
+      ['defaults.metadata.bucket', c.DEFAULT_METADATA_BUCKET],
+      ['defaults.metadata.replicas', String(c.DEFAULT_METADATA_REPLICAS)],
+      ['defaults.metadata.history', String(c.DEFAULT_METADATA_HISTORY)],
+      ['defaults.metadata.ttl', DocsFacts.duration(c.DEFAULT_METADATA_TTL)],
+      ['defaults.metadata.minTtl', DocsFacts.duration(c.MIN_METADATA_TTL)],
+      [
+        'defaults.migration.stall',
+        DocsFacts.duration(migration.DEFAULT_MIGRATION_TIMING.stallTimeoutMs),
+      ],
+      [
+        'defaults.migration.takeover',
+        DocsFacts.duration(migration.DEFAULT_MIGRATION_TIMING.abandonedAfterMs),
+      ],
+      [
+        'defaults.migration.heartbeat',
+        DocsFacts.duration(migration.DEFAULT_MIGRATION_TIMING.heartbeatIntervalMs),
+      ],
+      ['defaults.migration.legacyGrace', DocsFacts.duration(migration.LEGACY_ACTIVE_GRACE_MS)],
+      ['defaults.health.probeTimeout', DocsFacts.duration(health.PROBE_TIMEOUT_MS)],
+      ['defaults.health.stallThreshold', DocsFacts.duration(health.CONSUMER_STALL_THRESHOLD_MS)],
+      ['defaults.metrics.prefix', metrics.DEFAULT_METRICS_PREFIX],
+      ['defaults.metrics.pollInterval', DocsFacts.duration(metrics.DEFAULT_POLL_INTERVAL_MS)],
+      [
+        'defaults.metrics.handlerBuckets',
+        metrics.DEFAULT_HISTOGRAM_BUCKETS.handlerDuration.join(', '),
+      ],
+      ['defaults.otel.traces', DocsFacts.list(DEFAULT_TRACES.map(traceName))],
+      ['defaults.otel.captureHeaders', DocsFacts.list([...otel.DEFAULT_CAPTURE_HEADERS])],
+      ['defaults.otel.captureBodyMaxBytes', String(otel.DEFAULT_CAPTURE_BODY_MAX_BYTES)],
+    ];
   }
 
   /** @param {string} rootDir */

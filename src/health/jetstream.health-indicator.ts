@@ -15,14 +15,14 @@ import type { ConsumerFlowState } from '../server/infrastructure/consumer-flow.t
 import { errorMessage } from '../utils';
 
 /** Upper bound on a single connection's round-trip probe. */
-const PROBE_TIMEOUT_MS = 5_000;
+export const PROBE_TIMEOUT_MS = 5_000;
 
 /**
  * How long a consume flow may stay down before it counts as unhealthy. Long
  * enough to ride out a NATS restart or a consumer recreated by self-healing,
  * whose retries back off up to 30 seconds, so readiness does not flap.
  */
-const CONSUMER_STALL_THRESHOLD_MS = 30_000;
+export const CONSUMER_STALL_THRESHOLD_MS = 30_000;
 
 type ConsumptionHealth = Required<Pick<JetstreamConnectionHealth, 'consuming' | 'consumers'>>;
 

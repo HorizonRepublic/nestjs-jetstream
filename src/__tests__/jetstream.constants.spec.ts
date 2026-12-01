@@ -1,4 +1,10 @@
-import { DiscardPolicy, StoreCompression } from '@nats-io/jetstream';
+import {
+  AckPolicy,
+  DeliverPolicy,
+  DiscardPolicy,
+  ReplayPolicy,
+  StoreCompression,
+} from '@nats-io/jetstream';
 
 import { faker } from '@faker-js/faker';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -26,6 +32,31 @@ import {
 } from '../jetstream.constants';
 
 describe('jetstream.constants', () => {
+  describe('consumer defaults', () => {
+    const shared = {
+      max_ack_pending: 100,
+      ack_policy: AckPolicy.Explicit,
+      deliver_policy: DeliverPolicy.All,
+      replay_policy: ReplayPolicy.Instant,
+    };
+
+    it.each([
+      ['event', DEFAULT_EVENT_CONSUMER_CONFIG],
+      ['broadcast', DEFAULT_BROADCAST_CONSUMER_CONFIG],
+      ['schedule', DEFAULT_SCHEDULE_CONSUMER_CONFIG],
+    ])('should keep the %s consumer defaults', (_kind, config) => {
+      expect(config).toEqual({ ...shared, ack_wait: toNanos(10, 'seconds'), max_deliver: 5 });
+    });
+
+    it('should keep the command consumer defaults', () => {
+      expect(DEFAULT_COMMAND_CONSUMER_CONFIG).toEqual({
+        ...shared,
+        ack_wait: toNanos(5, 'minutes'),
+        max_deliver: 1,
+      });
+    });
+  });
+
   describe(toNanos.name, () => {
     it.each([
       [1, 'ms', 1_000_000],

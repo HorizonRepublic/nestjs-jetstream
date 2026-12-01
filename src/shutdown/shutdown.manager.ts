@@ -17,7 +17,7 @@ const TIMED_OUT = Symbol('timed-out');
  * healthy connection needs milliseconds; two seconds covers a slow or distant
  * cluster without taking much from handlers under a typical budget.
  */
-const DRAIN_RESERVE_MAX_MS = 2_000;
+export const DRAIN_RESERVE_MAX_MS = 2_000;
 
 /** A timer that resolves to {@link TIMED_OUT}, cancelled once its step is over. */
 interface Deadline {

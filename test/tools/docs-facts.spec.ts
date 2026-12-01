@@ -45,6 +45,71 @@ describe(DocsFacts, () => {
       expect(sut.get('nats.apiLevel.RecurringSchedules')).toBe('4');
     });
 
+    it('formats the retry curve from the constant', () => {
+      expect(sut.get('defaults.retry.curve')).toBe('2 s, 10 s, 30 s and 60 s');
+      expect(sut.get('defaults.retry.span')).toBe('about 100 s');
+    });
+
+    it('loads every default fact', () => {
+      const expected: Record<string, string> = {
+        'defaults.stream.event.maxAge': '7 days',
+        'defaults.stream.event.maxBytes': '512 MB',
+        'defaults.stream.event.maxMsgs': '1,000,000',
+        'defaults.stream.event.maxMsgsPerSubject': '100,000',
+        'defaults.stream.command.maxAge': '3 min',
+        'defaults.stream.command.maxBytes': '64 MB',
+        'defaults.stream.broadcast.maxAge': '1 hour',
+        'defaults.stream.broadcast.maxBytes': '256 MB',
+        'defaults.stream.broadcast.maxMsgs': '500,000',
+        'defaults.stream.broadcast.maxMsgsPerSubject': '50,000',
+        'defaults.stream.ordered.maxAge': '1 day',
+        'defaults.stream.ordered.maxBytes': '1 GB',
+        'defaults.stream.schedule.maxBytes': '64 MB',
+        'defaults.stream.dlq.maxAge': '30 days',
+        'defaults.stream.dlq.maxBytes': '256 MB',
+        'defaults.stream.dlq.maxMsgs': '500,000',
+        'defaults.consumer.maxDeliver': '5',
+        'defaults.consumer.maxAckPending': '100',
+        'defaults.consumer.ackWait': '10 s',
+        'defaults.consumer.commandAckWait': '5 min',
+        'defaults.consumer.commandMaxDeliver': '1',
+        'defaults.rpc.core': '30 s',
+        'defaults.rpc.jetstream': '3 min',
+        'defaults.shutdown.timeout': '10 s',
+        'defaults.shutdown.drainReserve': '2 s',
+        'defaults.ackExtension.max': '5 min',
+        'defaults.connection.maxReconnectAttempts': '-1',
+        'defaults.connection.reconnectTimeWait': '1 s',
+        'defaults.selfHeal.base': '100 ms',
+        'defaults.selfHeal.max': '30 s',
+        'defaults.nonCritical.retryMax': '30 s',
+        'defaults.broadcast.positionRefresh': '10 s',
+        'defaults.dlq.publishAttempts': '3',
+        'defaults.metadata.bucket': 'handler_registry',
+        'defaults.metadata.replicas': '1',
+        'defaults.metadata.history': '1',
+        'defaults.metadata.ttl': '30 s',
+        'defaults.metadata.minTtl': '5 s',
+        'defaults.migration.stall': '30 s',
+        'defaults.migration.takeover': '30 s',
+        'defaults.migration.heartbeat': '5 s',
+        'defaults.migration.legacyGrace': '90 s',
+        'defaults.health.probeTimeout': '5 s',
+        'defaults.health.stallThreshold': '30 s',
+        'defaults.metrics.prefix': 'jetstream_',
+        'defaults.metrics.pollInterval': '15 s',
+        'defaults.metrics.handlerBuckets':
+          '0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10',
+        'defaults.otel.traces': 'Publish, Consume, RpcClientSend and DeadLetter',
+        'defaults.otel.captureHeaders': 'x-request-id',
+        'defaults.otel.captureBodyMaxBytes': '4096',
+      };
+
+      for (const [key, value] of Object.entries(expected)) {
+        expect({ key, value: sut.get(key) }).toEqual({ key, value });
+      }
+    });
+
     it('throws on an unknown fact', () => {
       expect(() => sut.get('node.mni')).toThrow(/node\.mni/);
     });
@@ -103,6 +168,10 @@ describe(DocsFacts, () => {
       [1_073_741_824, '1 GB'],
     ])('formats %i bytes as %s', (bytes, expected) => {
       expect(DocsFacts.bytes(bytes)).toBe(expected);
+    });
+
+    it('formats seconds without switching units', () => {
+      expect(DocsFacts.seconds(60_000)).toBe('60 s');
     });
 
     it('formats counts with thousands separators', () => {

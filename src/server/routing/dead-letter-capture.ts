@@ -21,7 +21,7 @@ import { PatternRegistry } from './pattern-registry';
 import type { DeadLetterSource } from './routing.types';
 
 /** How many times a dead letter is published to the DLQ stream before falling back. */
-const DLQ_PUBLISH_ATTEMPTS = 3;
+export const DLQ_PUBLISH_ATTEMPTS = 3;
 
 /** A full DLQ stream rejects every attempt the same way, so retrying it only delays the fallback. */
 const isStreamFull = (err: unknown): boolean =>

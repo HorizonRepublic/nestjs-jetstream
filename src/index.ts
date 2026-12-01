@@ -9,6 +9,8 @@ export type { JetstreamBootstrapOptions } from './bootstrap';
 // Interfaces
 export { ManagementMode, MessageKind, StreamKind, TransportEvent } from './interfaces';
 
+export type { SubjectKind } from './interfaces';
+
 export type {
   AckExtensionConfig,
   AckExtensionOptions,
@@ -124,6 +126,8 @@ export {
   DEFAULT_COMMAND_CONSUMER_CONFIG,
   DEFAULT_BROADCAST_CONSUMER_CONFIG,
   DEFAULT_SCHEDULE_CONSUMER_CONFIG,
+  DEFAULT_RETRY_DELAYS_MS,
+  DEFAULT_CONNECTION_OPTIONS,
   // Default timeouts and metadata-registry settings
   DEFAULT_RPC_TIMEOUT,
   DEFAULT_JETSTREAM_RPC_TIMEOUT,
@@ -134,6 +138,8 @@ export {
   DEFAULT_METADATA_TTL,
   MIN_METADATA_TTL,
 } from './jetstream.constants';
+
+export { DEFAULT_MAX_ACK_EXTENSION_MS } from './utils/ack-extension';
 
 // Error codes
 export { NatsErrorCode } from './server/infrastructure/nats-error-codes';
@@ -173,7 +179,15 @@ export { JetstreamConnection, JetstreamStrategy } from './server';
 export type { HistogramBuckets, MetricsConfig, MetricsOption } from './metrics/metrics.config';
 
 // OpenTelemetry integration
-export { ConsumeKind, DEFAULT_TRACES, JetstreamTrace, PublishKind, TRACER_NAME } from './otel';
+export {
+  ConsumeKind,
+  DEFAULT_CAPTURE_BODY_MAX_BYTES,
+  DEFAULT_CAPTURE_HEADERS,
+  DEFAULT_TRACES,
+  JetstreamTrace,
+  PublishKind,
+  TRACER_NAME,
+} from './otel';
 
 export type {
   CaptureBodyOptions,
