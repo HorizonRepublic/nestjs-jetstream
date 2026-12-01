@@ -38,3 +38,62 @@ A pending schedule is a stored message, and NATS cancels it without an error whe
 | `client.schedule()` and `schedule` on a handler | the target service's schedule stream         | cancelled; the stream has no `max_age`                                      |
 
 So a delay longer than the target stream's `max_age` belongs in `client.schedule({ at })`, not in `scheduleAt()`.
+
+## The same job, four ways
+
+A reminder for user 42 shows how the tools differ. Each snippet assumes the target service handles `reminder.due`.
+
+**In one hour, fire and forget.** `scheduleAt()` on the record builder; the events stream needs `allow_msg_schedules: true`:
+
+```typescript
+const record = new JetstreamRecordBuilder({ userId: 42 })
+  .scheduleAt(new Date(Date.now() + 60 * 60 * 1000))
+  .build();
+
+await lastValueFrom(this.client.emit('reminder.due', record));
+```
+
+**In thirty days, with the option to cancel.** `client.schedule()` with `{ at }`, stored in the target's schedule stream, which has no `max_age`. The target handler declares `schedule: true`:
+
+```typescript
+await client.schedule('reminder-42', 'reminder.due', { userId: 42 }, { at: renewalDate });
+
+await client.cancelSchedule('reminder-42'); // if the user renews early
+```
+
+**Every Monday at 09:00, for everyone.** A cron declared on the handler, written to NATS at boot and kept in sync across deploys:
+
+```typescript
+@EventPattern<string>('reminder.weekly', {
+  schedule: { cron: '0 0 9 * * mon', timezone: 'Europe/Kyiv' },
+})
+async weekly(): Promise<void> {}
+```
+
+**Every Monday at 09:00, for one user who opted in.** The same cron, created from a client at runtime under an id you choose:
+
+```typescript
+await client.schedule('reminder-42', 'reminder.due', { userId: 42 }, { cron: '0 0 9 * * mon' });
+```
+
+Cron expressions run seconds first, six fields, and NATS fires on whole seconds. The syntax, intervals and tick TTL are in [Cron and intervals](./recurring-schedules).
+
+## Expiry is a different tool
+
+A TTL does not delay anything: the message is published and delivered at once, and NATS deletes it if no consumer has taken it before the deadline. Use [`ttl()`](./per-message-ttl) for one-time codes, session tokens or short-lived overrides, and the schedules above when the delivery itself must wait. The two combine: on a record with `scheduleAt()`, the TTL counts from the moment the schedule fires.
+
+## What every tool shares
+
+- **NATS fires the message.** Delivery survives a restart of your service, a rolling deploy and a scale-out, because the pending schedule lives in a stream and not in process memory.
+- **Delivery is at least once.** A delayed event or a tick reaches the handler through the same retry and dead-letter path as any event, so handlers should be idempotent.
+- **Version checks are strict.** A server too old for the feature fails the boot or the call with a `JetstreamCapabilityError`. In a cluster, upgrade every node first: the check reads the server the client talks to, not the stream leader.
+- **RPC is excluded.** `scheduleAt()` and `ttl()` apply to `client.emit()`; on `client.send()` the transport logs a warning and ignores them.
+
+<Example dir="06-scheduling">A notification service schedules a reminder ten seconds ahead with `scheduleAt()`; the handler logs it when NATS fires it.</Example>
+
+## See also
+
+- [Delayed messages](./scheduling): `scheduleAt()`, the stream flag and how holders work
+- [Cron and intervals](./recurring-schedules): declared and runtime schedules, deploy order and permissions
+- [Message TTL](./per-message-ttl): expiry per message
+- [Default configs](/docs/reference/default-configs): the `max_age` of each stream kind
