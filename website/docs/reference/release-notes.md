@@ -20,6 +20,18 @@ Notable changes per version. What you have to change when upgrading is in [Upgra
 
 To hear about new versions, subscribe to the [GitHub releases Atom feed](https://github.com/HorizonRepublic/nestjs-jetstream/releases.atom) in any feed reader.
 
+## v3.3
+
+Messages waiting for a `concurrency` slot no longer lose deliveries. A command or event queued on its final delivery runs before shutdown completes instead of being handed back and lost. While every handler slot is hung, the rest of the queue goes back to other pods after {{defaults.stall.handBackDelay}}, and the pod logs the stall once instead of rescanning a large backlog on every arrival. Messages still queued when the shutdown handler budget runs out are given up, so none starts on a draining connection.
+
+Slow handlers run once. An `ackExtension` interval above half of `ack_wait`, or one for a sub-second `ack_wait`, is shortened so the extension always lands before the redelivery. Hung-handler limits longer than about 24.8 days no longer expire after 1 ms.
+
+Tracing never records transport, dead-letter or `x-b3` headers as span attributes, whatever `captureHeaders` allows. nats.js is updated to 3.5, and a warning names an async NATS authenticator that outlives the server's auth timeout.
+
+The defaults behind the retry curve, ack extension, connection options and header capture are exported as `DEFAULT_RETRY_DELAYS_MS`, `DEFAULT_MAX_ACK_EXTENSION_MS`, `DEFAULT_CONNECTION_OPTIONS`, `DEFAULT_CAPTURE_HEADERS` and `DEFAULT_CAPTURE_BODY_MAX_BYTES`, so an override can extend a default instead of copying it. Versions and defaults on this site are now read from the code at build time.
+
+Limits no handler slot or timer can honour now fail at startup; see [Upgrading](/docs/reference/upgrading#v32--v33).
+
 ## v3.2
 
 Handlers take NATS wildcards. [`@EventPattern('orders.*')` or `@MessagePattern('reports.>')`](/docs/guides/wildcard-patterns) serves a whole family of subjects across workqueue events, broadcast, ordered events and both RPC modes, and `ctx.getSubject()` tells which subject arrived. An exact handler always wins over a wildcard, and two wildcards that can match the same subject stop the service at startup instead of routing by declaration order.

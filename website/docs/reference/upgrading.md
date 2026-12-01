@@ -17,6 +17,12 @@ schema:
 
 Newest first. What each release adds is in the [release notes](/docs/reference/release-notes); this page lists only what you may have to act on.
 
+## v3.2 → v3.3
+
+No source changes for services that start on v3.2. One check is stricter.
+
+**Impossible limits fail at startup.** `concurrency` must be a positive integer, and `rpc.timeout` and `shutdownTimeout` a positive number of milliseconds no larger than 2147483647, the longest a Node.js timer can wait. Anything else fails with `JetstreamConfigError` reason `invalid-concurrency` or `invalid-timeout`, and a `setTimeout()` on a record outside the same range throws `JetstreamRecordError` reason `invalid-timeout`. Before, `concurrency: 0` stalled the handler and a longer timeout fired after 1 ms, so no working setup relied on these values.
+
 ## v3.1 → v3.2
 
 No source changes for services that start on v3.1. Four details can show up.
