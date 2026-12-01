@@ -372,6 +372,8 @@ describe(JetstreamRecordBuilder, () => {
     it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 31])(
       'should throw for %s, which a timer cannot wait for',
       (ms) => {
+        // Given a timeout no timer can hold
+        // When it is set, Then the builder rejects it
         expect(() => sut.setTimeout(ms)).toThrow(
           expect.objectContaining({
             name: 'JetstreamRecordError',
