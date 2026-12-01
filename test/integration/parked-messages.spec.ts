@@ -1,6 +1,7 @@
 import { Controller, INestApplication } from '@nestjs/common';
 import { ClientProxy, Ctx, EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
 
+import { jetstreamManager } from '@nats-io/jetstream';
 import type { NatsConnection } from '@nats-io/transport-node';
 
 import { firstValueFrom } from 'rxjs';
@@ -8,7 +9,8 @@ import type { StartedTestContainer } from 'testcontainers';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import type { AckExtensionConfig, DeadLetterInfo } from '../../src';
-import { getClientToken, RpcContext, toNanos } from '../../src';
+import { getClientToken, RpcContext, StreamKind, toNanos } from '../../src';
+import { NameResolver } from '../../src/server/infrastructure/name-resolver';
 import {
   cleanupStreams,
   createNatsConnection,
@@ -83,6 +85,18 @@ describe('Messages parked behind the concurrency limit', () => {
   const deadLetters: DeadLetterInfo[] = [];
 
   const consumer = { ack_wait: toNanos(ACK_WAIT_MS / 1_000, 'seconds'), max_deliver: 3 };
+
+  /** Waits until the server has handed every message of the kind to the worker. */
+  const waitUntilDelivered = async (kind: StreamKind, count: number): Promise<void> => {
+    const names = new NameResolver({ name: serviceName, servers: [], rpc: { mode: 'jetstream' } });
+    const jsm = await jetstreamManager(nc);
+
+    await waitForCondition(async () => {
+      const info = await jsm.consumers.info(names.streamName(kind), names.consumerName(kind));
+
+      return info.num_pending === 0 && info.num_ack_pending === count;
+    }, 10_000);
+  };
 
   const startEvents = async (
     ackExtension: AckExtensionConfig,
@@ -198,6 +212,84 @@ describe('Messages parked behind the concurrency limit', () => {
     expect(replies).toEqual(ids);
     expect(sut.deliveries).toHaveLength(MESSAGES);
     expect(deadLetters).toHaveLength(0);
+  }, 40_000);
+
+  it('answers parked commands when the worker shuts down mid-backlog', async () => {
+    // Given a JetStream RPC worker with one slot, and a caller in another app
+    const worker = await createTestApp(
+      { name: serviceName, port, rpc: { mode: 'jetstream', timeout: 10_000, concurrency: 1 } },
+      [QueueController],
+      [],
+    );
+
+    app = worker.app;
+    const sut = worker.module.get(QueueController);
+    const callerName = uniqueServiceName();
+    const caller = await createTestApp(
+      { name: callerName, port, rpc: { mode: 'jetstream', timeout: 10_000 } },
+      [],
+      [serviceName],
+    );
+    const client = caller.module.get<ClientProxy>(getClientToken(serviceName));
+
+    try {
+      // When a backlog builds up behind the running command and the worker stops
+      const ids = [0, 1, 2];
+      const replies = Promise.all(ids.map((id) => firstValueFrom(client.send('job.call', { id }))));
+
+      await waitForCondition(() => sut.deliveries.length >= 1, 10_000);
+      await waitUntilDelivered(StreamKind.Command, ids.length);
+      await worker.app.close();
+      app = undefined;
+
+      // Then every parked command still ran on its only delivery and was answered
+      await expect(replies).resolves.toEqual(ids);
+      expect(sut.deliveries.map((delivery) => delivery.id)).toEqual(ids);
+    } finally {
+      await caller.app.close();
+      await cleanupStreams(nc, callerName);
+    }
+  }, 40_000);
+
+  it('runs parked events on their final delivery when the worker shuts down', async () => {
+    // Given a worker whose events get a single delivery and run one at a time
+    const worker = await createTestApp(
+      {
+        name: serviceName,
+        port,
+        events: { consumer: { ...consumer, max_deliver: 1 }, concurrency: 1, ackExtension: false },
+        onDeadLetter: async (info) => {
+          deadLetters.push(info);
+        },
+      },
+      [QueueController],
+      [],
+    );
+
+    app = worker.app;
+    const sut = worker.module.get(QueueController);
+    const publisherName = uniqueServiceName();
+    const publisher = await createTestApp({ name: publisherName, port }, [], [serviceName]);
+    const client = publisher.module.get<ClientProxy>(getClientToken(serviceName));
+
+    try {
+      for (const id of [0, 1, 2]) {
+        await firstValueFrom(client.emit('job.run', { id }));
+      }
+
+      // When the worker stops while two events are still parked
+      await waitForCondition(() => sut.deliveries.length >= 1, 10_000);
+      await waitUntilDelivered(StreamKind.Event, 3);
+      await worker.app.close();
+      app = undefined;
+
+      // Then each ran once before shutdown finished, and none was dead-lettered
+      expect(sut.deliveries.map((delivery) => delivery.id)).toEqual([0, 1, 2]);
+      expect(deadLetters).toHaveLength(0);
+    } finally {
+      await publisher.app.close();
+      await cleanupStreams(nc, publisherName);
+    }
   }, 40_000);
 
   it('hands the backlog of a pod whose handlers hang to a healthy pod', async () => {

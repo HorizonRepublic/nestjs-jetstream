@@ -1,8 +1,7 @@
-import type { Logger } from '@nestjs/common';
-
 import type { JsMsg } from '@nats-io/jetstream';
 
-import type { ParkTimerFn, RouteFn } from './routing.types';
+import { MAX_TIMER_DELAY_MS } from '../../jetstream.constants';
+import type { ConcurrencyGateOptions } from './routing.types';
 
 /** A message parked in the backlog with its ack-extension timer. */
 interface QueuedMessage {
@@ -18,10 +17,12 @@ const BACKLOG_WARN_THRESHOLD = 1_000;
  * in-flight message completes. Ordered streams pin the limit to 1 so
  * delivery stays strictly sequential.
  *
- * Parked messages are kept alive only while handlers make progress. Once no
- * slot has freed for `stallLimitMs`, every slot is held by a hung handler:
- * the backlog goes back to the server, and so does every message arriving
- * until a slot frees, so other pods can take them.
+ * Handing a message back costs it a delivery attempt, so a final delivery is
+ * never handed back: it waits for a slot here. Parked messages are kept alive
+ * only while handlers make progress. Once no slot has freed for the stall
+ * limit, every slot is held by a hung handler: the rest of the backlog goes
+ * back to the server, paced, and so does every message arriving until a slot
+ * frees, so other pods can take them.
  */
 export class ConcurrencyGate {
   private active = 0;
@@ -31,55 +32,51 @@ export class ConcurrencyGate {
   private lastProgressAt = Date.now();
   private stallTimer: ReturnType<typeof setTimeout> | null = null;
   private stalled = false;
+  private drained: PromiseWithResolvers<void> | null = null;
+  private readonly stallLimitMs: number;
 
-  public constructor(
-    private readonly maxActive: number,
-    private readonly route: RouteFn,
-    private readonly parkTimer: ParkTimerFn | null,
-    private readonly logger: Logger,
-    private readonly label: string,
-    private readonly stallLimitMs: number = Number.POSITIVE_INFINITY,
-  ) {}
+  public constructor(private readonly options: ConcurrencyGateOptions) {
+    this.stallLimitMs = options.stallLimitMs ?? Number.POSITIVE_INFINITY;
+  }
 
   /** Entry point for each incoming message. */
   public push(msg: JsMsg): void {
-    if (this.active >= this.maxActive) {
-      if (this.stalled || Date.now() - this.lastProgressAt >= this.stallLimitMs) {
-        this.stalled = true;
-        this.handBack(msg);
-
-        return;
-      }
-
-      // A parked message's ack_wait clock is already running on the server.
-      this.backlog.push({
-        msg,
-        stopAckExtension: this.parkTimer ? this.parkTimer(msg) : null,
-      });
-
-      if (!this.backlogWarned && this.backlog.length >= BACKLOG_WARN_THRESHOLD) {
-        this.backlogWarned = true;
-        this.logger.warn(
-          `${this.label} backlog reached ${this.backlog.length} messages; consumer may be falling behind`,
-        );
-      }
-
-      this.armStallTimer();
+    if (this.active < this.options.maxActive) {
+      this.start(msg);
 
       return;
     }
 
-    this.start(msg);
+    if (this.stalled || Date.now() - this.lastProgressAt >= this.stallLimitMs) {
+      this.stalled = true;
+
+      if (!this.options.isFinalDelivery(msg)) {
+        this.handBack(msg, this.options.stallHandBackDelayMs);
+
+        return;
+      }
+    }
+
+    this.park(msg);
   }
 
   /**
-   * Stop parked timers and hand the backlog back to the server. Dropping it
-   * silently left every parked message waiting out ack_wait before another
-   * pod could pick it up, which is the whole cost of a rolling deploy.
+   * Stop taking part in the stall check and hand back what another pod can
+   * take now, before it waits out ack_wait. Parked final deliveries stay and
+   * run here as slots free; {@link whenDrained} resolves once they started.
    */
   public dispose(): void {
     this.clearStallTimer();
-    this.releaseBacklog();
+    this.releaseBacklog(undefined);
+  }
+
+  /** Resolves once nothing is parked. */
+  public whenDrained(): Promise<void> {
+    if (this.backlog.length === 0) return Promise.resolve();
+
+    this.drained ??= Promise.withResolvers<void>();
+
+    return this.drained.promise;
   }
 
   private readonly onAsyncDone = (): void => {
@@ -100,11 +97,28 @@ export class ConcurrencyGate {
     }
 
     this.stalled = true;
-    this.logger.warn(
-      `${this.label}: no handler finished in ${this.stallLimitMs}ms; handing ${this.backlog.length} queued messages back to the server`,
+    this.options.logger.warn(
+      `${this.options.label}: no handler finished in ${this.stallLimitMs}ms; handing queued messages back to the server`,
     );
-    this.releaseBacklog();
+    this.releaseBacklog(this.options.stallHandBackDelayMs);
   };
+
+  private park(msg: JsMsg): void {
+    // A parked message's ack_wait clock is already running on the server.
+    this.backlog.push({
+      msg,
+      stopAckExtension: this.options.parkTimer ? this.options.parkTimer(msg) : null,
+    });
+
+    if (!this.backlogWarned && this.backlog.length >= BACKLOG_WARN_THRESHOLD) {
+      this.backlogWarned = true;
+      this.options.logger.warn(
+        `${this.options.label} backlog reached ${this.backlog.length} messages; consumer may be falling behind`,
+      );
+    }
+
+    this.armStallTimer();
+  }
 
   private start(msg: JsMsg): void {
     this.active++;
@@ -127,7 +141,11 @@ export class ConcurrencyGate {
   private armStallTimer(): void {
     if (this.stallTimer !== null || !Number.isFinite(this.stallLimitMs)) return;
 
-    const delay = Math.max(0, this.lastProgressAt + this.stallLimitMs - Date.now());
+    // A delay past the platform limit fires at once; the check re-arms instead.
+    const delay = Math.min(
+      Math.max(0, this.lastProgressAt + this.stallLimitMs - Date.now()),
+      MAX_TIMER_DELAY_MS,
+    );
     const timer = setTimeout(this.onStallCheck, delay);
 
     if (typeof timer.unref === 'function') timer.unref();
@@ -140,31 +158,48 @@ export class ConcurrencyGate {
     this.stallTimer = null;
   }
 
-  private releaseBacklog(): void {
+  /** Hand back every parked message but final deliveries, which keep waiting for a slot. */
+  private releaseBacklog(delayMs: number | undefined): void {
+    const kept = this.backlog.filter((queued) => this.options.isFinalDelivery(queued.msg));
+
     for (const queued of this.backlog) {
+      if (kept.includes(queued)) continue;
+
       queued.stopAckExtension?.();
-      this.handBack(queued.msg);
+      this.handBack(queued.msg, delayMs);
     }
 
-    this.backlog.length = 0;
-    this.backlogWarned = false;
+    this.backlog.splice(0, this.backlog.length, ...kept);
+    if (this.backlog.length < BACKLOG_WARN_THRESHOLD) this.backlogWarned = false;
+    this.resolveDrainedIfEmpty();
   }
 
-  private handBack(msg: JsMsg): void {
+  private handBack(msg: JsMsg, delayMs: number | undefined): void {
     try {
-      msg.nak();
+      if (delayMs === undefined) {
+        msg.nak();
+      } else {
+        msg.nak(delayMs);
+      }
     } catch {
       // A closing connection cannot carry the nak; the server redelivers
       // once ack_wait expires either way.
     }
   }
 
+  private resolveDrainedIfEmpty(): void {
+    if (this.backlog.length > 0 || this.drained === null) return;
+
+    this.drained.resolve();
+    this.drained = null;
+  }
+
   /** A throw here must not leak the concurrency slot or kill the subscription. */
   private routeSafely(msg: JsMsg): Promise<void> | undefined {
     try {
-      return this.route(msg);
+      return this.options.route(msg);
     } catch (err) {
-      this.logger.error(`Unexpected routing failure for ${msg.subject}:`, err);
+      this.options.logger.error(`Unexpected routing failure for ${msg.subject}:`, err);
 
       return undefined;
     }
@@ -173,13 +208,13 @@ export class ConcurrencyGate {
   private trackAsync(result: Promise<void>, msg: JsMsg): void {
     void result
       .catch((err: unknown) => {
-        this.logger.error(`Unexpected routing failure for ${msg.subject}:`, err);
+        this.options.logger.error(`Unexpected routing failure for ${msg.subject}:`, err);
       })
       .finally(this.onAsyncDone);
   }
 
   private drainBacklog(): void {
-    while (this.active < this.maxActive) {
+    while (this.active < this.options.maxActive) {
       const next = this.backlog.shift();
 
       if (next === undefined) break;
@@ -197,5 +232,6 @@ export class ConcurrencyGate {
     }
 
     if (this.backlog.length < BACKLOG_WARN_THRESHOLD) this.backlogWarned = false;
+    this.resolveDrainedIfEmpty();
   }
 }

@@ -35,7 +35,7 @@ The process dies on the signal without calling `onApplicationShutdown()`, and th
 `JetstreamModule` implements `OnApplicationShutdown`. On a termination signal it runs:
 
 1. **`ShutdownStart` hook.**
-2. **Stop consumers**: `strategy.close()` closes the consumer iterators and the Core RPC subscription, so no new messages are taken. Messages fetched but still waiting for a [concurrency](/docs/guides/performance) slot are handed back to the server with a `nak`, so another instance picks them up at once.
+2. **Stop consumers**: `strategy.close()` closes the consumer iterators and the Core RPC subscription, so no new messages are taken. Messages fetched but still waiting for a [concurrency](/docs/guides/performance) slot are handed back to the server with a `nak`, so another instance picks them up at once. A waiting message on its final delivery, where a redelivery would exhaust it unhandled (every JetStream RPC command by default), runs here instead, within the shutdown budget.
 3. **Wait for in-flight handlers**: handlers that were already running finish, and their outcome is settled as usual: the event is acked or retried, the JetStream RPC command is acked and the caller gets its reply, the Core RPC request is answered.
 4. **Drain the connection**: `nc.drain()` stops the subscriptions, flushes pending publishes and closes the connection.
 5. **Safety timeout**: steps 3 and 4 share one `shutdownTimeout` budget. The drain always keeps the last part of it, half the budget but at most 2 seconds, so handlers wait at most `shutdownTimeout` minus that reserve. A drain still running when the whole budget is spent is cut short by closing the connection, so a hung handler or a stuck connection cannot block the process.
@@ -43,7 +43,7 @@ The process dies on the signal without calling `onApplicationShutdown()`, and th
 
 <ShutdownTimeline>
 
-On SIGTERM, `onApplicationShutdown` runs the `ShutdownStart` hook and stops the consumers, handing queued messages back with a `nak`. Handlers already running get the `shutdownTimeout` budget minus the drain's reserve (half the budget, at most 2 s) to finish and settle. The connection then drains in the time that remains, at least the reserve, and a drain still running when the whole budget is spent is cut short by closing the connection. The `ShutdownComplete` hook runs last.
+On SIGTERM, `onApplicationShutdown` runs the `ShutdownStart` hook and stops the consumers, handing queued messages back with a `nak` except final deliveries, which wait for a slot and run. Handlers already running get the `shutdownTimeout` budget minus the drain's reserve (half the budget, at most 2 s) to finish and settle. The connection then drains in the time that remains, at least the reserve, and a drain still running when the whole budget is spent is cut short by closing the connection. The `ShutdownComplete` hook runs last.
 
 </ShutdownTimeline>
 

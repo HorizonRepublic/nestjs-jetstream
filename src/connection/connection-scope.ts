@@ -216,6 +216,7 @@ export const createConnectionScope = (
     ackWaitMap,
     options,
     eventRouter.finalDeliveries,
+    (msg) => eventRouter.isFinalDelivery(msg),
   );
 
   const coreRpc = new CoreRpcServer(options, connection, patterns, codec, eventBus, names);

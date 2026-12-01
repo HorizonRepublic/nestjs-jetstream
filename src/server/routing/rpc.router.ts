@@ -9,7 +9,7 @@ import { ConnectionProvider } from '../../connection';
 import { EventBus } from '../../hooks';
 import { StreamKind } from '../../interfaces';
 import type { Codec, JetstreamModuleOptions, RpcRouterOptions } from '../../interfaces';
-import { DEFAULT_JETSTREAM_RPC_TIMEOUT } from '../../jetstream.constants';
+import { DEFAULT_JETSTREAM_RPC_TIMEOUT, STALL_HAND_BACK_DELAY_MS } from '../../jetstream.constants';
 import {
   deriveOtelAttrs,
   resolveOtelOptions,
@@ -28,7 +28,7 @@ import { ConcurrencyGate } from './concurrency-gate';
 import type { FinalDeliveries } from './final-deliveries';
 import { InFlightTracker } from './in-flight-tracker';
 import { PatternRegistry } from './pattern-registry';
-import type { ParkTimerFn, RouteFn } from './routing.types';
+import type { FinalDeliveryCheck, ParkTimerFn, RouteFn } from './routing.types';
 import { createRpcPipeline } from './rpc-pipeline';
 
 /**
@@ -50,6 +50,7 @@ export class RpcRouter {
   private resolvedAckExtension: AckExtension | undefined;
   private resolvedForAckWait: number | undefined;
   private subscription: Subscription | null = null;
+  private gate: ConcurrencyGate | null = null;
   private cachedNc: NatsConnection | null = null;
   private readonly inFlight = new InFlightTracker();
 
@@ -67,6 +68,7 @@ export class RpcRouter {
     private readonly ackWaitMap?: Map<StreamKind, number> | undefined,
     options?: JetstreamModuleOptions,
     private readonly finalDeliveries?: FinalDeliveries | null | undefined,
+    private readonly isFinalDelivery: FinalDeliveryCheck = (): boolean => false,
   ) {
     this.timeout = rpcOptions?.timeout ?? DEFAULT_JETSTREAM_RPC_TIMEOUT;
     this.concurrency = rpcOptions?.concurrency;
@@ -114,6 +116,7 @@ export class RpcRouter {
     this.destroy();
 
     const logger = this.logger;
+
     const ackExtension = this.ackExtension;
     const currentAckExtension = (): AckExtension => this.ackExtension;
     const maxActive = this.concurrency ?? Number.POSITIVE_INFINITY;
@@ -149,7 +152,18 @@ export class RpcRouter {
         msg,
         resolveParkExtension(this.ackExtension, this.ackWaitMap?.get(StreamKind.Command)),
       );
-    const gate = new ConcurrencyGate(maxActive, handleSafe, parkTimer, logger, 'RPC', runLimit);
+    const gate = new ConcurrencyGate({
+      maxActive,
+      route: handleSafe,
+      parkTimer,
+      logger,
+      label: 'RPC',
+      stallLimitMs: runLimit,
+      isFinalDelivery: this.isFinalDelivery,
+      stallHandBackDelayMs: STALL_HAND_BACK_DELAY_MS,
+    });
+
+    this.gate = gate;
 
     this.subscription = this.messageProvider.commands$.subscribe({
       next: (msg: JsMsg): void => {
@@ -170,6 +184,8 @@ export class RpcRouter {
    * or abandoned at its deadline.
    */
   public async whenIdle(): Promise<void> {
+    // Parked final deliveries start only as slots free; wait for them to start first.
+    await this.gate?.whenDrained();
     await this.inFlight.whenIdle();
   }
 

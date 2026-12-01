@@ -2,13 +2,33 @@ import { Logger } from '@nestjs/common';
 
 import type { JsMsg } from '@nats-io/jetstream';
 
+import { faker } from '@faker-js/faker';
 import { createMock } from '@golevelup/ts-vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 
 import { ConcurrencyGate } from '../concurrency-gate';
+import type { ConcurrencyGateOptions } from '../routing.types';
 
-const makeMsg = (subject: string): JsMsg => createMock<JsMsg>({ subject });
+const MAX_TIMER_DELAY_MS = 2_147_483_647;
+
+const makeMsg = (subject: string, deliveryCount = 1): JsMsg =>
+  createMock<JsMsg>({ subject, info: { deliveryCount }, nak: vi.fn() });
+
+/** Final deliveries in these tests are the ones on their fifth attempt. */
+const isFinalDelivery = (msg: JsMsg): boolean => msg.info.deliveryCount >= 5;
+
+const gateOf = (overrides: Partial<ConcurrencyGateOptions> = {}): ConcurrencyGate =>
+  new ConcurrencyGate({
+    maxActive: 1,
+    route: vi.fn(),
+    parkTimer: null,
+    logger: createMock<Logger>(),
+    label: 'ev',
+    isFinalDelivery,
+    stallHandBackDelayMs: 2_000,
+    ...overrides,
+  });
 
 interface Deferred {
   promise: Promise<void>;
@@ -27,6 +47,7 @@ const deferred = (): Deferred => {
 /** A gate whose only slot is held by a handler that settles on `release()`. */
 interface HungGate {
   readonly sut: ConcurrencyGate;
+  readonly route: Mock;
   readonly stopTimer: Mock;
   release(): void;
 }
@@ -38,7 +59,7 @@ describe(ConcurrencyGate, () => {
     it('should run synchronous routes without consuming a slot afterwards', () => {
       // Given
       const route = vi.fn().mockReturnValue(undefined);
-      const sut = new ConcurrencyGate(1, route, null, createMock<Logger>(), 'ev');
+      const sut = gateOf({ route });
 
       // When
       sut.push(makeMsg('a'));
@@ -60,7 +81,7 @@ describe(ConcurrencyGate, () => {
 
         return d.promise;
       });
-      const sut = new ConcurrencyGate(1, route, null, createMock<Logger>(), 'ev');
+      const sut = gateOf({ route });
 
       // When: three messages arrive while the first is in flight
       sut.push(makeMsg('first'));
@@ -89,7 +110,7 @@ describe(ConcurrencyGate, () => {
           throw new Error('boom');
         })
         .mockReturnValue(undefined);
-      const sut = new ConcurrencyGate(1, route, null, createMock<Logger>(), 'ev');
+      const sut = gateOf({ route });
 
       // When
       sut.push(makeMsg('a'));
@@ -106,7 +127,7 @@ describe(ConcurrencyGate, () => {
       const warnSpy = vi.spyOn(Logger.prototype, 'warn');
       const d = deferred();
       const route = vi.fn().mockReturnValueOnce(d.promise).mockReturnValue(undefined);
-      const sut = new ConcurrencyGate(1, route, null, new Logger('test'), 'ev');
+      const sut = gateOf({ route, logger: new Logger('test') });
 
       sut.push(makeMsg('in-flight'));
 
@@ -134,54 +155,87 @@ describe(ConcurrencyGate, () => {
   });
 
   describe('dispose()', () => {
-    it('should stop parked ack-extension timers and drop the backlog', () => {
+    it('should hand back parked messages that can be redelivered', () => {
       // Given: limit 0 parks everything; every parked message gets a timer
       const stopTimer = vi.fn();
-      const parkTimer = vi.fn().mockReturnValue(stopTimer);
       const route = vi.fn();
-      const sut = new ConcurrencyGate(0, route, parkTimer, createMock<Logger>(), 'ev');
+      const sut = gateOf({ maxActive: 0, route, parkTimer: vi.fn().mockReturnValue(stopTimer) });
+      const parked = [makeMsg('a'), makeMsg('b', 4)];
 
-      sut.push(makeMsg('a'));
-      sut.push(makeMsg('b'));
+      for (const msg of parked) sut.push(msg);
 
       // When
       sut.dispose();
 
-      // Then: both timers stopped, nothing was ever routed
+      // Then: both go back to the server at once, nothing was routed
       expect(stopTimer).toHaveBeenCalledTimes(2);
-
+      for (const msg of parked) expect(msg.nak).toHaveBeenCalledWith();
       expect(route).not.toHaveBeenCalled();
+    });
+
+    it('should run parked final deliveries instead of handing them back', async () => {
+      // Given: one slot held, a final delivery and a redeliverable one parked behind it
+      const running = deferred();
+      const route = vi.fn().mockReturnValueOnce(running.promise).mockReturnValue(undefined);
+      const sut = gateOf({ route });
+      const final = makeMsg('final', 5);
+      const retryable = makeMsg('retryable', 2);
+
+      sut.push(makeMsg('running'));
+      sut.push(final);
+      sut.push(retryable);
+
+      // When the gate is disposed and the running handler then settles
+      sut.dispose();
+      running.resolve();
+      await sut.whenDrained();
+
+      // Then the final delivery ran here and only the other one went back
+      expect(final.nak).not.toHaveBeenCalled();
+      expect(route).toHaveBeenCalledWith(final);
+      expect(retryable.nak).toHaveBeenCalledOnce();
+      expect(route).not.toHaveBeenCalledWith(retryable);
+    });
+
+    it('should report drained at once when nothing is parked', async () => {
+      // Given
+      const sut = gateOf();
+
+      // When
+      sut.dispose();
+
+      // Then
+      await expect(sut.whenDrained()).resolves.toBeUndefined();
     });
   });
 
   describe('stalled handlers', () => {
     const STALL_MS = 60_000;
 
-    const hungGate = (): HungGate => {
+    const hungGate = (overrides: Partial<ConcurrencyGateOptions> = {}): HungGate => {
       const hung = deferred();
       const stopTimer = vi.fn();
-      const route = vi.fn().mockReturnValue(hung.promise);
-      const sut = new ConcurrencyGate(
-        1,
+      const route = vi.fn().mockReturnValueOnce(hung.promise).mockReturnValue(undefined);
+      const sut = gateOf({
         route,
-        vi.fn().mockReturnValue(stopTimer),
-        createMock<Logger>(),
-        'ev',
-        STALL_MS,
-      );
+        parkTimer: vi.fn().mockReturnValue(stopTimer),
+        stallLimitMs: STALL_MS,
+        ...overrides,
+      });
 
-      return { sut, stopTimer, release: hung.resolve };
+      return { sut, route, stopTimer, release: hung.resolve };
     };
 
     afterEach(() => {
       vi.useRealTimers();
     });
 
-    it('should hand the backlog back once no slot frees within the stall limit', async () => {
+    it('should hand the backlog back with a delay once no slot frees within the stall limit', async () => {
       // Given a hung handler holding the only slot and two parked messages
       vi.useFakeTimers();
-      const { sut, stopTimer } = hungGate();
-      const parked = [makeMsg('b'), makeMsg('c')];
+      const delay = faker.number.int({ min: 1_000, max: 30_000 });
+      const { sut, stopTimer } = hungGate({ stallHandBackDelayMs: delay });
+      const parked = [makeMsg('b'), makeMsg('c', 3)];
 
       sut.push(makeMsg('a'));
       for (const msg of parked) sut.push(msg);
@@ -189,12 +243,12 @@ describe(ConcurrencyGate, () => {
       // When the stall limit passes
       await vi.advanceTimersByTimeAsync(STALL_MS);
 
-      // Then the parked messages stop being extended and go back to the server
+      // Then the parked messages stop being extended and go back, paced
       expect(stopTimer).toHaveBeenCalledTimes(2);
-      for (const msg of parked) expect(msg.nak).toHaveBeenCalledOnce();
+      for (const msg of parked) expect(msg.nak).toHaveBeenCalledWith(delay);
     });
 
-    it('should hand back messages arriving while stalled, until a slot frees', async () => {
+    it('should hand back messages arriving while stalled with a delay, until a slot frees', async () => {
       // Given a gate already stalled
       vi.useFakeTimers();
       const { sut, release } = hungGate();
@@ -207,8 +261,8 @@ describe(ConcurrencyGate, () => {
 
       sut.push(during);
 
-      // Then it goes straight back
-      expect(during.nak).toHaveBeenCalledOnce();
+      // Then it goes back, paced instead of bouncing straight back to this pod
+      expect(during.nak).toHaveBeenCalledWith(2_000);
 
       // And once the slot frees, new messages park again
       release();
@@ -218,6 +272,30 @@ describe(ConcurrencyGate, () => {
 
       sut.push(after);
       expect(after.nak).not.toHaveBeenCalled();
+    });
+
+    it('should keep final deliveries parked through a stall and run them once a slot frees', async () => {
+      // Given a stalled gate
+      vi.useFakeTimers();
+      const { sut, route, release } = hungGate();
+      const parkedFinal = makeMsg('parked-final', 5);
+
+      sut.push(makeMsg('a'));
+      sut.push(parkedFinal);
+      await vi.advanceTimersByTimeAsync(STALL_MS);
+
+      // When another final delivery arrives during the stall, then the slot frees
+      const arrivingFinal = makeMsg('arriving-final', 5);
+
+      sut.push(arrivingFinal);
+      release();
+      await vi.advanceTimersByTimeAsync(0);
+
+      // Then neither was handed back, and both ran here
+      expect(parkedFinal.nak).not.toHaveBeenCalled();
+      expect(arrivingFinal.nak).not.toHaveBeenCalled();
+      expect(route).toHaveBeenCalledWith(parkedFinal);
+      expect(route).toHaveBeenCalledWith(arrivingFinal);
     });
 
     it('should keep the backlog while handlers make progress', async () => {
@@ -234,6 +312,23 @@ describe(ConcurrencyGate, () => {
 
       // Then it is still waiting for the slot
       expect(parked.nak).not.toHaveBeenCalled();
+    });
+
+    it('should never arm a timer past the platform limit for a very long stall limit', () => {
+      // Given a stall limit of 30 days, beyond what setTimeout can hold
+      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+      const { sut } = hungGate({ stallLimitMs: 30 * 86_400_000 });
+
+      // When a message parks and arms the stall timer
+      sut.push(makeMsg('a'));
+      sut.push(makeMsg('b'));
+
+      // Then the delay is clamped instead of overflowing to an immediate fire
+      const delays = setTimeoutSpy.mock.calls.map((call) => call[1] ?? 0);
+
+      expect(delays.length).toBeGreaterThan(0);
+      expect(Math.max(...delays)).toBeLessThanOrEqual(MAX_TIMER_DELAY_MS);
+      sut.dispose();
     });
   });
 });

@@ -20,6 +20,24 @@ export type FinalDeliveryCheck = (msg: JsMsg) => boolean;
 /** Starts an ack-extension timer for a parked message; returns its stop function. */
 export type ParkTimerFn = (msg: JsMsg) => (() => void) | null;
 
+/** Construction options of the concurrency gate in front of a routing pipeline. */
+export interface ConcurrencyGateOptions {
+  /** Handlers allowed to run at once; anything beyond parks FIFO. */
+  readonly maxActive: number;
+  readonly route: RouteFn;
+  /** Keeps a parked message alive on the server; `null` when nothing acks (ordered). */
+  readonly parkTimer: ParkTimerFn | null;
+  readonly logger: Logger;
+  /** Names the gate in logs. */
+  readonly label: string;
+  /** No handler starting or finishing for this long means every slot is hung. */
+  readonly stallLimitMs?: number;
+  /** A final delivery is never handed back: any redelivery would exhaust it unhandled. */
+  readonly isFinalDelivery: FinalDeliveryCheck;
+  /** Delay of the nak that hands a message back while every slot is hung. */
+  readonly stallHandBackDelayMs: number;
+}
+
 /** Narrow consume-kind tag emitted by the event router (no `Rpc` here). */
 export type EventConsumeKind = Exclude<ConsumeKind, ConsumeKind.Rpc>;
 
