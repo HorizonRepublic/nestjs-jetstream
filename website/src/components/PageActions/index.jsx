@@ -30,7 +30,8 @@ export default function PageActions() {
 
   if (metadata.id.startsWith('reference/api/')) return null;
 
-  const mdPath = `${metadata.permalink}.md`;
+  // The docs index has a trailing-slash permalink (/docs/); its copy is /docs.md.
+  const mdPath = `${metadata.permalink.replace(/\/$/, '')}.md`;
   const mdUrl = `${siteConfig.url}${mdPath}`;
 
   const copy = async () => {

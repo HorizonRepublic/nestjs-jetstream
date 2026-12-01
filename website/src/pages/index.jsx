@@ -28,7 +28,7 @@ const SOFTWARE = JSON.stringify({
   programmingLanguage: 'TypeScript',
   runtimePlatform: 'Node.js',
   codeRepository: 'https://github.com/HorizonRepublic/nestjs-jetstream',
-  license: 'https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/LICENSE',
+  license: 'https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/LICENSE.md',
   author: { '@id': 'https://nestjs-jetstream.horizon-republic.dev/#organization' },
 });
 

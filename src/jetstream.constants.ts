@@ -369,10 +369,10 @@ export const NATS_EXPECTED_HEADER_PREFIX = 'nats-expected-';
 export const internalName = (name: string): string => `${name}__microservice`;
 
 /**
- * Build the subject prefix for workqueue events, RPC commands, or ordered events.
+ * Build the subject prefix for a service-scoped subject kind.
  *
  * @param serviceName - Target service name.
- * @param kind - Subject kind ({@link StreamKind.Event}, {@link StreamKind.Command}, or {@link StreamKind.Ordered}).
+ * @param kind - Subject kind (see {@link SubjectKind}).
  * @returns `{serviceName}__microservice.{kind}.`
  */
 export const subjectPrefix = (serviceName: string, kind: SubjectKind): string =>
@@ -382,7 +382,7 @@ export const subjectPrefix = (serviceName: string, kind: SubjectKind): string =>
  * Build a fully-qualified NATS subject by appending the pattern to the subject prefix.
  *
  * @param serviceName - Target service name.
- * @param kind - Subject kind ({@link StreamKind.Event}, {@link StreamKind.Command}, or {@link StreamKind.Ordered}).
+ * @param kind - Subject kind (see {@link SubjectKind}).
  * @param pattern - The message pattern (e.g. `'user.created'`).
  * @returns `{serviceName}__microservice.{kind}.{pattern}`
  */

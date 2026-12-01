@@ -74,7 +74,7 @@ A liveness probe that touches NATS turns a network blip into a pod restart at ex
 ```typescript
 interface JetstreamHealthStatus {
   connected: boolean;
-  server: string | null;   // NATS server URL, or null if disconnected
+  server: string | null;   // NATS server URL, or null if the connection is closed
   latency: number | null;  // RTT in ms, or null if disconnected
   consuming?: boolean;     // absent when nothing consumes
   consumers?: Record<string, JetstreamConsumerHealth>; // default connection's flows

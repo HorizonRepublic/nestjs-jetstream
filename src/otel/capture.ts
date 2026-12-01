@@ -2,6 +2,7 @@ import type { MsgHdrs } from '@nats-io/transport-node';
 
 import type { Attributes } from '@opentelemetry/api';
 
+import { JetstreamDlqHeader, JetstreamHeader } from '../jetstream.constants';
 import {
   ATTR_MESSAGING_NATS_BODY,
   ATTR_MESSAGING_NATS_BODY_TRUNCATED,
@@ -103,35 +104,30 @@ export const subjectMatchesAllowlist = (
 ): boolean => compileSubjectAllowlist(allowlist)(subject);
 
 /**
- * Headers never exposed as `messaging.header.*` attributes: either
- * propagator-owned (read by OTel/W3C/B3 directly) or library-internal,
- * and noise on every span.
+ * Headers never exposed as `messaging.header.*` attributes: propagator-owned
+ * ones (read by OTel/W3C/B3 directly) and every transport header, which is
+ * noise on every span. Built from the enums so a new transport header stays out.
  */
-const HEADER_DENYLIST = new Set<string>([
+const HEADER_DENYLIST: ReadonlySet<string> = new Set<string>([
   'traceparent',
   'tracestate',
   'baggage',
   'sentry-trace',
   'b3',
-  'x-b3-traceid',
-  'x-b3-spanid',
-  'x-b3-parentspanid',
-  'x-b3-sampled',
-  'x-b3-flags',
   'uber-trace-id',
-  'x-correlation-id',
-  'x-reply-to',
-  'x-error',
-  'x-subject',
-  'x-caller-name',
+  ...Object.values(JetstreamHeader),
+  ...Object.values(JetstreamDlqHeader),
 ]);
 
 /**
- * Server-managed `Nats-*` headers are broker-populated and at worst leak
- * scheduling / dedup metadata into APM. Prefix match so future `Nats-Foo`
- * headers don't silently start surfacing.
+ * `x-b3-*` is B3 multi-header propagation; server-managed `nats-*` headers at
+ * worst leak scheduling and dedup metadata into APM. Prefix match, so new ones
+ * don't silently start surfacing.
  */
-const isNatsServerHeader = (lower: string): boolean => lower.startsWith('nats-');
+const DENIED_HEADER_PREFIXES: readonly string[] = ['x-b3-', 'nats-'];
+
+const hasDeniedPrefix = (lower: string): boolean =>
+  DENIED_HEADER_PREFIXES.some((prefix) => lower.startsWith(prefix));
 
 /**
  * Read the headers that pass the allowlist matcher and return them as
@@ -148,7 +144,7 @@ export const captureMatchingHeaders = (
     const lower = key.toLowerCase();
 
     if (HEADER_DENYLIST.has(lower)) continue;
-    if (isNatsServerHeader(lower)) continue;
+    if (hasDeniedPrefix(lower)) continue;
     if (!matcher(key)) continue;
     const value = headers.get(key);
 

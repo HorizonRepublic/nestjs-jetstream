@@ -111,7 +111,7 @@ Upgrading from 2.x? Read
   documents the failure paths, from consumer lag to redelivery loops to DLQ
   traffic.
 
-Twelve runnable examples, one per pattern, live under [`examples/`](./examples).
+Runnable examples, one per pattern, live under [`examples/`](./examples).
 
 Versioning follows semver: breaking changes come only in majors, and the
 [header contract](https://nestjs-jetstream.horizon-republic.dev/docs/reference/header-contract)

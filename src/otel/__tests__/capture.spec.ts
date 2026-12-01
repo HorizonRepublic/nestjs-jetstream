@@ -3,6 +3,7 @@ import { headers as natsHeaders } from '@nats-io/transport-node';
 import { faker } from '@faker-js/faker';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { JetstreamDlqHeader, JetstreamHeader } from '../../jetstream.constants';
 import {
   captureBodyAttribute,
   captureMatchingHeaders,
@@ -161,6 +162,39 @@ describe('captureMatchingHeaders', () => {
       'x-subject',
       'x-caller-name',
     ]);
+
+    // When
+    const result = captureMatchingHeaders(hdrs, matcher);
+
+    // Then
+    expect(result).toEqual({});
+  });
+
+  it('should never emit any transport or dead-letter header', () => {
+    // Given: every header the transport sets, under a capture-all allowlist
+    const hdrs = natsHeaders();
+
+    for (const name of [...Object.values(JetstreamHeader), ...Object.values(JetstreamDlqHeader)]) {
+      hdrs.set(name, faker.string.alphanumeric(8));
+    }
+
+    const matcher = compileHeaderAllowlist(true);
+
+    // When
+    const result = captureMatchingHeaders(hdrs, matcher);
+
+    // Then
+    expect(result).toEqual({});
+  });
+
+  it('should never emit B3 multi-header propagation headers', () => {
+    // Given: a standard and a vendor-extended x-b3 header
+    const hdrs = natsHeaders();
+
+    hdrs.set('x-b3-traceid', faker.string.hexadecimal({ length: 32 }));
+    hdrs.set('x-b3-debug-tag', faker.lorem.word());
+
+    const matcher = compileHeaderAllowlist(true);
 
     // When
     const result = captureMatchingHeaders(hdrs, matcher);

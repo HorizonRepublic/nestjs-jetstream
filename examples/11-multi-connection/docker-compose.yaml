@@ -3,7 +3,7 @@
 # this adds an independent cluster on 4223 so the two never share a JetStream domain.
 services:
   nats-analytics:
-    image: nats:2.14.3
+    image: nats:2.15.3
     container_name: nestjs_jetstream_nats_analytics
     ports:
       - '4223:4222'

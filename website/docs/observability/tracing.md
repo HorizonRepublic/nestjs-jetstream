@@ -156,7 +156,7 @@ Captures matching headers as `messaging.header.<name>` span attributes, matched 
 These are never captured, whatever the allowlist says:
 
 - propagator-owned headers: `traceparent`, `tracestate`, `baggage`, `sentry-trace`, `b3`, `x-b3-*`, `uber-trace-id`, already represented by the span's own context;
-- transport headers: `x-correlation-id`, `x-reply-to`, `x-error`, `x-subject`, `x-caller-name`. The correlation id appears on RPC spans as `messaging.message.conversation_id` instead;
+- every transport header in the [header contract](/docs/reference/header-contract), dead-letter headers included. The correlation id appears on RPC spans as `messaging.message.conversation_id` instead;
 - every server-managed `Nats-*` header.
 
 :::warning

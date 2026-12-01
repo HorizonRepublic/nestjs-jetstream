@@ -51,7 +51,7 @@ What each kind is for:
 - **Broadcast** is one stream shared by every service. An hour of `max_age` gives a starting pod enough catch-up without letting config updates pile up. A service down for longer misses what aged out, so broadcast suits signals rather than business events; see [retention window](/docs/patterns/broadcast#retention-window).
 - **Ordered** keeps messages for a day under `Limits` retention, because an ordered consumer replays a subject from the beginning instead of consuming it away.
 - **Schedule** holds [recurring schedules](/docs/guides/recurring-schedules) and their ticks, and exists only when a handler declares `schedule`. It also sets `allow_msg_schedules` and `allow_msg_ttl`. `max_age` stays off because an aged-out holder silently stops its schedule; ticks expire through their own TTL instead.
-- **DLQ** is created unless you pass `dlq: false`. Thirty days under `Limits` retention: reading a dead letter must not remove it. See [Dead Letter Queue](/docs/guides/dead-letter-queue#built-in-dlq-stream).
+- **DLQ** is created unless you pass `dlq: false`, or leave `dlq` unset while `provisioning.management` is `Manual`. Thirty days under `Limits` retention: reading a dead letter must not remove it. See [Dead Letter Queue](/docs/guides/dead-letter-queue#built-in-dlq-stream).
 
 :::note S2 compression
 [S2](https://github.com/klauspost/compress/tree/master/s2) is a Snappy-compatible codec with better ratios. It trades some CPU, depending on payload size and entropy, for less disk I/O and storage. Override per kind:
@@ -170,7 +170,7 @@ The transport migrates `storage` through blue-green stream recreation. The [Stre
 
 ## Exported constants
 
-Every default above is exported as a typed constant, for composing overrides or writing tests.
+The defaults in the tables below are exported as typed constants, for composing overrides or writing tests.
 
 **Stream and consumer defaults:**
 
