@@ -1,0 +1,16 @@
+.since {
+  display: inline-block;
+  margin-left: 0.5em;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 40%, var(--jt-line-1));
+  border-radius: 999px;
+  font-family: var(--jt-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+  color: var(--jt-tone, var(--jt-accent));
+  background: color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 8%, transparent);
+}
