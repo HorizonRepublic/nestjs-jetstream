@@ -44,6 +44,8 @@ const BrandMark = () => (
   </svg>
 );
 
+const preloadCommandPalette = () => import('@site/src/components/CommandPalette');
+
 const triggerCommandPalette = () => {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent('jt:open-command-palette'));
@@ -79,6 +81,8 @@ export default function SiteNav() {
         type="button"
         className={styles.search}
         onClick={triggerCommandPalette}
+        onMouseEnter={preloadCommandPalette}
+        onFocus={preloadCommandPalette}
         aria-label="Open command palette"
       >
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">

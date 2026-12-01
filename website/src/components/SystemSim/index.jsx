@@ -2,10 +2,19 @@ import React, { useEffect, useRef } from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import './styles.css';
 
-/* The hero's system scene. Three.js loads in the browser only, and starts
-   loading as soon as this module does, so the scene is ready by the time the
-   hero has rendered. */
-const sceneModule = typeof window === 'undefined' ? null : import('./scene');
+/* The hero's system scene. Three.js loads once the browser is idle after the
+   first render, so it never competes with the page's own scripts. */
+const whenIdle = (task) => {
+  if ('requestIdleCallback' in window) {
+    const id = window.requestIdleCallback(task, { timeout: 1500 });
+
+    return () => window.cancelIdleCallback(id);
+  }
+
+  const id = window.setTimeout(task, 200);
+
+  return () => window.clearTimeout(id);
+};
 
 const HeroScene = () => {
   const stageRef = useRef(null);
@@ -18,25 +27,28 @@ const HeroScene = () => {
     let cancelled = false;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    sceneModule
-      ?.then(({ createScene }) => {
-        if (cancelled) return;
+    const cancelIdle = whenIdle(() => {
+      import('./scene')
+        .then(({ createScene }) => {
+          if (cancelled) return;
 
-        dispose = createScene({
-          container: stageRef.current,
-          overlay: overlayRef.current,
-          logoUrl,
-          natsUrl,
-          reduce,
+          dispose = createScene({
+            container: stageRef.current,
+            overlay: overlayRef.current,
+            logoUrl,
+            natsUrl,
+            reduce,
+          });
+        })
+        .catch((error) => {
+          // without WebGL the hero stands on its own; say why, for whoever looks
+          console.warn('[hero scene]', error);
         });
-      })
-      .catch((error) => {
-        // without WebGL the hero stands on its own; say why, for whoever looks
-        console.warn('[hero scene]', error);
-      });
+    });
 
     return () => {
       cancelled = true;
+      cancelIdle();
       dispose?.();
     };
   }, [logoUrl, natsUrl]);

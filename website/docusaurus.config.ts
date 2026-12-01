@@ -2,11 +2,12 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import npm2yarn from '@docusaurus/remark-plugin-npm2yarn';
+import rehypeDiagrams from './src/plugins/rehype-diagrams.mjs';
 import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
-import { readFileSync } from 'node:fs';
+import rootPkg from '../package.json';
 
 const SITE_URL = 'https://nestjs-jetstream.horizon-republic.dev';
-const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+const VERSION: string = rootPkg.version;
 const [MAJOR, MINOR] = VERSION.split('.');
 // Set only by the deploy build, so local and preview builds count nothing.
 const ANALYTICS_TOKEN = (process.env.CF_WEB_ANALYTICS_TOKEN ?? '').trim();
@@ -20,10 +21,10 @@ const config: Config = {
   organizationName: 'HorizonRepublic',
   projectName: 'nestjs-jetstream',
   trailingSlash: false,
+  future: { v4: { removeLegacyPostBuildHeadAttribute: true }, faster: true },
   onBrokenLinks: 'throw',
   baseUrlIssueBanner: false,
   markdown: {
-    mermaid: true,
     hooks: { onBrokenMarkdownLinks: 'throw' },
   },
   i18n: { defaultLocale: 'en', locales: ['en'] },
@@ -38,7 +39,7 @@ const config: Config = {
           showLastUpdateTime: true,
           showLastUpdateAuthor: true,
           remarkPlugins: [[npm2yarn, { sync: true, converters: ['pnpm', 'yarn'] }]],
-          rehypePlugins: [rehypeJetstream],
+          rehypePlugins: [rehypeDiagrams, rehypeJetstream],
         },
         blog: false,
         theme: { customCss: './src/css/custom.css' },
@@ -55,19 +56,10 @@ const config: Config = {
       } satisfies Preset.Options,
     ],
   ],
-  themes: [
-    '@docusaurus/theme-mermaid',
-    [
-      '@cmfcmf/docusaurus-search-local',
-      {
-        language: ['en'],
-        indexBlog: false,
-      },
-    ],
-  ],
   plugins: [
     ['docusaurus-plugin-llms', { generateMarkdownFiles: true }],
     './plugins/github-data.mjs',
+    './plugins/font-preload.mjs',
   ],
   headTags: [
     ...(ANALYTICS_TOKEN === ''
@@ -138,34 +130,6 @@ const config: Config = {
       { property: 'og:site_name', content: 'nestjs-jetstream' },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
-    mermaid: {
-      theme: { light: 'neutral', dark: 'dark' },
-      options: {
-        securityLevel: 'loose',
-        // Layout is measured with these fonts, so set them here, not in CSS.
-        fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
-        themeVariables: { fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif', fontSize: '14px' },
-        flowchart: {
-          curve: 'basis',
-          padding: 18,
-          nodeSpacing: 50,
-          rankSpacing: 60,
-          htmlLabels: true,
-          useMaxWidth: false,
-        },
-        sequence: {
-          actorMargin: 60,
-          boxMargin: 12,
-          messageMargin: 40,
-          mirrorActors: false,
-          showSequenceNumbers: true,
-          actorFontSize: 14,
-          messageFontSize: 14,
-          noteFontSize: 13,
-          useMaxWidth: false,
-        },
-      },
-    },
     colorMode: {
       defaultMode: 'light',
       disableSwitch: false,

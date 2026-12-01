@@ -2,6 +2,7 @@ packages:
   - 'website'
 
 allowBuilds:
+  '@swc/core': false
   '@nestjs/core': false
   core-js: false
   cpu-features: false

@@ -54,11 +54,43 @@ const feedback = async (request, env) => {
   return reply(204);
 };
 
+/** Whether the client asks for Markdown before HTML, as some LLM agents do. */
+const prefersMarkdown = (accept) => {
+  const types = (accept ?? '').split(',').map((part) => part.split(';')[0].trim());
+  const markdown = types.indexOf('text/markdown');
+  const html = types.indexOf('text/html');
+
+  return markdown !== -1 && (html === -1 || markdown < html);
+};
+
+const docsPage = async (request, env, url) => {
+  if (!url.pathname.endsWith('.md') && prefersMarkdown(request.headers.get('Accept'))) {
+    const markdown = await env.ASSETS.fetch(new URL(`${url.pathname.replace(/\/$/, '')}.md`, url));
+
+    if (markdown.ok) {
+      const response = new Response(markdown.body, markdown);
+
+      response.headers.set('Content-Type', 'text/markdown; charset=utf-8');
+      response.headers.set('Vary', 'Accept');
+
+      return response;
+    }
+  }
+
+  const page = await env.ASSETS.fetch(request);
+  const response = new Response(page.body, page);
+
+  response.headers.append('Vary', 'Accept');
+
+  return response;
+};
+
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
 
-    if (pathname === '/api/feedback') return feedback(request, env);
+    if (url.pathname === '/api/feedback') return feedback(request, env);
+    if (url.pathname.startsWith('/docs')) return docsPage(request, env, url);
 
     return reply(404, { error: 'not found' });
   },

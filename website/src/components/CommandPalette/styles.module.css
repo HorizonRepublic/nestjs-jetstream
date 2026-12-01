@@ -137,3 +137,25 @@
   color: var(--jt-fg-1);
   margin-right: 4px;
 }
+
+.itemText {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.excerpt {
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--jt-fg-2);
+}
+
+.excerpt mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--jt-accent-soft);
+  color: var(--jt-accent);
+}

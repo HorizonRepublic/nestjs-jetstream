@@ -28,7 +28,9 @@ Each call checks every connection for three things:
 
 A closed connection, a failed ping, or a ping with no answer within 5 seconds marks that connection unhealthy. The timeout keeps a stalled server from holding the probe open.
 
-### Consumption <Since v="3.1" /> {#consumption}
+### Consumption
+
+<Since v="3.1" />
 
 A live connection does not mean messages are flowing. A consumer can be stuck in its self-healing loop while the connection answers every ping: the consumer or its stream was deleted, a stream migration on another pod holds the lock, or an [externally managed](/docs/guides/external-infrastructure) consumer is missing. The indicator reports each consume flow under `consumers`, keyed by kind (`event`, `command`, `broadcast`, `ordered`, `schedule`):
 
@@ -153,7 +155,9 @@ export class HealthController {
 }
 ```
 
-### requireConsumers: fail readiness on stalled consumers <Since v="3.1" /> {#requireconsumers-fail-readiness-on-stalled-consumers}
+### requireConsumers: fail readiness on stalled consumers
+
+<Since v="3.1" />
 
 ```typescript
 this.jetstream.isHealthy('nats', { requireConsumers: true });

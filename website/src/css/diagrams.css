@@ -1,0 +1,184 @@
+/* Build-time Mermaid SVGs (src/plugins/rehype-diagrams.mjs), restyled with the
+   site tokens so one SVG serves both colour modes. Mermaid's own <style> uses
+   #id selectors, hence !important. */
+
+.jt-diagram {
+  --d-fill: color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 7%, var(--jt-bg-1));
+  --d-stroke: color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 35%, var(--jt-line-2));
+  --d-line: var(--jt-fg-3);
+  --d-text: var(--jt-fg-0);
+  --d-muted: var(--jt-fg-2);
+
+  position: relative;
+  margin: 24px 0;
+  padding: 32px 24px 24px;
+  overflow-x: auto;
+  border: 1px solid var(--jt-line-1);
+  border-radius: 14px;
+  background: var(--jt-bg-1);
+  cursor: zoom-in;
+  transition: border-color 120ms ease;
+}
+
+.jt-diagram:hover {
+  border-color: var(--jt-line-2);
+}
+
+.jt-diagram::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, var(--jt-line-1) 1px, transparent 0);
+  background-size: 22px 22px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Wide diagrams scroll instead of shrinking their text; the zoom overlay shows them whole. */
+.jt-diagram svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+  height: auto;
+  font-family: var(--jt-font-sans) !important;
+}
+
+.jt-diagram svg text,
+.jt-diagram svg tspan,
+.jt-diagram svg .nodeLabel,
+.jt-diagram svg .label {
+  fill: var(--d-text) !important;
+  color: var(--d-text) !important;
+  font-family: var(--jt-font-sans) !important;
+}
+
+/* ---- flowchart ---------------------------------------------------------- */
+.jt-diagram svg .node rect,
+.jt-diagram svg .node polygon,
+.jt-diagram svg .node circle,
+.jt-diagram svg .node path.label-container {
+  fill: var(--d-fill) !important;
+  stroke: var(--d-stroke) !important;
+  stroke-width: 1.25px !important;
+  rx: 8px;
+  ry: 8px;
+}
+
+.jt-diagram svg .nodeLabel {
+  font-weight: 500;
+}
+
+.jt-diagram svg .flowchart-link,
+.jt-diagram svg .edgePath .path {
+  stroke: var(--d-line) !important;
+  stroke-width: 1.5px !important;
+}
+
+.jt-diagram svg .arrowMarkerPath,
+.jt-diagram svg marker path {
+  fill: var(--d-line) !important;
+  stroke: var(--d-line) !important;
+}
+
+.jt-diagram svg .edgeLabel,
+.jt-diagram svg .labelBkg {
+  background: transparent !important;
+}
+
+.jt-diagram svg .edgeLabel p,
+.jt-diagram svg .edgeLabel span {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--jt-bg-1) !important;
+  color: var(--d-muted) !important;
+  font-size: 12.5px;
+}
+
+.jt-diagram svg .cluster rect {
+  fill: transparent !important;
+  stroke: var(--jt-line-2) !important;
+  stroke-dasharray: 4 4;
+  rx: 10px;
+}
+
+/* ---- sequence ----------------------------------------------------------- */
+.jt-diagram svg rect.actor {
+  fill: var(--d-fill) !important;
+  stroke: var(--d-stroke) !important;
+  stroke-width: 1.25px !important;
+  rx: 8px;
+  ry: 8px;
+}
+
+.jt-diagram svg text.actor,
+.jt-diagram svg text.actor tspan {
+  font-weight: 600;
+  font-size: 14px !important;
+}
+
+.jt-diagram svg .actor-line {
+  stroke: var(--jt-line-2) !important;
+  stroke-width: 1px !important;
+  stroke-dasharray: 3 4;
+}
+
+.jt-diagram svg .messageLine0,
+.jt-diagram svg .messageLine1 {
+  stroke: var(--d-line) !important;
+  stroke-width: 1.5px !important;
+}
+
+.jt-diagram svg .messageText {
+  fill: var(--jt-fg-1) !important;
+  font-size: 13.5px !important;
+}
+
+.jt-diagram svg marker circle {
+  fill: var(--jt-tone, var(--jt-accent)) !important;
+  stroke: none !important;
+}
+
+.jt-diagram svg .sequenceNumber {
+  fill: var(--jt-accent-fg, var(--jt-bg-0)) !important;
+  font-family: var(--jt-font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 600;
+}
+
+.jt-diagram svg rect.note {
+  fill: color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 10%, var(--jt-bg-1)) !important;
+  stroke: color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 45%, transparent) !important;
+  rx: 6px;
+}
+
+.jt-diagram svg .noteText,
+.jt-diagram svg .noteText tspan {
+  fill: var(--jt-fg-1) !important;
+  font-size: 13px !important;
+}
+
+.jt-diagram svg .activation0,
+.jt-diagram svg .activation1,
+.jt-diagram svg .activation2 {
+  fill: var(--jt-bg-2) !important;
+  stroke: var(--d-stroke) !important;
+}
+
+.jt-diagram svg .labelBox {
+  fill: var(--jt-bg-2) !important;
+  stroke: var(--jt-line-2) !important;
+}
+
+.jt-diagram svg .loopLine {
+  stroke: var(--jt-line-3, var(--jt-line-2)) !important;
+  stroke-dasharray: 4 3;
+}
+
+.jt-diagram svg .labelText,
+.jt-diagram svg .loopText,
+.jt-diagram svg .loopText tspan {
+  fill: var(--d-muted) !important;
+  font-size: 12.5px !important;
+}

@@ -4,9 +4,9 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
 
 /**
- * Cmd/Ctrl+K command palette. Self-contained — listens for the shortcut at the
- * window level and renders a modal. Pass `items` as [{ section, kind, label, to }].
- * Wire to DocSearch later by replacing the static items prop.
+ * Cmd/Ctrl+K command palette: quick jumps to the main pages, plus full-text
+ * results from the Pagefind index the build writes to /pagefind/. Root loads
+ * this module on first use, so neither it nor Pagefind is in the main bundle.
  */
 const DEFAULT_ITEMS = [
   { section: "Start", kind: "doc", label: "Quick start", to: "/docs/getting-started/quick-start" },
@@ -54,8 +54,29 @@ const DEFAULT_ITEMS = [
   { section: "Project", kind: "link", label: "npm package", to: "https://www.npmjs.com/package/@horizon-republic/nestjs-jetstream" },
 ];
 
-export default function CommandPalette({ items = DEFAULT_ITEMS }) {
-  const [open, setOpen] = useState(false);
+const MAX_RESULTS = 8;
+
+/** Pagefind's file URL for a page, as the route Docusaurus serves it. */
+const toRoute = (url) => url.replace(/\.html(?=#|$)/, "").replace(/\/index(?=#|$)/, "/");
+
+const usePagefind = (open, baseUrl) => {
+  const pagefind = useRef(null);
+
+  useEffect(() => {
+    if (!open || pagefind.current) return;
+    pagefind.current = import(/* webpackIgnore: true */ `${baseUrl}pagefind/pagefind.js`).catch((error) => {
+      console.warn("[search] Pagefind index unavailable", error);
+
+      return null;
+    });
+  }, [open, baseUrl]);
+
+  return pagefind;
+};
+
+export default function CommandPalette({ items = DEFAULT_ITEMS, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [hits, setHits] = useState([]);
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef(null);
@@ -88,11 +109,53 @@ export default function CommandPalette({ items = DEFAULT_ITEMS }) {
     if (open) { setQuery(""); setActiveIdx(0); }
   }, [open]);
 
+  const baseUrl = useBaseUrl("/");
+  const pagefind = usePagefind(open, baseUrl);
+
+  useEffect(() => {
+    const q = query.trim();
+
+    if (q.length < 2) {
+      setHits([]);
+      return undefined;
+    }
+
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const pf = await pagefind.current;
+      const search = await pf?.search(q);
+
+      if (!search || stale) return;
+
+      const data = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
+
+      if (stale) return;
+
+      setHits(
+        data.map((page) => ({
+          section: "Search results",
+          kind: "text",
+          label: page.meta?.title ?? toRoute(page.url),
+          excerpt: page.excerpt,
+          to: toRoute(page.url).replace(/^\//, "/"),
+        })),
+      );
+    }, 120);
+
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [query, pagefind]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
-    return items.filter((i) => i.label.toLowerCase().includes(q));
-  }, [query, items]);
+    const jumps = items.filter((i) => i.label.toLowerCase().includes(q));
+    const seen = new Set(jumps.map((i) => i.to));
+
+    return [...jumps, ...hits.filter((hit) => !seen.has(hit.to))];
+  }, [query, items, hits]);
 
   // group by section
   const grouped = useMemo(() => {
@@ -118,7 +181,6 @@ export default function CommandPalette({ items = DEFAULT_ITEMS }) {
     }
   };
 
-  const baseUrl = useBaseUrl("/");
   const baseUrlNoSlash = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
 
   const go = (item) => {
@@ -172,12 +234,17 @@ export default function CommandPalette({ items = DEFAULT_ITEMS }) {
 
                   return (
                     <div
-                      key={item.label}
+                      key={`${item.section}:${item.to}`}
                       className={`${styles.item} ${idx === activeIdx ? styles.active : ""}`}
                       onMouseEnter={() => setActiveIdx(idx)}
                       onClick={() => go(item)}
                     >
-                      <span>{item.label}</span>
+                      <span className={styles.itemText}>
+                        <span>{item.label}</span>
+                        {item.excerpt && (
+                          <span className={styles.excerpt} dangerouslySetInnerHTML={{ __html: item.excerpt }} />
+                        )}
+                      </span>
                       <span className={styles.itemKind}>{item.kind}</span>
                     </div>
                   );
@@ -191,7 +258,7 @@ export default function CommandPalette({ items = DEFAULT_ITEMS }) {
           <span><kbd>↑↓</kbd>move</span>
           <span><kbd>↵</kbd>open</span>
           <span><kbd>esc</kbd>close</span>
-          <span className={styles.footCount}>{items.length} entries</span>
+          <span className={styles.footCount}>full-text search by Pagefind</span>
         </div>
       </div>
     </div>

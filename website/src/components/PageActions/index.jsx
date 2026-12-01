@@ -50,7 +50,7 @@ export default function PageActions() {
   const label = { idle: 'Copy page', copied: 'Copied', failed: 'Copy failed' }[status];
 
   return (
-    <div className={styles.actions}>
+    <div className={styles.actions} data-pagefind-ignore="all">
       <button type="button" className={styles.copy} onClick={copy}>
         {label}
       </button>

@@ -218,7 +218,9 @@ export class DlqService {
 }
 ```
 
-## Redriving dead letters <Since v="3.1" /> {#redriving-dead-letters}
+## Redriving dead letters
+
+<Since v="3.1" />
 
 Once a fix ships, the messages that failed before it can go back to their handlers. `JetstreamDlq` is exported by `JetstreamModule.forRoot()` and works on the DLQ stream; nothing in it runs on its own, so you decide when and what goes back. It has three methods:
 
