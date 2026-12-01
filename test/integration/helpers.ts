@@ -94,9 +94,15 @@ export const createMultiConnectionApp = async (
 
   const app = module.createNestApplication({ logger: false });
 
-  connectJetstreamMicroservices(app);
-  await app.startAllMicroservices();
-  await app.init();
+  try {
+    connectJetstreamMicroservices(app);
+    await app.startAllMicroservices();
+    await app.init();
+  } catch (err) {
+    // The connections that did start would otherwise stay open past the test.
+    await app.close().catch(() => undefined);
+    throw err;
+  }
 
   return { app, module };
 };
