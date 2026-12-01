@@ -160,5 +160,6 @@ The library publishes no benchmark figures, so treat any number you see elsewher
 ## See also
 
 - [Default Configs](/docs/reference/default-configs): all stream, consumer, and connection defaults
+- [Storage budgeting](/docs/guides/storage-budgeting): how stream reservations count against the NATS file store
 - [Module Configuration](/docs/reference/module-configuration): where to set these options
 - [Troubleshooting](/docs/guides/troubleshooting#consumer-issues): diagnosing consumer lag

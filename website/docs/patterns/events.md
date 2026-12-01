@@ -211,6 +211,12 @@ JetstreamModule.forRoot({
 
 Defaults for every field are in [Default Configs](/docs/reference/default-configs#stream-defaults), and the option reference is in [Module Configuration](/docs/reference/module-configuration).
 
+## Delayed and expiring events
+
+A workqueue event can also be delivered later, on a cron timetable, or expire before anyone reads it. The [scheduling overview](/docs/guides/scheduling-overview) maps `scheduleAt()`, recurring schedules and per-message `ttl()` to the jobs they fit and the NATS version each needs.
+
+<Example dir="01-basic">A workqueue event, a broadcast and a Core RPC in one service, each triggered from an HTTP endpoint.</Example>
+
 ## What's next?
 
 - [Broadcast Events](/docs/patterns/broadcast): fan-out to every service

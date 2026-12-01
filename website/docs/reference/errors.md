@@ -13,6 +13,8 @@ schema:
 
 # Errors
 
+<Since v="3.1" />
+
 > **Use when:** you catch an error from the transport and need to tell causes apart.
 > **You get:** every error class, the `reason` values it carries, and what to do about each.
 

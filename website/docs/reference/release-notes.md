@@ -18,6 +18,8 @@ schema:
 
 Notable changes per version. What you have to change when upgrading is in [Upgrading](/docs/reference/upgrading), and the full commit-level record is in [CHANGELOG.md](https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/CHANGELOG.md).
 
+To hear about new versions, subscribe to the [GitHub releases Atom feed](https://github.com/HorizonRepublic/nestjs-jetstream/releases.atom) in any feed reader.
+
 ## v3.2
 
 Handlers take NATS wildcards. [`@EventPattern('orders.*')` or `@MessagePattern('reports.>')`](/docs/guides/wildcard-patterns) serves a whole family of subjects across workqueue events, broadcast, ordered events and both RPC modes, and `ctx.getSubject()` tells which subject arrived. An exact handler always wins over a wildcard, and two wildcards that can match the same subject stop the service at startup instead of routing by declaration order.

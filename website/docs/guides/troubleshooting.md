@@ -303,3 +303,5 @@ try {
 - [Health Checks](/docs/guides/health-checks): monitor connection status
 - [Default Configs](/docs/reference/default-configs): all default values
 - [Edge Cases](/docs/reference/edge-cases): less obvious behaviors
+- [Upgrading guide](/docs/reference/upgrading): changed defaults and new errors after a version bump
+- [Release notes](/docs/reference/release-notes): what each release changed

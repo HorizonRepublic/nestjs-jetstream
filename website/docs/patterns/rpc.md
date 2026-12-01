@@ -213,6 +213,8 @@ A connection that closes for good, for example once `maxReconnectAttempts` runs 
 
 In JetStream mode, unsubscribing from `send()` before it settles, through `timeout()` or `takeUntil()` for example, abandons the call: the `RpcClientSend` span ends with an `rpc.cancelled` event and `RpcCompleted` reports `cancelled`. A command that was already published still runs; only its reply is ignored. In Core mode the request runs on after an unsubscribe, and the span and `RpcCompleted` report its real outcome, `success` or `timeout`.
 
+<Example dir="02-rpc-jetstream">A payment command over JetStream-mode RPC, sent with `JetstreamRecordBuilder`, a per-request timeout and an `x-request-id` header the handler reads back.</Example>
+
 ## See also
 
 - [Record Builder](/docs/guides/record-builder): headers, message IDs, per-request timeouts

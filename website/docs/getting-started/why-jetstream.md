@@ -103,5 +103,6 @@ Most systems run all three. HTTP serves the edge, and internally the split is Co
 
 - [Installation](./installation)
 - [Quick Start](./quick-start): the four-step example
+- [Migrate from the built-in NATS transport](/docs/guides/migration): keep your handlers, swap the transport
 - [Events](../patterns/events) and [RPC](../patterns/rpc): the patterns you use daily
 - [Module Configuration](/docs/reference/module-configuration), [DLQ](/docs/guides/dead-letter-queue), [Health Checks](/docs/guides/health-checks), [Graceful Shutdown](/docs/guides/graceful-shutdown)

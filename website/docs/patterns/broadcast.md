@@ -175,8 +175,11 @@ handleCacheInvalidation(@Payload() data: CacheInvalidationEvent): void {
 
 Config propagation and feature-flag toggles follow the same shape: publish once with the prefix, handle in each service with `{ broadcast: true }`.
 
+<Example dir="01-basic">A broadcast handler with `{ broadcast: true }` next to a workqueue event and a Core RPC, triggered over HTTP.</Example>
+
 ## See also
 
 - [Performance Tuning](/docs/guides/performance#concurrency-control): broadcast and workqueue consumers share the concurrency budget
 - [Dead Letter Queue](/docs/guides/dead-letter-queue#scope): per-consumer dead letters
 - [Edge Cases](/docs/reference/edge-cases#broadcast-stream-is-shared): why the stream has no service prefix
+- [Scheduling overview](/docs/guides/scheduling-overview): delayed broadcasts with `scheduleAt()`, which needs `allow_msg_schedules` on `broadcast.stream`

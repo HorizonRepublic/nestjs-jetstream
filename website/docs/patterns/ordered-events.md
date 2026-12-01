@@ -265,6 +265,8 @@ Reach for workqueue when processing must be guaranteed and order does not matter
 
 **The stream name is derived.** It follows [naming conventions](/docs/reference/naming-conventions) as `{name}__microservice_ordered-stream` and cannot be set directly.
 
+<Example dir="03-ordered-events">Five status changes published with the `ordered:` prefix and applied in strict sequence by a projection.</Example>
+
 ## Next
 
 - [Events (Workqueue)](/docs/patterns/events): at-least-once with load balancing

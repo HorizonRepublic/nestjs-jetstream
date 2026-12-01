@@ -74,7 +74,7 @@ Sourcing out of a work-queue stream, such as the event or command stream, acknow
 
 A producer either gets an ack (the message survives the migration) or a rejection it can retry, never an ack for a message that later disappears.
 
-### Consumers are paused during the copy
+### Consumers are paused during the copy <Since v="3.1" /> {#consumers-are-paused-during-the-copy}
 
 Pods that still run the old release keep consuming a work-queue stream while it is copied. A message they take out after the copy began would leave the backup short, and one they process after it was copied would be delivered again after the restore. So before Phase 1 the migrating pod pauses every durable consumer of the stream (NATS 2.11+ consumer pause), then waits up to 30 seconds for the messages those consumers already took to be acknowledged. Messages still unacknowledged after that are migrated anyway, with a warning that they may be processed twice.
 
@@ -82,7 +82,7 @@ Each pause runs out 30 seconds after its last renewal, and the migrating pod ren
 
 On NATS 2.10, which cannot pause consumers, the migration logs a warning and copies while they consume. It still completes, since it waits for what the original holds now rather than what it held when the copy began, but messages processed during the copy may be processed again.
 
-### Backup stream as a distributed lock
+### Backup stream as a distributed lock <Since v="3.1" /> {#backup-stream-as-a-distributed-lock}
 
 The backup stream (`{stream}__migration_backup`) holds the messages between delete and recreate, and is also the lock. NATS creates a stream atomically, so of several pods that start a migration at once, exactly one creates the backup and migrates; the rest wait for it to finish and then find nothing left to change.
 

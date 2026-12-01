@@ -181,6 +181,8 @@ nats kv watch handler_registry
 
 If entries are missing or the bucket fails to create, see [Troubleshooting, Handler metadata registry](/docs/guides/troubleshooting#handler-metadata-registry).
 
+<Example dir="09-handler-metadata">Handlers with `meta` written to the NATS KV registry, and one without `meta` that stays out of the bucket.</Example>
+
 ## See also
 
 - [Naming Conventions: `metadataKey()`](/docs/reference/naming-conventions#metadatakeyservicename-kind-pattern): programmatic key construction

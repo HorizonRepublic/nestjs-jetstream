@@ -212,6 +212,8 @@ must capture the schedule namespace, `{prefix}_cron.>` or
 
 Every error class and reason: [Errors](/docs/reference/errors).
 
+<Example dir="12-recurring-schedules">A cron schedule declared on a handler, plus schedules created, cancelled and listed from a client at runtime. Needs NATS 2.14.</Example>
+
 ## See also
 
 - [Delayed messages](./scheduling): one-shot `scheduleAt()` on events and

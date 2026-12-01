@@ -42,6 +42,8 @@ JetstreamModule.forRoot({
 });
 ```
 
+<Example dir="07-publisher-only">An API gateway in `publisherOnly` mode that emits `order.placed` to the orders service without creating any streams or consumers of its own.</Example>
+
 ## Broadcast Stream is Shared
 
 **Q: Why does the broadcast stream name have no service prefix?**

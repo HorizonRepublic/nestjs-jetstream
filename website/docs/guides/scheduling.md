@@ -80,6 +80,8 @@ For a longer delay, use [`client.schedule()` with `{ at }`](./recurring-schedule
 - **Server version.** On a server older than 2.12, `scheduleAt()` and `allow_msg_schedules` throw a `JetstreamCapabilityError`. Such servers accept the flag and never fire the schedule.
 - **`ttl()` starts at delivery.** Combined with `scheduleAt()`, the TTL is sent as `Nats-Schedule-TTL` and counts from the moment the schedule fires.
 
+<Example dir="06-scheduling">A notification service schedules a reminder ten seconds ahead with `scheduleAt()`; the handler logs it when NATS fires it.</Example>
+
 ## See also
 
 - [Record builder](/docs/guides/record-builder): the rest of the builder API

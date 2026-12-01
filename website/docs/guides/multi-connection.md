@@ -251,6 +251,8 @@ Under `provisioning: { management: ManagementMode.Manual }` the streams are exte
 - **Automatic failover between connections.**
 - **Cross-connection transactional publish.** Publishing to two clusters is two independent operations, and a failure between them leaves partial state.
 
+<Example dir="11-multi-connection">One service on two NATS clusters with `@JetstreamConnection`, a non-critical connection and the hybrid bootstrap. It needs a second NATS on port 4223, from the compose file in the example directory.</Example>
+
 ## See also
 
 - [Module Configuration](/docs/reference/module-configuration): full options reference

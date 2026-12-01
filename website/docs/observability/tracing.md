@@ -218,6 +218,8 @@ A predicate that throws is treated as `true`: the span is created, the handler r
 
 Any publisher that injects a `traceparent` header joins the trace, whatever its language. The [Header Contract](/docs/reference/header-contract) has the wire-level details and Go and Python examples.
 
+<Example dir="10-distributed-tracing">Publish, consume and RPC spans exported to the console, with the connection lifecycle span turned on, so one trace can be followed across every participant.</Example>
+
 ## Troubleshooting
 
 **No spans appear in my APM.**
