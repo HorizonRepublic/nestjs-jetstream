@@ -13,3 +13,10 @@ https://:worker.:subdomain.workers.dev/*
 
 /llms-full.txt
   X-Robots-Tag: noindex
+
+/img/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8

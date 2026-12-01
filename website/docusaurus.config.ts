@@ -3,12 +3,17 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import npm2yarn from '@docusaurus/remark-plugin-npm2yarn';
 import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
+import { readFileSync } from 'node:fs';
+
+const SITE_URL = 'https://nestjs-jetstream.horizon-republic.dev';
+const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+const [MAJOR, MINOR] = VERSION.split('.');
 
 const config: Config = {
   title: 'nestjs-jetstream',
   tagline: 'Durable events, broadcast, ordered delivery and RPC for NestJS, backed by NATS JetStream',
   favicon: 'favicon.ico',
-  url: 'https://nestjs-jetstream.horizon-republic.dev',
+  url: SITE_URL,
   baseUrl: '/',
   organizationName: 'HorizonRepublic',
   projectName: 'nestjs-jetstream',
@@ -59,83 +64,61 @@ const config: Config = {
     ],
   ],
   plugins: [
-    'docusaurus-plugin-llms',
-    [
-      '@coffeecup_tech/docusaurus-plugin-structured-data',
-      {
-        verbose: true,
-        docsDir: 'docs',
-        baseSchema: {
-          organization: {
-            '@type': 'Organization',
-            // Article.publisher and WebPage.publisher reference this @id.
-            '@id': '${DOCUSAURUS_CONFIG_URL}/#organization',
-            name: 'Horizon Republic',
-            url: '${DOCUSAURUS_CONFIG_URL}',
-            logo: '${DOCUSAURUS_CONFIG_URL}/img/favicon-512.png',
-            sameAs: ['https://github.com/HorizonRepublic'],
-          },
-          // WebPage.isPartOf references this @id on every route.
-          website: {
-            '@type': 'WebSite',
-            '@id': '${DOCUSAURUS_CONFIG_URL}/#website',
-            name: 'nestjs-jetstream',
-            alternateName: ['NestJS JetStream', '@horizon-republic/nestjs-jetstream', 'nestjs-jetstream.horizon-republic.dev'],
-            description:
-              'A NATS JetStream transport for NestJS microservices: durable events, broadcast, ordered delivery, RPC and dead letters.',
-            url: '${DOCUSAURUS_CONFIG_URL}',
-            publisher: { '@id': '${DOCUSAURUS_CONFIG_URL}/#organization' },
-          },
-        },
-      },
-    ],
+    ['docusaurus-plugin-llms', { generateMarkdownFiles: true }],
+    './plugins/github-data.mjs',
   ],
   headTags: [
-    { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
-    { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' } },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap',
-      },
-    },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/img/favicon.svg' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/img/favicon-48.png' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/img/favicon-96.png' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/img/favicon-192.png' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/img/favicon-512.png' } },
-    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png' } },
     {
-      tagName: 'meta',
+      tagName: 'link',
       attributes: {
-        name: 'keywords',
-        content: 'NestJS NATS, NestJS NATS transport, NestJS JetStream, NATS JetStream, NestJS microservice transport, NestJS NATS transporter, dead letter queue, broadcast events, ordered events, RPC, Node.js, TypeScript',
+        rel: 'alternate',
+        type: 'application/atom+xml',
+        title: 'nestjs-jetstream releases',
+        href: 'https://github.com/HorizonRepublic/nestjs-jetstream/releases.atom',
       },
     },
+    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png' } },
     {
       tagName: 'script',
-      attributes: {
-        type: 'application/ld+json',
-      },
+      attributes: { type: 'application/ld+json' },
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'SoftwareSourceCode',
-        name: '@horizon-republic/nestjs-jetstream',
-        alternateName: 'NestJS NATS Transport',
-        description:
-          'NestJS NATS transport powered by JetStream: durable events, broadcast, ordered delivery, RPC and dead letter queues for production microservices.',
-        programmingLanguage: 'TypeScript',
-        runtimePlatform: 'Node.js',
-        codeRepository: 'https://github.com/HorizonRepublic/nestjs-jetstream',
-        license: 'https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/LICENSE',
-        keywords:
-          'NestJS NATS, NestJS JetStream, NATS JetStream transport, NestJS microservice',
+        '@graph': [
+          {
+            '@type': 'Organization',
+            '@id': `${SITE_URL}/#organization`,
+            name: 'Horizon Republic',
+            url: SITE_URL,
+            logo: `${SITE_URL}/img/favicon-512.png`,
+            sameAs: ['https://github.com/HorizonRepublic'],
+          },
+          {
+            '@type': 'WebSite',
+            '@id': `${SITE_URL}/#website`,
+            name: 'nestjs-jetstream',
+            alternateName: ['NestJS JetStream', '@horizon-republic/nestjs-jetstream', 'nestjs-jetstream.horizon-republic.dev'],
+            description:
+              'A NATS JetStream transport for NestJS microservices: durable events, broadcast, ordered delivery, RPC and dead letters.',
+            url: SITE_URL,
+            inLanguage: 'en',
+            publisher: { '@id': `${SITE_URL}/#organization` },
+          },
+        ],
       }),
     },
   ],
   themeConfig: {
     image: 'img/og-image.png',
+    announcementBar: {
+      id: `release-${VERSION}`,
+      content: `nestjs-jetstream ${VERSION} is out. <a href="/docs/reference/release-notes#v${MAJOR}${MINOR}">See what's new</a>`,
+      isCloseable: true,
+    },
     metadata: [
       { name: 'google-site-verification', content: 'wuC1grxtPowMVSi5W2hFEB2W_rRe4bhOA-xaynJNKbg' },
       { property: 'og:site_name', content: 'nestjs-jetstream' },
@@ -146,8 +129,8 @@ const config: Config = {
       options: {
         securityLevel: 'loose',
         // Layout is measured with these fonts, so set them here, not in CSS.
-        fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif',
-        themeVariables: { fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif', fontSize: '14px' },
+        fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+        themeVariables: { fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif', fontSize: '14px' },
         flowchart: {
           curve: 'basis',
           padding: 18,

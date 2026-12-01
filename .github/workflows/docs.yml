@@ -39,6 +39,8 @@ jobs:
         run: pnpm install
 
       - name: Build docs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm docs:build
 
       - name: Check the Worker config
@@ -53,3 +55,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler deploy
+
+      - name: Notify IndexNow
+        continue-on-error: true
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const urlList = [...fs.readFileSync("website/build/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+            fetch("https://api.indexnow.org/indexnow", {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: JSON.stringify({ host: "nestjs-jetstream.horizon-republic.dev", key: "077e703c0710b6fd59307c73c96a9193", urlList }),
+            }).then((r) => console.log(`IndexNow: ${r.status} for ${urlList.length} URLs`));
+          '
