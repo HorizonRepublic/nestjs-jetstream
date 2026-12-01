@@ -268,4 +268,123 @@ describe('normalizeOptions', () => {
       }),
     );
   });
+
+  it('should accept a positive integer concurrency', () => {
+    // Given
+    const options: JetstreamModuleOptions = {
+      name: 'orders',
+      servers: ['nats://localhost:4222'],
+      events: { concurrency: 4 },
+      rpc: { mode: 'jetstream', concurrency: 1 },
+    };
+
+    // When normalized, Then it passes
+    expect(() => normalizeOptions(options)).not.toThrow();
+  });
+
+  it('should accept an unbounded concurrency', () => {
+    // Given
+    const options: JetstreamModuleOptions = {
+      name: 'orders',
+      servers: ['nats://localhost:4222'],
+      events: { concurrency: Number.POSITIVE_INFINITY },
+    };
+
+    // When normalized, Then it passes like an unset limit
+    expect(() => normalizeOptions(options)).not.toThrow();
+  });
+
+  it.each([0, -1, 1.5, Number.NaN])(
+    'should reject concurrency %s, which no handler slot can be counted with',
+    (concurrency) => {
+      // Given a concurrency no handler slot can be counted with
+      const options: JetstreamModuleOptions = {
+        name: 'orders',
+        servers: ['nats://localhost:4222'],
+        broadcast: { concurrency },
+      };
+
+      // When normalized, Then it fails fast naming the option
+      expect(() => normalizeOptions(options)).toThrow(
+        expect.objectContaining({
+          name: 'JetstreamConfigError',
+          reason: ConfigErrorReason.InvalidConcurrency,
+          message: expect.stringMatching(/broadcast\.concurrency/),
+        }),
+      );
+    },
+  );
+
+  it.each([0, -1, Number.NaN, 30 * 86_400_000])(
+    'should reject rpc.timeout %s, which no timer can wait for',
+    (timeout) => {
+      // Given
+      const options: JetstreamModuleOptions = {
+        name: 'orders',
+        servers: ['nats://localhost:4222'],
+        rpc: { mode: 'jetstream', timeout },
+      };
+
+      // When normalized, Then it fails fast naming the option
+      expect(() => normalizeOptions(options)).toThrow(
+        expect.objectContaining({
+          reason: ConfigErrorReason.InvalidTimeout,
+          message: expect.stringMatching(/rpc\.timeout/),
+        }),
+      );
+    },
+  );
+
+  it.each([0, Number.NaN, 30 * 86_400_000])(
+    'should reject shutdownTimeout %s, which no timer can wait for',
+    (shutdownTimeout) => {
+      // Given
+      const options: JetstreamModuleOptions = {
+        name: 'orders',
+        servers: ['nats://localhost:4222'],
+        shutdownTimeout,
+      };
+
+      // When normalized, Then it fails fast naming the option
+      expect(() => normalizeOptions(options)).toThrow(
+        expect.objectContaining({
+          reason: ConfigErrorReason.InvalidTimeout,
+          message: expect.stringMatching(/shutdownTimeout/),
+        }),
+      );
+    },
+  );
+
+  it('should accept valid timeouts', () => {
+    // Given
+    const options: JetstreamModuleOptions = {
+      name: 'orders',
+      servers: ['nats://localhost:4222'],
+      rpc: { mode: 'core', timeout: 5_000 },
+      shutdownTimeout: 20_000,
+    };
+
+    // When normalized, Then it passes
+    expect(() => normalizeOptions(options)).not.toThrow();
+  });
+
+  it('should reject an invalid concurrency set on one connection', () => {
+    // Given a connection-level override of the root value
+    const options: JetstreamModuleOptions = {
+      name: 'orders',
+      connections: {
+        primary: { servers: ['nats://a:4222'] },
+        audit: { servers: ['nats://b:4222'], rpc: { mode: 'jetstream', concurrency: 0 } },
+      },
+      defaultConnection: 'primary',
+    };
+
+    // When normalized, Then the error names the connection
+    expect(() => normalizeOptions(options)).toThrow(
+      expect.objectContaining({
+        reason: ConfigErrorReason.InvalidConcurrency,
+        message: expect.stringMatching(/"audit"[\s\S]*rpc\.concurrency/),
+      }),
+    );
+  });
 });
