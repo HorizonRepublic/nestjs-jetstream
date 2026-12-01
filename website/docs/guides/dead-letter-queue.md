@@ -30,35 +30,15 @@ Two more cases become dead letters immediately, whatever the delivery count, bec
 
 The original bytes are preserved either way.
 
-```mermaid
-sequenceDiagram
-    participant P as Publisher
-    participant S as Source Stream
-    participant C as Consumer
-    participant H as Handler
-    participant DLQ as DLQ Stream
-    participant CB as onDeadLetter
+<DeadLetterFlow>
 
-    P->>S: emit()
-    S->>C: deliver (attempt 1..max_deliver)
-    C->>H: invoke handler
-    H-->>C: fails on every attempt
-    Note over C: delivery count == max_deliver
-    C->>C: emit TransportEvent.DeadLetter hook
-    alt dlq configured
-        C->>DLQ: republish with tracking headers
-        DLQ-->>C: ack
-        opt onDeadLetter also configured
-            C->>CB: onDeadLetter(info), notification
-            Note over CB: errors here are logged,<br/>message still terminates
-        end
-        C-->>S: term() original message
-    else dlq not configured
-        C->>CB: onDeadLetter(info), primary
-        CB-->>C: resolved
-        C-->>S: term() original message
-    end
-```
+1. The publisher emits to the source stream, which delivers to the consumer, attempt 1 up to `max_deliver`.
+2. The consumer invokes the handler, which fails on every attempt.
+3. When the delivery count reaches `max_deliver`, the consumer emits the `TransportEvent.DeadLetter` hook.
+4. With a DLQ configured, the consumer republishes the message to the DLQ stream with tracking headers and waits for its ack. If `onDeadLetter` is also set, it is called as a notification; errors there are logged and the message still terminates. The original message is then terminated with `term()`.
+5. Without a DLQ, `onDeadLetter(info)` is the primary capture: once it resolves, the original message is terminated with `term()`.
+
+</DeadLetterFlow>
 
 ## Built-in DLQ stream
 

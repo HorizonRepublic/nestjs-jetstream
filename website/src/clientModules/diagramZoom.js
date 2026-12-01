@@ -1,5 +1,5 @@
 
-const CONTAINER_SELECTOR = '.docusaurus-mermaid-container';
+const CONTAINER_SELECTOR = '.jt-zoomable';
 const OVERLAY_ID = 'jt-mermaid-zoom-overlay';
 const OPEN_CLASS = 'jt-mermaid-zoom-open';
 

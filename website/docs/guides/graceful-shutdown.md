@@ -41,17 +41,11 @@ The process dies on the signal without calling `onApplicationShutdown()`, and th
 5. **Safety timeout**: steps 3 and 4 share one `shutdownTimeout` budget. The drain always keeps the last part of it, half the budget but at most 2 seconds, so handlers wait at most `shutdownTimeout` minus that reserve. A drain still running when the whole budget is spent is cut short by closing the connection, so a hung handler or a stuck connection cannot block the process.
 6. **`ShutdownComplete` hook.**
 
-```mermaid
-flowchart LR
-    A[SIGTERM] --> B[onApplicationShutdown]
-    B --> C[ShutdownStart hook]
-    C --> D[Stop consumers]
-    D --> E[Wait for in-flight handlers]
-    E --> F[Drain NATS connection]
-    F --> G{Within timeout?}
-    G -- Yes --> H[ShutdownComplete hook]
-    G -- No --> H
-```
+<ShutdownTimeline>
+
+On SIGTERM, `onApplicationShutdown` runs the `ShutdownStart` hook and stops the consumers, handing queued messages back with a `nak`. Handlers already running get the `shutdownTimeout` budget minus the drain's reserve (half the budget, at most 2 s) to finish and settle. The connection drains within the reserve, and a drain still running when the budget is spent is cut short by closing the connection. The `ShutdownComplete` hook runs last.
+
+</ShutdownTimeline>
 
 :::warning Handlers that outlast the budget
 A handler still running when its share of the budget runs out is not awaited any further, and anything it publishes after the connection closes is lost. Its `emit()` and `send()` calls fail; none of them opens a new connection, and one that would have to dial rejects with `JetstreamConnectionError` and reason `shutting-down`. Its message never gets an ack, and JetStream redelivers it once the consumer's `ack_wait` expires, so the handler runs again on another instance. If that was the message's final delivery, it goes to the [dead letter queue](/docs/guides/dead-letter-queue#deliveries-no-handler-settled) instead. A JetStream RPC command is delivered only once, so its caller gets no reply and times out.

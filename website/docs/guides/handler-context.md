@@ -183,17 +183,11 @@ async handle(@Payload() data: OrderDto, @Ctx() ctx: RpcContext) {
 
 ### Settlement decision flow
 
-```mermaid
-flowchart TD
-    A[Handler returns] --> B{ctx.shouldTerminate?}
-    B -->|yes| C[msg.term, permanent reject]
-    B -->|no| D{ctx.shouldRetry?}
-    D -->|yes| E[msg.nak, redeliver]
-    D -->|no| F[msg.ack, done]
-    G[Handler throws] --> H{Dead letter?}
-    H -->|yes| I[onDeadLetter → msg.term]
-    H -->|no| J[msg.nak, retry]
-```
+<SettlementDecisions>
+
+When the handler returns: with `ctx.shouldTerminate` set the message is terminated with `msg.term()`; otherwise, with `ctx.shouldRetry` set, it is redelivered with `msg.nak()`; otherwise it is acked with `msg.ack()`. When the handler throws: on the last attempt the message is dead-lettered (`onDeadLetter`, then `msg.term()`); before that it is `msg.nak()`ed and retried.
+
+</SettlementDecisions>
 
 :::warning Mutual exclusivity
 `retry()` and `terminate()` cannot both be called in the same handler; the second call throws an `Error`. Choose one intent per message.

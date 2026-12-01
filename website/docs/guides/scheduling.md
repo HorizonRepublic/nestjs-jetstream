@@ -51,19 +51,11 @@ The handler is an ordinary `@EventPattern('order.reminder')` and runs at the sch
 
 The transport publishes the record to a unique subject under `{service}__microservice._sch.` in the same stream, with the `Nats-Schedule` and `Nats-Schedule-Target` headers. NATS keeps one pending schedule per subject, so a shared subject would let each publish replace the previous one. At the scheduled time NATS publishes a new message to the event subject and deletes the holder, and the consumer handles it like any event.
 
-```mermaid
-flowchart LR
-    subgraph stream["Event stream"]
-        sch["{svc}__microservice._sch.order.reminder.&lt;id&gt;"]
-        ev["{svc}__microservice.ev.order.reminder"]
-    end
+<ScheduledDelivery>
 
-    sch -- "at scheduled time" --> ev
-    ev --> handler["@EventPattern handler"]
+The client emits with `scheduleAt(date)`. The message waits in the event stream as a holder on `{svc}__microservice._sch.order.reminder.<id>`. At the scheduled time NATS publishes it to `{svc}__microservice.ev.order.reminder`, and the `@EventPattern` handler consumes it.
 
-    classDef lib stroke-width:1.5px;
-    class sch,ev lib;
-```
+</ScheduledDelivery>
 
 With a custom `subjectPrefix` the holders live under `{prefix}_sch.`, and an externally managed stream must capture that prefix. See [scheduling with a custom prefix](/docs/guides/external-infrastructure#scheduling-with-a-custom-prefix).
 

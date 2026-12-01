@@ -2,7 +2,6 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @import "./tokens.css";
-@import "./diagrams.css";
 
 /* ---- Infima mapping -------------------------------------------------- */
 :root {

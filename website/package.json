@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "node scripts/diagrams/render.mjs && docusaurus start",
-    "build": "node scripts/og/generate.mjs && node scripts/diagrams/render.mjs && docusaurus build && pagefind --site build",
+    "start": "docusaurus start",
+    "build": "node scripts/og/generate.mjs && docusaurus build && pagefind --site build",
     "swizzle": "docusaurus swizzle",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear"
@@ -33,10 +33,7 @@
     "@resvg/resvg-js": "2.6.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "hast-util-from-html": "^2.1.0",
-    "mermaid-isomorphic": "^3.1.0",
     "pagefind": "^1.6.0",
-    "playwright": "^1.65.1",
     "wrangler": "^4.169.1"
   },
   "engines": {

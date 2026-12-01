@@ -102,18 +102,11 @@ Delivery is at-least-once with explicit acks:
 
 By default a message gets five attempts (`max_deliver: 5`), with redeliveries 2 s, 10 s, 30 s and 60 s after each failure, about 100 s in all. The delay is applied by the client through `nak(delay)`, so `ack_wait` keeps its full value and a slow handler is not redelivered while it still runs. Change the curve with `events.retry` (see [module configuration](/docs/reference/module-configuration#retry)).
 
-```mermaid
-sequenceDiagram
-    participant Stream
-    participant Handler
-    Stream->>Handler: attempt 1
-    Handler-->>Stream: throws, nak (2 s)
-    Stream->>Handler: attempt 2
-    Handler-->>Stream: throws, nak (10 s)
-    Stream->>Handler: attempt 3
-    Handler-->>Stream: throws
-    Note over Stream,Handler: max_deliver reached: DLQ stream, onDeadLetter, term
-```
+<RetryTimeline>
+
+A failing handler gets five attempts. After each of the first four failures the message is nak'ed and redelivered 2 s, 10 s, 30 s and 60 s later, about 100 s in all. When the fifth attempt also throws, `max_deliver` is reached: the message is dead-lettered (DLQ stream and `onDeadLetter`) and then terminated with `msg.term()`.
+
+</RetryTimeline>
 
 On the last failed attempt the message goes to the built-in DLQ stream (on unless you pass `dlq: false`) and to your `onDeadLetter` callback, if any. The [Dead Letter Queue](/docs/guides/dead-letter-queue) guide covers the fallback chain and what happens when a capture step fails.
 

@@ -2,7 +2,6 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import npm2yarn from '@docusaurus/remark-plugin-npm2yarn';
-import rehypeDiagrams from './src/plugins/rehype-diagrams.mjs';
 import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
 import rootPkg from '../package.json';
 
@@ -28,7 +27,7 @@ const config: Config = {
     hooks: { onBrokenMarkdownLinks: 'throw' },
   },
   i18n: { defaultLocale: 'en', locales: ['en'] },
-  clientModules: ['./src/clientModules/mermaidZoom.js'],
+  clientModules: ['./src/clientModules/diagramZoom.js'],
   presets: [
     [
       'classic',
@@ -39,7 +38,7 @@ const config: Config = {
           showLastUpdateTime: true,
           showLastUpdateAuthor: true,
           remarkPlugins: [[npm2yarn, { sync: true, converters: ['pnpm', 'yarn'] }]],
-          rehypePlugins: [rehypeDiagrams, rehypeJetstream],
+          rehypePlugins: [rehypeJetstream],
         },
         blog: false,
         theme: { customCss: './src/css/custom.css' },

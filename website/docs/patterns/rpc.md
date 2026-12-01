@@ -61,17 +61,15 @@ Core mode uses NATS request/reply directly, with nothing persisted. It applies w
 3. The handler runs and the server answers with `msg.respond(result)`.
 4. The reply arrives on a temporary inbox managed by NATS.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant NATS
-    participant Server as Server (queue group)
-    Client->>NATS: nc.request(subject, payload)
-    NATS->>Server: deliver to one subscriber
-    Server->>Server: handler(data)
-    Server->>NATS: msg.respond(result)
-    NATS->>Client: reply
-```
+<RpcCore>
+
+1. The client calls `nc.request(subject, payload)` on NATS.
+2. NATS delivers the request to one subscriber of the server's queue group.
+3. The server runs `handler(data)`.
+4. The server answers with `msg.respond(result)`.
+5. NATS returns the reply to the client.
+
+</RpcCore>
 
 If no server instance is subscribed, the request fails at once with a NATS `no responders` error instead of waiting out the timeout.
 
@@ -93,17 +91,15 @@ JetstreamModule.forRoot({
 4. On success the server acks the message, then publishes the result to the client's inbox with `nc.publish()`.
 5. The client matches the correlation ID and resolves the callback.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant JetStream
-    participant Server as Server (consumer)
-    Client->>JetStream: js.publish(subject)<br/>x-reply-to: inbox<br/>x-correlation-id
-    JetStream->>Server: deliver
-    Server->>Server: handler(data)
-    Server->>JetStream: msg.ack()
-    Server->>Client: nc.publish(inbox, response)<br/>x-correlation-id
-```
+<RpcJetStream>
+
+1. The client publishes the command with `js.publish(subject)`, carrying the `x-reply-to` (its inbox) and `x-correlation-id` headers.
+2. JetStream delivers it to the server's consumer.
+3. The server runs `handler(data)`.
+4. The server acks the command with `msg.ack()`.
+5. The server publishes the response to the client's inbox with `nc.publish(inbox, response)`, carrying the same `x-correlation-id`.
+
+</RpcJetStream>
 
 A command is never redelivered: a failing handler terminates the message (`term`) and the error goes back to the caller. Retrying a command behind the caller's back could, for example, charge a card twice.
 

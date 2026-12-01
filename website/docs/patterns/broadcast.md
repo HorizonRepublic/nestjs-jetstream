@@ -28,16 +28,11 @@ A typical case: a feature flag changes, and orders, payments and notifications a
 4. **Consume**: each service with a `{ broadcast: true }` handler has its own durable consumer on the stream, and each consumer receives the message.
 5. **Settle**: each service decodes, handles, and acks or naks on its own.
 
-```mermaid
-flowchart TD
-    Publisher --> Stream["broadcast-stream<br/>(shared, Limits retention)"]
-    Stream --> OC["orders consumer"]
-    Stream --> PC["payments consumer"]
-    Stream --> AC["analytics consumer"]
-    OC --> OH["handler"]
-    PC --> PH["handler"]
-    AC --> AH["handler"]
-```
+<BroadcastFanout>
+
+A publisher emits one broadcast, which `broadcast-stream` stores once with Limits retention. Every service with a broadcast handler has its own durable consumer on that stream and receives its own copy. Each consumer settles its copy on its own: when the orders handler fails, only the orders consumer naks and redelivers, while payments and analytics ack.
+
+</BroadcastFanout>
 
 ## Sending and handling
 
@@ -91,21 +86,11 @@ When the orders service fails a message:
 - each consumer counts its own delivery attempts, so orders can dead-letter a message that payments processed fine;
 - a bug or an outage in one service never blocks the others.
 
-```mermaid
-sequenceDiagram
-    participant Msg as broadcast:config.updated
-    participant OC as orders-consumer
-    participant PC as payments-consumer
-    participant AC as analytics-consumer
-    Msg->>OC: attempt 1
-    OC-->>OC: FAIL (nak)
-    Msg->>PC: attempt 1
-    PC-->>PC: SUCCESS (ack)
-    Msg->>AC: attempt 1
-    AC-->>AC: SUCCESS (ack)
-    Msg->>OC: attempt 2
-    OC-->>OC: SUCCESS (ack)
-```
+<BroadcastRetries>
+
+Each consumer retries its own copy. The orders consumer fails attempt 1 with a `nak` and acks attempt 2, 2 s later. The payments and analytics consumers ack on their first attempt.
+
+</BroadcastRetries>
 
 ## Retention window
 

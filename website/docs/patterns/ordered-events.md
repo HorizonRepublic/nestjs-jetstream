@@ -212,12 +212,11 @@ ordered: {
 
 Every instance runs its own consumer and receives every message, without load balancing or consumer groups.
 
-```mermaid
-flowchart LR
-    Stream["Ordered Stream<br/>(Limits retention)"] --> A["Instance A<br/>(own consumer)"]
-    Stream --> B["Instance B<br/>(own consumer)"]
-    Stream --> C["Instance C<br/>(own consumer)"]
-```
+<OrderedFanout>
+
+A publisher emits ordered events into the ordered stream, which uses Limits retention. Instances A, B and C each read every message in strict sequence through their own ephemeral ordered consumer.
+
+</OrderedFanout>
 
 That is the design. Ordered consumers build per-instance state, such as a cache, a projection or an in-memory index. For exactly one handler across the cluster, run one replica, since the transport has no leader election. Distributed exclusive processing with ordering needs workqueue events over a single partition, or coordination outside the transport.
 
