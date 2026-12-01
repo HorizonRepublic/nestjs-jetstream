@@ -112,6 +112,37 @@ describe('Ack extension and concurrency', () => {
       expect(sut.completions).toBe(1);
     });
 
+    it('runs a handler once when the extension interval reaches ack_wait', async () => {
+      // Given an interval twice as long as ack_wait and a handler that outlives ack_wait
+      serviceName = uniqueServiceName();
+
+      const created = await createTestApp(
+        {
+          name: serviceName,
+          port,
+          events: {
+            consumer: { ack_wait: toNanos(ACK_WAIT_MS / 1_000, 'seconds'), max_deliver: 3 },
+            ackExtension: { interval: ACK_WAIT_MS * 2 },
+          },
+        },
+        [SlowHandlerController],
+        [serviceName],
+      );
+
+      app = created.app;
+      const sut = created.module.get(SlowHandlerController);
+      const client = created.module.get<ClientProxy>(getClientToken(serviceName));
+
+      // When one message is published
+      await firstValueFrom(client.emit('order.slow', { id: 1 }));
+
+      // Then the extension still lands before ack_wait, so nothing is redelivered
+      await waitForCondition(() => sut.completions === 1, SLOW_HANDLER_MS + 10_000);
+      await sleep(ACK_WAIT_MS);
+
+      expect(sut.attempts).toBe(1);
+    });
+
     it('lets the server redeliver when extension is off', async () => {
       // Given the same slow handler with ack extension disabled
       serviceName = uniqueServiceName();

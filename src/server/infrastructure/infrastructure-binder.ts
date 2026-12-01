@@ -7,7 +7,10 @@ import { BindingErrorReason, JetstreamBindingError } from '../../errors';
 import { StreamKind } from '../../interfaces';
 import type { AckExtensionConfig, JetstreamModuleOptions } from '../../interfaces';
 import type { ProvisioningEntity } from '../../otel';
-import { resolveAckExtension as resolveAckExtensionTiming } from '../../utils/ack-extension';
+import {
+  explicitAckExtensionInterval,
+  resolveAckExtension as resolveAckExtensionTiming,
+} from '../../utils/ack-extension';
 import { PatternRegistry } from '../routing';
 import { isDlqEnabled } from './dlq-options';
 import { kindOptionsBlock, type ManagedKind } from './management';
@@ -302,18 +305,19 @@ export class InfrastructureBinder {
     if (ackExtConfig === undefined || ackExtConfig === false) return;
 
     const ackWaitNanos = info.config.ack_wait;
+    // The configured interval: the resolved one is already shortened to fit ack_wait.
+    const configuredMs = explicitAckExtensionInterval(ackExtConfig);
+    const effectiveMs = resolveAckExtensionTiming(ackExtConfig, ackWaitNanos)?.intervalMs;
 
-    const intervalMs = resolveAckExtensionTiming(ackExtConfig, ackWaitNanos)?.intervalMs;
+    if (configuredMs === undefined || effectiveMs === undefined || !ackWaitNanos) return;
 
-    if (intervalMs === undefined) return;
+    const ackWaitMs = ackWaitNanos / 1_000_000;
 
-    const ackWaitMs = ackWaitNanos !== undefined ? ackWaitNanos / 1_000_000 : undefined;
-
-    if (ackWaitMs !== undefined && ackWaitMs < intervalMs) {
+    if (ackWaitMs <= configuredMs) {
       this.logger.warn(
         `Consumer "${this.names.consumerName(kind)}" (kind=${String(kind)}) ack_wait ` +
-          `(${ackWaitMs}ms) is shorter than the ackExtension interval (${intervalMs}ms). ` +
-          `Messages may redeliver before the handler finishes. Increase ack_wait.`,
+          `(${ackWaitMs}ms) is shorter than the ackExtension interval (${configuredMs}ms); ` +
+          `extending every ${effectiveMs}ms instead. Increase ack_wait to use the configured interval.`,
       );
     }
   }
