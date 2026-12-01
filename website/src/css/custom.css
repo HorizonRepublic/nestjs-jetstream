@@ -1,4 +1,6 @@
 
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 @import "./tokens.css";
 
 /* ---- Infima mapping -------------------------------------------------- */
@@ -1588,4 +1590,19 @@ html:has(.jt-doc[data-tone='neutral']) { --jt-tone: var(--jt-fg-2); }
   font-size: 38px;
   font-weight: 700;
   letter-spacing: -0.022em;
+}
+
+/* ---- inline code linked to the API reference ---------------------------- */
+.markdown a.jt-api-link {
+  text-decoration: none;
+}
+
+.markdown a.jt-api-link code {
+  border-bottom: 1px dashed color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 55%, transparent);
+  border-radius: var(--ifm-code-border-radius) var(--ifm-code-border-radius) 0 0;
+}
+
+.markdown a.jt-api-link:hover code {
+  color: var(--jt-tone, var(--jt-accent));
+  border-bottom-style: solid;
 }

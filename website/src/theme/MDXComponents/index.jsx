@@ -1,5 +1,6 @@
 import React from 'react';
 import MDXComponents from '@theme-original/MDXComponents';
+import Contributors from '@site/src/components/Contributors';
 import Example from '@site/src/components/Example';
 import Since from '@site/src/components/Since';
 
@@ -14,6 +15,7 @@ function ScrollableTable(props) {
 export default {
   ...MDXComponents,
   table: ScrollableTable,
+  Contributors,
   Example,
   Since,
 };

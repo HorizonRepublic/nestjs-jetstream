@@ -1,0 +1,31 @@
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wall a {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-family: var(--jt-font-mono);
+  font-size: 12.5px;
+  color: var(--jt-fg-2);
+  text-decoration: none;
+}
+
+.wall a:hover {
+  color: var(--jt-fg-0);
+}
+
+.wall img {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--jt-line-1);
+  border-radius: 50%;
+  background: var(--jt-bg-2);
+}

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import Head from '@docusaurus/Head';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import HeroScene from '../components/SystemSim';
+import Contributors from '../components/Contributors';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import rootPkg from '../../../package.json';
@@ -13,6 +15,22 @@ const FALLBACK_VERSION = rootPkg.version;
 const parseNodeMajor = (range) => String(range || '').match(/(\d+)/)?.[1] ?? null;
 
 const NODE_MAJOR = parseNodeMajor(rootPkg.engines?.node);
+
+const SOFTWARE = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: NPM_PACKAGE,
+  alternateName: 'NestJS NATS JetStream transport',
+  description:
+    'NestJS NATS transport powered by JetStream: durable events, broadcast, ordered delivery, RPC and dead letter queues for production microservices.',
+  url: 'https://nestjs-jetstream.horizon-republic.dev/',
+  version: rootPkg.version,
+  programmingLanguage: 'TypeScript',
+  runtimePlatform: 'Node.js',
+  codeRepository: 'https://github.com/HorizonRepublic/nestjs-jetstream',
+  license: 'https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/LICENSE',
+  author: { '@id': 'https://nestjs-jetstream.horizon-republic.dev/#organization' },
+});
 
 /** Published version, so the page never claims a release that isn't out. */
 const useLiveVersion = (initial) => {
@@ -273,6 +291,9 @@ export default function Home() {
       title="Durable messaging for NestJS microservices"
       description="A NATS JetStream transport for NestJS microservices. The same @EventPattern and @MessagePattern decorators, with durability, bounded retries, dead letters and tracing underneath."
     >
+      <Head>
+        <script type="application/ld+json">{SOFTWARE}</script>
+      </Head>
       <main className="landingRoot">
         <section className="lp-hero">
           <HeroScene />
@@ -421,6 +442,13 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section className="lp-section">
+          <div className="lp-container">
+            <h2 className="lp-h2 lp-h2--center">Contributors</h2>
+            <Contributors />
           </div>
         </section>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
+import { usePluginData } from '@docusaurus/useGlobalData';
 import NavbarMobileSidebarToggle from '@theme/Navbar/MobileSidebar/Toggle';
 import NavbarColorModeToggle from '@theme/Navbar/ColorModeToggle';
 import rootPkg from '../../../../package.json';
@@ -51,6 +52,7 @@ const triggerCommandPalette = () => {
 export default function SiteNav() {
   const version = useLiveVersion(FALLBACK_VERSION);
   const versionLabel = `v${version}`;
+  const { stars } = usePluginData('github-data');
   const location = useLocation();
   const pathname = location?.pathname ?? '';
 
@@ -99,6 +101,7 @@ export default function SiteNav() {
             <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.37-.93-.9-1.18-.9-1.18-.73-.5.06-.49.06-.49.81.06 1.24.83 1.24.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.5-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.6.83-2.16-.08-.2-.36-1.02.08-2.13 0 0 .67-.21 2.2.83a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.83 2.2-.83.44 1.11.16 1.93.08 2.13.52.56.83 1.28.83 2.16 0 3.08-1.88 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z" />
           </svg>
           <span>GitHub</span>
+          {stars !== null && <span className={styles.stars} aria-label={`${stars} stars`}>★ {stars}</span>}
         </a>
       </div>
     </div>
