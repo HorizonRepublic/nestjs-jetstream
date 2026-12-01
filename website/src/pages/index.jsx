@@ -7,9 +7,11 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import rootPkg from '../../../package.json';
+import { projectLinks } from '../../../tools/docs/project-links.mjs';
 import './landing.css';
 
-const NPM_PACKAGE = '@horizon-republic/nestjs-jetstream';
+const LINKS = projectLinks(rootPkg);
+const NPM_PACKAGE = LINKS.packageName;
 const INSTALL = `npm i ${NPM_PACKAGE}`;
 const FALLBACK_VERSION = rootPkg.version;
 
@@ -24,13 +26,13 @@ const SOFTWARE = JSON.stringify({
   alternateName: 'NestJS NATS JetStream transport',
   description:
     'NestJS NATS transport powered by JetStream: durable events, broadcast, ordered delivery, RPC and dead letter queues for production microservices.',
-  url: 'https://nestjs-jetstream.horizon-republic.dev/',
+  url: `${LINKS.siteUrl}/`,
   version: rootPkg.version,
   programmingLanguage: 'TypeScript',
   runtimePlatform: 'Node.js',
-  codeRepository: 'https://github.com/HorizonRepublic/nestjs-jetstream',
-  license: 'https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/LICENSE.md',
-  author: { '@id': 'https://nestjs-jetstream.horizon-republic.dev/#organization' },
+  codeRepository: LINKS.repoUrl,
+  license: `${LINKS.repoUrl}/blob/main/LICENSE.md`,
+  author: { '@id': `${LINKS.siteUrl}/#organization` },
 });
 
 /** Published version, so the page never claims a release that isn't out. */
@@ -464,7 +466,7 @@ export default function Home() {
               <Link className="lp-btn lp-btn--primary" to="/docs/getting-started/quick-start">
                 Get started
               </Link>
-              <a className="lp-btn lp-btn--secondary" href="https://github.com/HorizonRepublic/nestjs-jetstream">
+              <a className="lp-btn lp-btn--secondary" href={LINKS.repoUrl}>
                 <GitHubMark />
                 GitHub
               </a>

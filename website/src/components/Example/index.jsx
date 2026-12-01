@@ -1,8 +1,10 @@
 import React from 'react';
 import CodeBlock from '@theme/CodeBlock';
+import rootPkg from '../../../../package.json';
+import { projectLinks } from '../../../../tools/docs/project-links.mjs';
 import styles from './styles.module.css';
 
-const REPO = 'https://github.com/HorizonRepublic/nestjs-jetstream';
+const REPO = projectLinks(rootPkg).repoUrl;
 
 export default function Example({ dir, children }) {
   return (

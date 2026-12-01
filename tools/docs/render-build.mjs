@@ -5,8 +5,9 @@ import { pathToFileURL } from 'node:url';
 
 import { DocsFacts } from './docs-facts.mjs';
 
-/** The markdown copies and llms files docusaurus-plugin-llms writes from raw sources. */
-const RENDERED = (path) => path.endsWith('.md') || /^llms.*\.txt$/.test(basename(path));
+/** Files copied verbatim into the build: llms markdown copies and static text files. */
+const RENDERED = (path) =>
+  path.endsWith('.md') || /^(llms.*|robots|security)\.txt$/.test(basename(path));
 
 /**
  * Renders fact tokens in the markdown copies of a built site. HTML pages are

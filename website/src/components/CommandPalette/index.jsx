@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useHistory } from "@docusaurus/router";
 import useBaseUrl from "@docusaurus/useBaseUrl";
+import rootPkg from "../../../../package.json";
+import { projectLinks } from "../../../../tools/docs/project-links.mjs";
 import styles from "./styles.module.css";
+
+const LINKS = projectLinks(rootPkg);
 
 /**
  * Cmd/Ctrl+K command palette: quick jumps to the main pages, plus full-text
@@ -50,8 +54,8 @@ const DEFAULT_ITEMS = [
 
   { section: "Project", kind: "doc", label: "Testing", to: "/docs/development/testing" },
   { section: "Project", kind: "doc", label: "Contributing", to: "/docs/development/contributing" },
-  { section: "Project", kind: "link", label: "GitHub repository", to: "https://github.com/HorizonRepublic/nestjs-jetstream" },
-  { section: "Project", kind: "link", label: "npm package", to: "https://www.npmjs.com/package/@horizon-republic/nestjs-jetstream" },
+  { section: "Project", kind: "link", label: "GitHub repository", to: LINKS.repoUrl },
+  { section: "Project", kind: "link", label: "npm package", to: LINKS.npmUrl },
 ];
 
 const MAX_RESULTS = 8;

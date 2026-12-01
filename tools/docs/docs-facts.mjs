@@ -5,6 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { tsImport } from 'tsx/esm/api';
 import { parse as parseYaml } from 'yaml';
 
+import { projectLinks } from './project-links.mjs';
+
 /** `{{namespace.key}}`, never a GitHub `${{ expression }}`, with or without spaces. */
 const TOKEN = /(?<!\$)\{\{([a-z]\w*(?:\.\w+)+)\}\}/g;
 
@@ -48,6 +50,7 @@ export class DocsFacts {
   /** @param {string} rootDir repository root */
   static async load(rootDir) {
     const pkg = DocsFacts.readJson(rootDir, 'package.json');
+    const links = projectLinks(pkg);
     const ci = DocsFacts.readYaml(rootDir, '.github/workflows/coverage.yml');
     const compose = DocsFacts.readYaml(rootDir, 'docker-compose.yaml');
     const image = String(compose.services.nats.image);
@@ -58,6 +61,10 @@ export class DocsFacts {
       ['node.ci', DocsFacts.leadingVersion(DocsFacts.readText(rootDir, '.nvmrc'), 1)],
       ['node.compat', DocsFacts.list(ci.jobs['node-compat'].strategy.matrix.node.map(String))],
       ['pnpm.version', pkg.packageManager.slice(pkg.packageManager.indexOf('@') + 1)],
+      ['package.name', links.packageName],
+      ['site.url', links.siteUrl],
+      ['repo.url', links.repoUrl],
+      ['npm.url', links.npmUrl],
       ['nestjs.peer', pkg.peerDependencies['@nestjs/core']],
       [
         'nestjs.majors',

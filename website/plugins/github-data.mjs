@@ -1,4 +1,9 @@
-const REPO = 'HorizonRepublic/nestjs-jetstream';
+import { readFileSync } from 'node:fs';
+
+import { projectLinks } from '../../tools/docs/project-links.mjs';
+
+const rootPkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+const REPO = new URL(projectLinks(rootPkg).repoUrl).pathname.slice(1);
 
 const request = async (path) => {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'nestjs-jetstream-docs' };

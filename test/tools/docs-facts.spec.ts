@@ -112,6 +112,15 @@ describe(DocsFacts, () => {
       }
     });
 
+    it('loads the project links from package.json', () => {
+      expect(sut.get('package.name')).toBe('@horizon-republic/nestjs-jetstream');
+      expect(sut.get('site.url')).toBe('https://nestjs-jetstream.horizon-republic.dev');
+      expect(sut.get('repo.url')).toBe('https://github.com/HorizonRepublic/nestjs-jetstream');
+      expect(sut.get('npm.url')).toBe(
+        'https://www.npmjs.com/package/@horizon-republic/nestjs-jetstream',
+      );
+    });
+
     it('runs the test suites on the docker-compose image', () => {
       expect(NATS_IMAGE).toBe(sut.get('nats.image'));
     });

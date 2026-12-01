@@ -33,6 +33,8 @@ describe(BuildRenderer, () => {
     const dir = buildDir({
       'docs/a.md': 'Node.js {{node.min}}',
       'llms-full.txt': 'NATS {{nats.min}}',
+      'robots.txt': 'Sitemap: {{site.url}}/sitemap.xml',
+      '.well-known/security.txt': 'Policy: {{repo.url}}/blob/main/SECURITY.md',
       'index.html': '<p>{{node.min}}</p>',
     });
     const sut = new BuildRenderer(facts);
@@ -41,7 +43,10 @@ describe(BuildRenderer, () => {
     const rendered = sut.renderDir(dir);
 
     // Then: the markdown and llms copies are rendered, HTML is left to the preprocessor
-    expect(rendered).toBe(2);
+    expect(rendered).toBe(4);
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toBe(
+      'Sitemap: https://nestjs-jetstream.horizon-republic.dev/sitemap.xml',
+    );
     expect(readFileSync(join(dir, 'docs/a.md'), 'utf8')).toBe('Node.js 22');
     expect(readFileSync(join(dir, 'llms-full.txt'), 'utf8')).toBe('NATS 2.10');
     expect(readFileSync(join(dir, 'index.html'), 'utf8')).toBe('<p>{{node.min}}</p>');
