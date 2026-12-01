@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nestjs-jetstream-docs",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    "directory": "./build",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "nestjs-jetstream.horizon-republic.dev", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false,
+}

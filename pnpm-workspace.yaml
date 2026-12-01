@@ -9,6 +9,7 @@ allowBuilds:
   msgpackr-extract: false
   protobufjs: false
   ssh2: false
+  workerd: false
 
 # Security floors for transitive deps (Dependabot advisories). Drop an entry
 # once the parent chain resolves a patched version on its own.
