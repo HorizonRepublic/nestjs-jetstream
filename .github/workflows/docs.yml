@@ -25,18 +25,8 @@ jobs:
           # sitemap lastmod and "Last updated" line.
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '26.14.0'
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 12.25.1
-
-      - name: Install dependencies
-        run: pnpm install
+      - name: Setup
+        uses: ./.github/actions/setup
 
       - name: Build docs
         env:
@@ -64,9 +54,11 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const urlList = [...fs.readFileSync("website/build/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+            const host = new URL(JSON.parse(fs.readFileSync("package.json", "utf8")).homepage).host;
+            const key = fs.readdirSync("website/static").find((f) => /^[0-9a-f]{32}\.txt$/.test(f)).slice(0, -4);
             fetch("https://api.indexnow.org/indexnow", {
               method: "POST",
               headers: { "Content-Type": "application/json; charset=utf-8" },
-              body: JSON.stringify({ host: "nestjs-jetstream.horizon-republic.dev", key: "077e703c0710b6fd59307c73c96a9193", urlList }),
+              body: JSON.stringify({ host, key, urlList }),
             }).then((r) => console.log(`IndexNow: ${r.status} for ${urlList.length} URLs`));
           '
