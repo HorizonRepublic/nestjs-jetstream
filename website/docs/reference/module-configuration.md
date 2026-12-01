@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "Module Configuration"
-title: "Module Configuration: NestJS JetStream Transport"
-description: "Reference for forRoot(), forRootAsync(), and forFeature() registration methods, plus stream, consumer, RPC, and connection options."
+title: "NestJS JetStream Module Configuration"
+description: "Reference for forRoot(), forRootAsync() and forFeature() in NestJS JetStream, with every stream, consumer, RPC, connection and provisioning option."
 schema:
   type: Article
-  headline: "Module Configuration Reference"
-  description: "Reference for forRoot(), forRootAsync(), and forFeature() registration methods with stream, consumer, and connection options."
+  headline: "NestJS JetStream Module Configuration"
+  description: "Reference for forRoot(), forRootAsync() and forFeature() in NestJS JetStream, with every stream, consumer, RPC, connection and provisioning option."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Module Configuration

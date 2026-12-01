@@ -1,14 +1,14 @@
 ---
 sidebar_position: 0
 sidebar_label: "Why JetStream?"
-title: "Why JetStream? NestJS NATS Transport Comparison"
-description: "When the built-in NestJS NATS transport is enough, and when your system outgrows Core NATS and needs JetStream for durable messaging."
+title: "NestJS NATS vs JetStream: Why JetStream?"
+description: "When the built-in NestJS NATS transport is enough, where Core NATS drops messages, and what JetStream durability adds for production microservices."
 schema:
   type: Article
-  headline: "Why JetStream? NestJS NATS Transport Comparison"
-  description: "When the built-in NestJS NATS transport is enough, and when your system outgrows Core NATS and needs JetStream for durable messaging."
+  headline: "NestJS NATS vs JetStream: Why JetStream?"
+  description: "When the built-in NestJS NATS transport is enough, where Core NATS drops messages, and what JetStream durability adds for production microservices."
   datePublished: "2026-04-11"
-  dateModified: "2026-10-29"
+  dateModified: "2026-12-01"
 ---
 
 # Why JetStream?
@@ -103,5 +103,6 @@ Most systems run all three. HTTP serves the edge, and internally the split is Co
 
 - [Installation](./installation)
 - [Quick Start](./quick-start): the four-step example
+- [Migrate from the built-in NATS transport](/docs/guides/migration): keep your handlers, swap the transport
 - [Events](../patterns/events) and [RPC](../patterns/rpc): the patterns you use daily
 - [Module Configuration](/docs/reference/module-configuration), [DLQ](/docs/guides/dead-letter-queue), [Health Checks](/docs/guides/health-checks), [Graceful Shutdown](/docs/guides/graceful-shutdown)

@@ -1,14 +1,14 @@
 ---
 sidebar_position: 4
 sidebar_label: "Lifecycle Hooks"
-title: "How to register lifecycle hooks: NestJS JetStream"
-description: "Subscribe to NATS JetStream transport events: connection, disconnect, reconnect, errors, RPC timeouts, message routing, dead letters, and shutdown: for monitoring and alerting."
+title: "NestJS JetStream Lifecycle Hooks"
+description: "Subscribe to transport events in NestJS JetStream: connect, disconnect, reconnect, errors, RPC timeouts, dead letters and shutdown, for alerts and logs."
 schema:
   type: Article
-  headline: "How to register lifecycle hooks for NestJS JetStream"
-  description: "Subscribe to transport events for monitoring, alerting, and logging integration."
+  headline: "NestJS JetStream Lifecycle Hooks"
+  description: "Subscribe to transport events in NestJS JetStream: connect, disconnect, reconnect, errors, RPC timeouts, dead letters and shutdown, for alerts and logs."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # How to register lifecycle hooks

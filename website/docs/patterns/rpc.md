@@ -1,14 +1,14 @@
 ---
 sidebar_position: 1
 sidebar_label: "RPC (Request/Reply)"
-title: "NestJS NATS RPC: Core vs JetStream Request/Reply"
-description: "Synchronous NestJS NATS request-reply in Core NATS or JetStream mode, with timeout handling, error serialization, and per-request overrides."
+title: "NestJS NATS RPC: Core vs JetStream"
+description: "Request/reply between NestJS services over NATS in Core or JetStream mode, with timeouts, error serialization, reconnects and per-request overrides."
 schema:
   type: Article
-  headline: "NestJS NATS RPC: Core vs JetStream Request/Reply"
-  description: "Synchronous NestJS NATS request-reply in Core NATS or JetStream mode, with timeout handling, error serialization, and per-request overrides."
+  headline: "NestJS NATS RPC: Core vs JetStream"
+  description: "Request/reply between NestJS services over NATS in Core or JetStream mode, with timeouts, error serialization, reconnects and per-request overrides."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # RPC (Request/Reply)
@@ -61,17 +61,15 @@ Core mode uses NATS request/reply directly, with nothing persisted. It applies w
 3. The handler runs and the server answers with `msg.respond(result)`.
 4. The reply arrives on a temporary inbox managed by NATS.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant NATS
-    participant Server as Server (queue group)
-    Client->>NATS: nc.request(subject, payload)
-    NATS->>Server: deliver to one subscriber
-    Server->>Server: handler(data)
-    Server->>NATS: msg.respond(result)
-    NATS->>Client: reply
-```
+<RpcCore>
+
+1. The client calls `nc.request(subject, payload)` on NATS.
+2. NATS delivers the request to one subscriber of the server's queue group.
+3. The server runs `handler(data)`.
+4. The server answers with `msg.respond(result)`.
+5. NATS returns the reply to the client.
+
+</RpcCore>
 
 If no server instance is subscribed, the request fails at once with a NATS `no responders` error instead of waiting out the timeout.
 
@@ -93,17 +91,15 @@ JetstreamModule.forRoot({
 4. On success the server acks the message, then publishes the result to the client's inbox with `nc.publish()`.
 5. The client matches the correlation ID and resolves the callback.
 
-```mermaid
-sequenceDiagram
-    participant Client
-    participant JetStream
-    participant Server as Server (consumer)
-    Client->>JetStream: js.publish(subject)<br/>x-reply-to: inbox<br/>x-correlation-id
-    JetStream->>Server: deliver
-    Server->>Server: handler(data)
-    Server->>JetStream: msg.ack()
-    Server->>Client: nc.publish(inbox, response)<br/>x-correlation-id
-```
+<RpcJetStream>
+
+1. The client publishes the command with `js.publish(subject)`, carrying the `x-reply-to` (its inbox) and `x-correlation-id` headers.
+2. JetStream delivers it to the server's consumer.
+3. The server runs `handler(data)`.
+4. The server acks the command with `msg.ack()`.
+5. The server publishes the response to the client's inbox with `nc.publish(inbox, response)`, carrying the same `x-correlation-id`.
+
+</RpcJetStream>
 
 A command is never redelivered: a failing handler terminates the message (`term`) and the error goes back to the caller. Retrying a command behind the caller's back could, for example, charge a card twice.
 
@@ -212,6 +208,8 @@ This protects only calls whose command was published before the connection dropp
 A connection that closes for good, for example once `maxReconnectAttempts` runs out, is different. In JetStream mode every pending call fails at once with `connection-lost`, the client drops its inbox, and the next call dials a new connection and opens a new inbox. In Core mode NATS rejects pending `nc.request()` calls itself.
 
 In JetStream mode, unsubscribing from `send()` before it settles, through `timeout()` or `takeUntil()` for example, abandons the call: the `RpcClientSend` span ends with an `rpc.cancelled` event and `RpcCompleted` reports `cancelled`. A command that was already published still runs; only its reply is ignored. In Core mode the request runs on after an unsubscribe, and the span and `RpcCompleted` report its real outcome, `success` or `timeout`.
+
+<Example dir="02-rpc-jetstream">A payment command over JetStream-mode RPC, sent with `JetstreamRecordBuilder`, a per-request timeout and an `x-request-id` header the handler reads back.</Example>
 
 ## See also
 

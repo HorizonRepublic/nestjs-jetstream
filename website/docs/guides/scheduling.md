@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Delayed messages"
-title: "How to schedule delayed messages: NestJS JetStream (NATS 2.12)"
-description: "One-shot delayed NestJS NATS JetStream message delivery via the Nats-Schedule header (NATS 2.12, ADR-51). Replace Bull or Agenda for simple delayed jobs."
+title: "Delayed Messages with NATS JetStream"
+description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS 2.12): scheduleAt(), the stream flag, max_age limits and caveats."
 schema:
   type: Article
-  headline: "How to schedule delayed messages with NestJS JetStream"
-  description: "One-shot delayed message delivery via the Nats-Schedule header (NATS 2.12, ADR-51)."
+  headline: "Delayed Messages with NATS JetStream"
+  description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS 2.12): scheduleAt(), the stream flag, max_age limits and caveats."
   datePublished: "2026-04-01"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # How to schedule delayed messages
@@ -51,19 +51,11 @@ The handler is an ordinary `@EventPattern('order.reminder')` and runs at the sch
 
 The transport publishes the record to a unique subject under `{service}__microservice._sch.` in the same stream, with the `Nats-Schedule` and `Nats-Schedule-Target` headers. NATS keeps one pending schedule per subject, so a shared subject would let each publish replace the previous one. At the scheduled time NATS publishes a new message to the event subject and deletes the holder, and the consumer handles it like any event.
 
-```mermaid
-flowchart LR
-    subgraph stream["Event stream"]
-        sch["{svc}__microservice._sch.order.reminder.&lt;id&gt;"]
-        ev["{svc}__microservice.ev.order.reminder"]
-    end
+<ScheduledDelivery>
 
-    sch -- "at scheduled time" --> ev
-    ev --> handler["@EventPattern handler"]
+The client emits with `scheduleAt(date)`. The message waits in the event stream as a holder on `{svc}__microservice._sch.order.reminder.<id>`. At the scheduled time NATS publishes it to `{svc}__microservice.ev.order.reminder`, and the `@EventPattern` handler consumes it.
 
-    classDef lib stroke-width:1.5px;
-    class sch,ev lib;
-```
+</ScheduledDelivery>
 
 With a custom `subjectPrefix` the holders live under `{prefix}_sch.`, and an externally managed stream must capture that prefix. See [scheduling with a custom prefix](/docs/guides/external-infrastructure#scheduling-with-a-custom-prefix).
 
@@ -79,6 +71,8 @@ For a longer delay, use [`client.schedule()` with `{ at }`](./recurring-schedule
 - **Future dates only.** A date that is not in the future throws.
 - **Server version.** On a server older than 2.12, `scheduleAt()` and `allow_msg_schedules` throw a `JetstreamCapabilityError`. Such servers accept the flag and never fire the schedule.
 - **`ttl()` starts at delivery.** Combined with `scheduleAt()`, the TTL is sent as `Nats-Schedule-TTL` and counts from the moment the schedule fires.
+
+<Example dir="06-scheduling">A notification service schedules a reminder ten seconds ahead with `scheduleAt()`; the handler logs it when NATS fires it.</Example>
 
 ## See also
 

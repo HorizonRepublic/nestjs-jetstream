@@ -1,0 +1,36 @@
+.example {
+  margin: 24px 0;
+  padding: 14px 18px 4px;
+  border: 1px solid var(--jt-line-1);
+  border-radius: 10px;
+  background: var(--jt-bg-1);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--jt-tone, var(--jt-accent));
+}
+
+.head a {
+  font-family: var(--jt-font-mono);
+  font-size: 14px;
+}
+
+.body {
+  margin-bottom: 10px;
+  font-size: 15px;
+  color: var(--jt-fg-1);
+}
+
+.body p {
+  margin: 0;
+}

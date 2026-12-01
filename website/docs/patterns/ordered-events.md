@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Ordered Events"
-title: "Ordered Events: Strict Sequential Delivery in NATS JetStream"
-description: "Strict sequential NestJS NATS JetStream event delivery with ephemeral ordered consumers, deliver policies, and CQRS replay patterns."
+title: "Ordered Events: Sequential NATS Delivery"
+description: "Strict sequential event delivery in NestJS on NATS JetStream with ephemeral ordered consumers, deliver policies and replay for CQRS projections."
 schema:
   type: Article
-  headline: "Ordered Events: Strict Sequential Delivery in NATS JetStream"
-  description: "Strict sequential NestJS NATS JetStream event delivery with ephemeral ordered consumers, deliver policies, and CQRS replay patterns."
+  headline: "Ordered Events: Sequential NATS Delivery"
+  description: "Strict sequential event delivery in NestJS on NATS JetStream with ephemeral ordered consumers, deliver policies and replay for CQRS projections."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-23"
+  dateModified: "2026-12-01"
 ---
 
 # Ordered Events
@@ -212,12 +212,11 @@ ordered: {
 
 Every instance runs its own consumer and receives every message, without load balancing or consumer groups.
 
-```mermaid
-flowchart LR
-    Stream["Ordered Stream<br/>(Limits retention)"] --> A["Instance A<br/>(own consumer)"]
-    Stream --> B["Instance B<br/>(own consumer)"]
-    Stream --> C["Instance C<br/>(own consumer)"]
-```
+<OrderedFanout>
+
+A publisher emits ordered events into the ordered stream, which uses Limits retention. Instances A, B and C each read every message in strict sequence through their own ephemeral ordered consumer.
+
+</OrderedFanout>
 
 That is the design. Ordered consumers build per-instance state, such as a cache, a projection or an in-memory index. For exactly one handler across the cluster, run one replica, since the transport has no leader election. Distributed exclusive processing with ordering needs workqueue events over a single partition, or coordination outside the transport.
 
@@ -264,6 +263,8 @@ Reach for workqueue when processing must be guaranteed and order does not matter
 **No partial replay.** A reconnect recreates the consumer at the position the deliver policy dictates, not at the last message processed. Resumable processing needs `StartSequence` with your own offset storage.
 
 **The stream name is derived.** It follows [naming conventions](/docs/reference/naming-conventions) as `{name}__microservice_ordered-stream` and cannot be set directly.
+
+<Example dir="03-ordered-events">Five status changes published with the `ordered:` prefix and applied in strict sequence by a projection.</Example>
 
 ## Next
 

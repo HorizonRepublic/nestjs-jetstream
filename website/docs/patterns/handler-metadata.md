@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 sidebar_label: "Handler Metadata"
-title: "Handler Metadata Registry: NATS KV Service Discovery for NestJS"
-description: "Publish NestJS handler metadata to a NATS KV bucket, so other services can discover handlers at runtime without a separate registry."
+title: "Handler Metadata Registry with NATS KV"
+description: "Publish NestJS handler metadata to a NATS KV bucket so gateways and other services can discover handlers at runtime without a separate registry."
 schema:
   type: Article
-  headline: "Handler Metadata Registry: NATS KV Service Discovery for NestJS"
-  description: "Publish NestJS handler metadata to a NATS KV bucket for dynamic service discovery, API gateway routing, and automatic catalog generation."
+  headline: "Handler Metadata Registry with NATS KV"
+  description: "Publish NestJS handler metadata to a NATS KV bucket so gateways and other services can discover handlers at runtime without a separate registry."
   datePublished: "2026-04-02"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Handler Metadata Registry
@@ -180,6 +180,8 @@ nats kv watch handler_registry
 ```
 
 If entries are missing or the bucket fails to create, see [Troubleshooting, Handler metadata registry](/docs/guides/troubleshooting#handler-metadata-registry).
+
+<Example dir="09-handler-metadata">Handlers with `meta` written to the NATS KV registry, and one without `meta` that stays out of the bucket.</Example>
 
 ## See also
 

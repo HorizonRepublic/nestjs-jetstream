@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Handler Context"
-title: "RpcContext: Handler Context & Message Settlement"
-description: "Access JetStream metadata and control ack, retry, and terminate actions in NestJS message handlers via RpcContext."
+title: "RpcContext and Message Settlement"
+description: "Read JetStream metadata, headers and subjects in NestJS handlers through RpcContext, and control ack, retry and terminate settlement per message."
 schema:
   type: Article
-  headline: "RpcContext: Handler Context & Message Settlement"
-  description: "Access JetStream metadata and control ack, retry, and terminate actions in NestJS message handlers via RpcContext."
+  headline: "RpcContext and Message Settlement"
+  description: "Read JetStream metadata, headers and subjects in NestJS handlers through RpcContext, and control ack, retry and terminate settlement per message."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-29"
+  dateModified: "2026-12-01"
 ---
 
 # Handler Context
@@ -183,17 +183,11 @@ async handle(@Payload() data: OrderDto, @Ctx() ctx: RpcContext) {
 
 ### Settlement decision flow
 
-```mermaid
-flowchart TD
-    A[Handler returns] --> B{ctx.shouldTerminate?}
-    B -->|yes| C[msg.term, permanent reject]
-    B -->|no| D{ctx.shouldRetry?}
-    D -->|yes| E[msg.nak, redeliver]
-    D -->|no| F[msg.ack, done]
-    G[Handler throws] --> H{Dead letter?}
-    H -->|yes| I[onDeadLetter → msg.term]
-    H -->|no| J[msg.nak, retry]
-```
+<SettlementDecisions>
+
+When the handler returns: with `ctx.shouldTerminate` set the message is terminated with `msg.term()`; otherwise, with `ctx.shouldRetry` set, it is redelivered with `msg.nak()`, unless this is the last attempt, where it is dead-lettered like a throw; otherwise it is acked with `msg.ack()`. When the handler throws: on the last attempt the message is dead-lettered (DLQ stream and `onDeadLetter`, then `msg.term()`); before that it is `msg.nak()`ed and retried. With `dlq: false` and no `onDeadLetter` there is no dead-letter step: the last failure is `nak`ed and the message stays in the stream undelivered.
+
+</SettlementDecisions>
 
 :::warning Mutual exclusivity
 `retry()` and `terminate()` cannot both be called in the same handler; the second call throws an `Error`. Choose one intent per message.

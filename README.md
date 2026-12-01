@@ -67,7 +67,8 @@ export class OrdersController {
 ```
 
 The transport acknowledges an event only after its handler resolves. A throw is
-a `nak` with a delay, 2 s and then 10 s by default. A message that runs out of
+a `nak` with a delay: by default 2 s, 10 s, 30 s and 60 s across five attempts,
+about 100 s in all. A message that runs out of
 attempts, or whose handler never settles it, goes to a dead-letter stream with
 its original headers. A `traceparent` header rides through every hop.
 

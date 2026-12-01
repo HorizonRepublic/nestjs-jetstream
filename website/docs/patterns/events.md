@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Events (Workqueue)"
-title: "Workqueue Events: NestJS JetStream At-Least-Once Delivery"
-description: "NestJS NATS JetStream workqueue events with at-least-once delivery, automatic retry, publish-side deduplication, and dead letter handling."
+title: "Workqueue Events in NestJS JetStream"
+description: "NestJS NATS JetStream workqueue events: at-least-once delivery to one replica, paced retries, publish-side deduplication and dead letter handling."
 schema:
   type: Article
-  headline: "Workqueue Events: NestJS JetStream At-Least-Once Delivery"
-  description: "NestJS NATS JetStream workqueue events with at-least-once delivery, automatic retry, publish-side deduplication, and dead letter handling."
+  headline: "Workqueue Events in NestJS JetStream"
+  description: "NestJS NATS JetStream workqueue events: at-least-once delivery to one replica, paced retries, publish-side deduplication and dead letter handling."
   datePublished: "2026-03-21"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Events (Workqueue)
@@ -102,18 +102,11 @@ Delivery is at-least-once with explicit acks:
 
 By default a message gets five attempts (`max_deliver: 5`), with redeliveries 2 s, 10 s, 30 s and 60 s after each failure, about 100 s in all. The delay is applied by the client through `nak(delay)`, so `ack_wait` keeps its full value and a slow handler is not redelivered while it still runs. Change the curve with `events.retry` (see [module configuration](/docs/reference/module-configuration#retry)).
 
-```mermaid
-sequenceDiagram
-    participant Stream
-    participant Handler
-    Stream->>Handler: attempt 1
-    Handler-->>Stream: throws, nak (2 s)
-    Stream->>Handler: attempt 2
-    Handler-->>Stream: throws, nak (10 s)
-    Stream->>Handler: attempt 3
-    Handler-->>Stream: throws
-    Note over Stream,Handler: max_deliver reached: DLQ stream, onDeadLetter, term
-```
+<RetryTimeline>
+
+A failing handler gets five attempts. After each of the first four failures the message is nak'ed and redelivered 2 s, 10 s, 30 s and 60 s later, about 100 s in all. When the fifth attempt also throws, `max_deliver` is reached: the message is dead-lettered (to the DLQ stream, on by default, and to `onDeadLetter` if set) and then terminated with `msg.term()`.
+
+</RetryTimeline>
 
 On the last failed attempt the message goes to the built-in DLQ stream (on unless you pass `dlq: false`) and to your `onDeadLetter` callback, if any. The [Dead Letter Queue](/docs/guides/dead-letter-queue) guide covers the fallback chain and what happens when a capture step fails.
 
@@ -210,6 +203,12 @@ JetstreamModule.forRoot({
 - Raise `max_deliver` when failures are transient and frequent, such as an unreliable third-party service.
 
 Defaults for every field are in [Default Configs](/docs/reference/default-configs#stream-defaults), and the option reference is in [Module Configuration](/docs/reference/module-configuration).
+
+## Delayed and expiring events
+
+A workqueue event can also be delivered later, on a cron timetable, or expire before anyone reads it. The [scheduling overview](/docs/guides/scheduling-overview) maps `scheduleAt()`, recurring schedules and per-message `ttl()` to the jobs they fit and the NATS version each needs.
+
+<Example dir="01-basic">A workqueue event, a broadcast and a Core RPC in one service, each triggered from an HTTP endpoint.</Example>
 
 ## What's next?
 

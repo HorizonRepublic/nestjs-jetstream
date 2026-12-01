@@ -1,0 +1,71 @@
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 32px;
+  padding: 14px 18px;
+  border: 1px solid var(--jt-line-1);
+  border-radius: 10px;
+  background: var(--jt-bg-1);
+  font-size: 14px;
+  color: var(--jt-fg-1);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.row button,
+.form button {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--jt-line-1);
+  border-radius: 7px;
+  background: transparent;
+  font-family: var(--jt-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--jt-fg-1);
+  cursor: pointer;
+}
+
+.row button:hover,
+.form button:hover {
+  border-color: color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 45%, var(--jt-line-1));
+  color: var(--jt-fg-0);
+}
+
+.form {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 8px;
+}
+
+.form textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--jt-line-1);
+  border-radius: 8px;
+  background: var(--jt-bg-0, transparent);
+  font: inherit;
+  color: var(--jt-fg-0);
+  resize: vertical;
+}
+
+.form button {
+  justify-self: start;
+}
+
+.note {
+  margin: 0;
+}
+
+.issue {
+  align-self: center;
+  font-size: 13.5px;
+}

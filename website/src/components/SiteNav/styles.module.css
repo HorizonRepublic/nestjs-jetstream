@@ -170,6 +170,12 @@
   color: var(--jt-fg-0);
 }
 
+.stars {
+  padding-left: 8px;
+  border-left: 1px solid var(--jt-line-1);
+  color: var(--jt-fg-2);
+}
+
 .iconBtn svg {
   width: 14px;
   height: 14px;

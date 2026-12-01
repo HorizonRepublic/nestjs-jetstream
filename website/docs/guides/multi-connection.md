@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 sidebar_label: "Multiple connections"
-title: "Multiple NATS connections in one NestJS service"
-description: "Connect one NestJS service to several NATS clusters with named connections: per-cluster handlers and clients, critical versus degradable connections, health, and shutdown."
+title: "Multiple NATS Connections in NestJS"
+description: "Connect one NestJS service to several NATS clusters with named connections: per-cluster handlers and clients, critical connections, health, shutdown."
 schema:
   type: Article
-  headline: "Multiple NATS connections in one NestJS service"
-  description: "Named NATS connections in NestJS JetStream: configuration, handler binding, criticality, health, and shutdown."
+  headline: "Multiple NATS Connections in NestJS"
+  description: "Connect one NestJS service to several NATS clusters with named connections: per-cluster handlers and clients, critical connections, health, shutdown."
   datePublished: "2026-08-03"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # Multiple NATS connections in one service
@@ -250,6 +250,8 @@ Under `provisioning: { management: ManagementMode.Manual }` the streams are exte
 - **Per-connection hooks or event bus.** One bus, tagged events.
 - **Automatic failover between connections.**
 - **Cross-connection transactional publish.** Publishing to two clusters is two independent operations, and a failure between them leaves partial state.
+
+<Example dir="11-multi-connection">One service on two NATS clusters with `@JetstreamConnection`, a non-critical connection and the hybrid bootstrap. It needs a second NATS on port 4223, from the compose file in the example directory.</Example>
 
 ## See also
 

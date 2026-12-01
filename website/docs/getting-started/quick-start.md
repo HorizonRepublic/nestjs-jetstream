@@ -1,14 +1,14 @@
 ---
 sidebar_position: 2
 sidebar_label: "Quick Start"
-title: Quick Start
-description: "Complete working example in four steps: register, connect, handle, and send."
+title: "NestJS NATS JetStream Quick Start"
+description: "A working NestJS service on NATS JetStream in four steps: register the module, connect the transport, define event and RPC handlers, send messages."
 schema:
   type: Article
-  headline: "Quick Start"
-  description: "Complete working example in four steps: register the module, connect the transport, define handlers, and send messages."
+  headline: "NestJS NATS JetStream Quick Start"
+  description: "A working NestJS service on NATS JetStream in four steps: register the module, connect the transport, define event and RPC handlers, send messages."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-29"
+  dateModified: "2026-12-01"
 ---
 
 # Quick Start
@@ -16,7 +16,7 @@ schema:
 > **Use when:** you want a working service before reading anything else.
 > **You get:** a module registration, a bootstrap, one event handler and one RPC handler, running in five minutes.
 
-Five minutes from now you'll have a NestJS service running on NATS JetStream. It emits `order.created` and answers `order.get` RPCs, and a restart no longer loses whatever was in flight. Register the module, connect the transport, define handlers, send messages.
+Five minutes from now you'll have a NestJS service running on NATS JetStream. It emits `order.created` and answers `order.get` RPCs, and a restart no longer loses whatever was in flight. Register the module, connect the transport, define handlers, send messages. For what JetStream changes compared with the built-in NestJS NATS transport, see [Why JetStream?](/docs/getting-started/why-jetstream).
 
 :::note Prerequisites
 Make sure you have [installed the library](/docs/getting-started/installation) and have a NATS server running with JetStream enabled.
@@ -207,8 +207,11 @@ curl http://localhost:3000/orders/broadcast
 curl http://localhost:3000/orders/42
 ```
 
+<Example dir="01-basic">A workqueue event, a broadcast and a Core RPC in one service, each triggered from an HTTP endpoint.</Example>
+
 ## What's next?
 
+- [**Migrate from the built-in NATS transport**](/docs/guides/migration): move an existing `@nestjs/microservices` NATS service over, handler by handler
 - [**Module Configuration**](/docs/reference/module-configuration): every configuration option, from async setup to connection settings
 - [**RPC Patterns**](/docs/patterns/rpc): deep dive into Core vs JetStream RPC modes
 - [**Events & Broadcast**](/docs/patterns/events): how workqueue events differ from broadcast fan-out and from ordered delivery

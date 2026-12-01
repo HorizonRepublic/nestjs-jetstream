@@ -1,14 +1,14 @@
 ---
 sidebar_position: 3
 sidebar_label: "Cron and intervals"
-title: "How to run cron and interval jobs: NestJS JetStream (NATS 2.14)"
-description: "Cron and interval schedules for NestJS on NATS JetStream message scheduling (NATS 2.14, ADR-51): declared on a handler or created from a client, kept alive across deploys and replicas."
+title: "Cron and Interval Jobs on NATS JetStream"
+description: "Cron and interval jobs for NestJS on NATS 2.14 message schedules: declared on a handler or created from a client, kept alive across deploys and pods."
 schema:
   type: Article
-  headline: "How to run cron and interval jobs with NestJS JetStream"
-  description: "Cron and interval schedules on NATS JetStream message scheduling (NATS 2.14, ADR-51)."
+  headline: "Cron and Interval Jobs on NATS JetStream"
+  description: "Cron and interval jobs for NestJS on NATS 2.14 message schedules: declared on a handler or created from a client, kept alive across deploys and pods."
   datePublished: "2026-10-23"
-  dateModified: "2026-10-27"
+  dateModified: "2026-12-01"
 ---
 
 # How to run cron and interval jobs
@@ -211,6 +211,8 @@ must capture the schedule namespace, `{prefix}_cron.>` or
 | `JetstreamCapabilityError`                                                                                                                                            | The server is older than the feature needs                                        |
 
 Every error class and reason: [Errors](/docs/reference/errors).
+
+<Example dir="12-recurring-schedules">A cron schedule declared on a handler, plus schedules created, cancelled and listed from a client at runtime. Needs NATS 2.14.</Example>
 
 ## See also
 

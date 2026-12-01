@@ -1,14 +1,14 @@
 ---
 sidebar_position: 4
 sidebar_label: "Stream Migration"
-title: "How to migrate immutable stream properties: NestJS JetStream"
-description: "Safely change immutable NATS JetStream stream properties (storage, retention) without losing messages, via automatic blue-green sourcing."
+title: "JetStream Stream Migration (Blue-Green)"
+description: "Change immutable NATS JetStream stream properties such as storage or retention without losing messages, via automatic blue-green sourcing and a lock."
 schema:
   type: Article
-  headline: "How to migrate immutable stream properties"
-  description: "Safely change immutable stream properties without losing messages via blue-green sourcing."
+  headline: "JetStream Stream Migration (Blue-Green)"
+  description: "Change immutable NATS JetStream stream properties such as storage or retention without losing messages, via automatic blue-green sourcing and a lock."
   datePublished: "2026-04-02"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 # How to migrate immutable stream properties
@@ -76,6 +76,8 @@ A producer either gets an ack (the message survives the migration) or a rejectio
 
 ### Consumers are paused during the copy
 
+<Since v="3.1" />
+
 Pods that still run the old release keep consuming a work-queue stream while it is copied. A message they take out after the copy began would leave the backup short, and one they process after it was copied would be delivered again after the restore. So before Phase 1 the migrating pod pauses every durable consumer of the stream (NATS 2.11+ consumer pause), then waits up to 30 seconds for the messages those consumers already took to be acknowledged. Messages still unacknowledged after that are migrated anyway, with a warning that they may be processed twice.
 
 Each pause runs out 30 seconds after its last renewal, and the migrating pod renews it with its heartbeat, so a pod that dies never leaves a consumer paused for long. A rollback resumes the consumers at once, and so does a pod that takes over a migration that died before deleting the original. A consumer someone else paused is left alone. Deleting the stream in Phase 3 removes the paused consumers anyway.
@@ -83,6 +85,8 @@ Each pause runs out 30 seconds after its last renewal, and the migrating pod ren
 On NATS 2.10, which cannot pause consumers, the migration logs a warning and copies while they consume. It still completes, since it waits for what the original holds now rather than what it held when the copy began, but messages processed during the copy may be processed again.
 
 ### Backup stream as a distributed lock
+
+<Since v="3.1" />
 
 The backup stream (`{stream}__migration_backup`) holds the messages between delete and recreate, and is also the lock. NATS creates a stream atomically, so of several pods that start a migration at once, exactly one creates the backup and migrates; the rest wait for it to finish and then find nothing left to change.
 

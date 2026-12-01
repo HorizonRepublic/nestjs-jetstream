@@ -1,13 +1,14 @@
 ---
 sidebar_position: 2
-title: Contributing
-description: "How to contribute to the project."
+sidebar_label: "Contributing"
+title: "Contributing to NestJS JetStream"
+description: "How to contribute to the NestJS JetStream transport: fork and setup, development commands, Conventional Commits for Release Please, and pull requests."
 schema:
   type: Article
-  headline: "Contributing"
-  description: "How to contribute to the project."
+  headline: "Contributing to NestJS JetStream"
+  description: "How to contribute to the NestJS JetStream transport: fork and setup, development commands, Conventional Commits for Release Please, and pull requests."
   datePublished: "2026-03-21"
-  dateModified: "2026-10-30"
+  dateModified: "2026-12-01"
 ---
 
 <head>
@@ -59,7 +60,7 @@ We welcome contributions from the community. The full contribution guidelines li
 | ------------------- | ------------------------------------------------------------------ |
 | `pnpm build`        | Build the library with tsdown, dual CJS/ESM                        |
 | `pnpm build:watch`  | Build in watch mode                                                |
-| `pnpm typecheck`    | Type-check against `tsconfig.build.json`                           |
+| `pnpm typecheck`    | Type-check the library, the tests and the examples                 |
 | `pnpm lint`         | Lint with oxlint, type-aware rules included                        |
 | `pnpm lint:fix`     | Lint and apply fixes                                               |
 | `pnpm lint:md`      | Lint markdown structure with markdownlint                          |

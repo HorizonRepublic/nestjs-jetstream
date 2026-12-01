@@ -162,3 +162,4 @@ benchmarks/baseline.md
 
 # social preview images, generated at build time
 website/static/img/og/
+.wrangler/

@@ -1,14 +1,14 @@
 ---
 sidebar_position: 6
 sidebar_label: "Release Notes"
-title: "Release Notes: NestJS JetStream Transport"
-description: "What changed in each release of @horizon-republic/nestjs-jetstream, with the breaking changes called out and upgrade steps linked."
+title: "NestJS JetStream Release Notes"
+description: "What changed in each release of @horizon-republic/nestjs-jetstream, with breaking changes called out, upgrade steps linked and a releases feed."
 schema:
   type: Article
-  headline: "Release Notes: NestJS JetStream Transport"
-  description: "Version-by-version changelog covering new features, behavior changes, and breaking changes."
+  headline: "NestJS JetStream Release Notes"
+  description: "What changed in each release of @horizon-republic/nestjs-jetstream, with breaking changes called out, upgrade steps linked and a releases feed."
   datePublished: "2026-03-26"
-  dateModified: "2026-11-02"
+  dateModified: "2026-12-01"
 ---
 
 # Release Notes
@@ -17,6 +17,8 @@ schema:
 > **You get:** what changed in each release, with the breaking parts called out.
 
 Notable changes per version. What you have to change when upgrading is in [Upgrading](/docs/reference/upgrading), and the full commit-level record is in [CHANGELOG.md](https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/CHANGELOG.md).
+
+To hear about new versions, subscribe to the [GitHub releases Atom feed](https://github.com/HorizonRepublic/nestjs-jetstream/releases.atom) in any feed reader.
 
 ## v3.2
 

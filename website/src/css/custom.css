@@ -1,4 +1,6 @@
 
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 @import "./tokens.css";
 
 /* ---- Infima mapping -------------------------------------------------- */
@@ -758,160 +760,6 @@ button[class*="copyButton"]:hover {
 }
 
 
-[class*="searchBar"] input {
-  background: var(--jt-bg-1) !important;
-  border: 1px solid var(--jt-line-1) !important;
-  color: var(--jt-fg-1) !important;
-  border-radius: var(--jt-radius-md) !important;
-}
-[class*="searchBar"] input::placeholder { color: var(--jt-fg-3) !important; }
-
-/* Algolia Autocomplete (used by @cmfcmf/docusaurus-search-local) — repaint
-   from default purple onto our palette. */
-:root,
-[data-theme="dark"],
-[data-theme="light"] {
-  --aa-primary-color-rgb: 82 214 142;        /* electric green ~ --jt-accent */
-  --aa-action-color-rgb: 82 214 142;
-  --aa-muted-color-rgb: 117 117 117;
-  --aa-background-color-rgb: 24 24 24;
-  --aa-input-background-color-rgb: 33 31 29; /* --jt-bg-1 */
-  --aa-input-border-color-rgb: 60 57 54;
-  --aa-text-color-rgb: 243 241 238;
-  --aa-content-text-color-rgb: 243 241 238;
-  --aa-description-highlight-background-color-rgb: 82 214 142;
-  --aa-icon-color-rgb: 175 175 175;
-  --aa-selected-color-rgb: 82 214 142;
-  --aa-selected-color-alpha: 0.18;
-  --aa-detached-modal-border-color-rgb: 60 57 54;
-  --aa-overlay-color-rgb: 21 21 21;
-  --aa-overlay-color-alpha: 0.6;
-}
-
-.aa-DetachedSearchButton,
-.aa-Form,
-.aa-DetachedFormContainer {
-  background: var(--jt-bg-1) !important;
-  border-color: var(--jt-line-1) !important;
-  color: var(--jt-fg-1) !important;
-  box-shadow: none !important;
-}
-
-.aa-Form:focus-within,
-.aa-DetachedSearchButton:focus-within {
-  border-color: var(--jt-accent) !important;
-  box-shadow: 0 0 0 1px var(--jt-accent) !important;
-}
-
-.aa-Input { color: var(--jt-fg-0) !important; }
-.aa-Input::placeholder { color: var(--jt-fg-3) !important; }
-
-/* Search submit icon (the magnifying glass) — was purple by default. */
-.aa-SubmitButton,
-.aa-DetachedSearchButtonIcon,
-.aa-DetachedCancelButton {
-  color: var(--jt-fg-2) !important;
-  background: transparent !important;
-}
-
-.aa-SubmitIcon,
-.aa-SubmitIcon path,
-.aa-DetachedSearchButtonIcon svg,
-.aa-DetachedSearchButtonIcon path,
-.aa-LoadingIcon,
-.aa-ClearIcon,
-.aa-ClearIcon path,
-.aa-ItemIcon,
-.aa-ItemIcon path,
-.aa-SourceHeaderIcon {
-  color: var(--jt-fg-2) !important;
-  fill: currentColor !important;
-  stroke: currentColor !important;
-}
-
-.aa-Form:focus-within .aa-SubmitIcon,
-.aa-Form:focus-within .aa-SubmitIcon path {
-  color: var(--jt-accent) !important;
-}
-
-/* Detached dropdown panel — was blue/purple. */
-.aa-Panel,
-.aa-PanelLayout,
-.aa-DetachedContainer,
-.aa-DetachedOverlay {
-  background: var(--jt-bg-1) !important;
-  color: var(--jt-fg-1) !important;
-  border-color: var(--jt-line-1) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32) !important;
-}
-
-.aa-DetachedOverlay {
-  background: rgba(0, 0, 0, 0.55) !important;
-}
-
-.aa-Source {
-  background: transparent !important;
-}
-
-/* Mono+uppercase only on the small section labels, NOT on item content. */
-.aa-SourceHeader .aa-SourceHeaderTitle,
-.aa-SourceFooter,
-.aa-SourceNoResults {
-  color: var(--jt-fg-3) !important;
-  font-family: var(--jt-font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  background: transparent !important;
-}
-
-.aa-SourceHeaderLine {
-  background: var(--jt-line-1) !important;
-}
-
-.aa-Item {
-  background: transparent !important;
-  color: var(--jt-fg-1) !important;
-  border-radius: var(--jt-radius-sm);
-  font-family: var(--jt-font-sans) !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
-}
-
-.aa-Item .aa-ItemContentTitle {
-  font-family: var(--jt-font-sans) !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  color: var(--jt-fg-0) !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
-}
-
-.aa-Item .aa-ItemContentDescription {
-  font-family: var(--jt-font-sans) !important;
-  font-size: 12.5px !important;
-  font-weight: 400 !important;
-  color: var(--jt-fg-2) !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
-}
-
-.aa-Item[aria-selected="true"],
-.aa-Item:hover {
-  background: color-mix(in oklch, var(--jt-accent-soft) 100%, var(--jt-bg-2)) !important;
-  color: var(--jt-fg-0) !important;
-}
-
-.aa-Item mark,
-.aa-Item .aa-ItemContentTitle mark {
-  background: var(--jt-accent-soft) !important;
-  color: var(--jt-accent) !important;
-  padding: 0 2px;
-  border-radius: 2px;
-  font-weight: 600;
-}
-
 
 .theme-edit-this-page,
 .theme-last-updated {
@@ -999,196 +847,6 @@ details.alert[open] > summary::before,
 details.alert > summary:hover::before,
 .markdown details > summary:hover::before {
   border-left-color: var(--jt-accent);
-}
-
-
-.docusaurus-mermaid-container {
-  background: var(--jt-bg-1);
-  border: 1px solid var(--jt-line-1);
-  border-radius: 14px;
-  padding: 32px 24px 24px;
-  margin: 24px 0;
-  position: relative;
-  overflow-x: auto;
-  cursor: zoom-in;
-  transition: border-color 120ms ease, transform 120ms ease;
-}
-
-.docusaurus-mermaid-container:hover {
-  border-color: var(--jt-line-2);
-}
-
-.docusaurus-mermaid-container::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, var(--jt-line-1) 1px, transparent 0);
-  background-size: 22px 22px;
-  opacity: 0.4;
-  pointer-events: none;
-}
-
-
-
-.docusaurus-mermaid-container svg {
-  position: relative;
-  z-index: 1;
-  display: block;
-  margin: 0 auto;
-  max-width: none;
-  height: auto;
-}
-
-/* flowchart nodes */
-.docusaurus-mermaid-container svg .node rect,
-.docusaurus-mermaid-container svg .node polygon,
-.docusaurus-mermaid-container svg .node circle,
-.docusaurus-mermaid-container svg .node ellipse,
-.docusaurus-mermaid-container svg .node path {
-  fill: var(--jt-bg-2) !important;
-  stroke: var(--jt-line-2) !important;
-  stroke-width: 1px !important;
-  rx: 8px;
-  ry: 8px;
-}
-
-/* accent class — for `classDef lib` highlighted nodes */
-.docusaurus-mermaid-container svg .node.lib rect,
-.docusaurus-mermaid-container svg .node.lib polygon,
-.docusaurus-mermaid-container svg .node.lib path {
-  fill: color-mix(in oklch, var(--jt-accent-soft) 100%, var(--jt-bg-2)) !important;
-  stroke: var(--jt-accent) !important;
-  stroke-width: 1.5px !important;
-}
-
-.docusaurus-mermaid-container svg .node.danger rect,
-.docusaurus-mermaid-container svg .node.danger polygon,
-.docusaurus-mermaid-container svg .node.danger path {
-  fill: color-mix(in oklch, var(--jt-danger) 14%, var(--jt-bg-2)) !important;
-  stroke: color-mix(in oklch, var(--jt-danger) 60%, transparent) !important;
-}
-
-.docusaurus-mermaid-container svg .node.warn rect,
-.docusaurus-mermaid-container svg .node.warn polygon,
-.docusaurus-mermaid-container svg .node.warn path {
-  fill: color-mix(in oklch, var(--jt-warn) 14%, var(--jt-bg-2)) !important;
-  stroke: color-mix(in oklch, var(--jt-warn) 60%, transparent) !important;
-}
-
-/* node labels */
-.docusaurus-mermaid-container svg .nodeLabel,
-.docusaurus-mermaid-container svg .nodeLabel *,
-.docusaurus-mermaid-container svg .label foreignObject div {
-  color: var(--jt-fg-0) !important;
-  fill: var(--jt-fg-0) !important;
-}
-
-.docusaurus-mermaid-container svg .node.lib .nodeLabel,
-.docusaurus-mermaid-container svg .node.lib .nodeLabel * {
-  color: var(--jt-accent) !important;
-  fill: var(--jt-accent) !important;
-}
-
-/* edges */
-.docusaurus-mermaid-container svg .flowchart-link,
-.docusaurus-mermaid-container svg .messageLine0,
-.docusaurus-mermaid-container svg .messageLine1,
-.docusaurus-mermaid-container svg path.path {
-  stroke: var(--jt-fg-3) !important;
-  stroke-width: 1.2px !important;
-}
-
-.docusaurus-mermaid-container svg marker path {
-  fill: var(--jt-fg-3) !important;
-  stroke: none !important;
-}
-
-/* edge labels */
-.docusaurus-mermaid-container svg .edgeLabel,
-.docusaurus-mermaid-container svg .edgeLabel *,
-.docusaurus-mermaid-container svg .messageText {
-  background: var(--jt-bg-1) !important;
-  color: var(--jt-fg-2) !important;
-  fill: var(--jt-fg-2) !important;
-}
-
-.docusaurus-mermaid-container svg .edgeLabel rect {
-  fill: var(--jt-bg-1) !important;
-}
-
-/* sequence diagram */
-.docusaurus-mermaid-container svg .actor {
-  fill: var(--jt-bg-2) !important;
-  stroke: var(--jt-line-2) !important;
-  rx: 8px;
-}
-
-.docusaurus-mermaid-container svg text.actor {
-  fill: var(--jt-fg-0) !important;
-}
-
-.docusaurus-mermaid-container svg .actor-line {
-  stroke: var(--jt-line-1) !important;
-  stroke-dasharray: 3 4 !important;
-}
-
-.docusaurus-mermaid-container svg .activation0,
-.docusaurus-mermaid-container svg .activation1,
-.docusaurus-mermaid-container svg .activation2 {
-  fill: var(--jt-bg-2) !important;
-  stroke: var(--jt-accent) !important;
-}
-
-.docusaurus-mermaid-container svg .messageText {
-  fill: var(--jt-fg-1) !important;
-}
-
-.docusaurus-mermaid-container svg .labelBox {
-  fill: var(--jt-bg-2) !important;
-  stroke: var(--jt-accent) !important;
-  rx: 6px;
-}
-
-.docusaurus-mermaid-container svg .labelText,
-.docusaurus-mermaid-container svg .labelText *,
-.docusaurus-mermaid-container svg .loopText,
-.docusaurus-mermaid-container svg .loopText * {
-  fill: var(--jt-accent) !important;
-}
-
-.docusaurus-mermaid-container svg .loopLine {
-  stroke: var(--jt-accent) !important;
-  stroke-dasharray: 4 3 !important;
-}
-
-.docusaurus-mermaid-container svg .note {
-  fill: color-mix(in oklch, var(--jt-accent-soft) 100%, var(--jt-bg-2)) !important;
-  stroke: var(--jt-accent) !important;
-  rx: 6px;
-}
-
-.docusaurus-mermaid-container svg .noteText,
-.docusaurus-mermaid-container svg .noteText * {
-  fill: var(--jt-fg-0) !important;
-}
-
-.docusaurus-mermaid-container svg .sequenceNumber {
-  fill: var(--jt-accent) !important;
-}
-
-/* cluster (subgraph) */
-.docusaurus-mermaid-container svg .cluster rect {
-  fill: color-mix(in oklch, var(--jt-bg-1) 60%, transparent) !important;
-  stroke: var(--jt-line-1) !important;
-  stroke-dasharray: 4 4 !important;
-  rx: 12px;
-}
-
-.docusaurus-mermaid-container svg .cluster .nodeLabel,
-.docusaurus-mermaid-container svg .cluster .nodeLabel *,
-.docusaurus-mermaid-container svg .cluster text {
-  fill: var(--jt-fg-3) !important;
-  color: var(--jt-fg-3) !important;
 }
 
 
@@ -1588,4 +1246,19 @@ html:has(.jt-doc[data-tone='neutral']) { --jt-tone: var(--jt-fg-2); }
   font-size: 38px;
   font-weight: 700;
   letter-spacing: -0.022em;
+}
+
+/* ---- inline code linked to the API reference ---------------------------- */
+.markdown a.jt-api-link {
+  text-decoration: none;
+}
+
+.markdown a.jt-api-link code {
+  border-bottom: 1px dashed color-mix(in oklch, var(--jt-tone, var(--jt-accent)) 55%, transparent);
+  border-radius: var(--ifm-code-border-radius) var(--ifm-code-border-radius) 0 0;
+}
+
+.markdown a.jt-api-link:hover code {
+  color: var(--jt-tone, var(--jt-accent));
+  border-bottom-style: solid;
 }

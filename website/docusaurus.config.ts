@@ -3,24 +3,41 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import npm2yarn from '@docusaurus/remark-plugin-npm2yarn';
 import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import rootPkg from '../package.json';
+
+const SITE_URL = 'https://nestjs-jetstream.horizon-republic.dev';
+const VERSION: string = rootPkg.version;
+const [MAJOR, MINOR] = VERSION.split('.');
+const DAY_MS = 86_400_000;
+// The release bar hides itself 30 days after the release date Release Please wrote to the changelog.
+const RELEASED = readFileSync(resolve(process.cwd(), '../CHANGELOG.md'), 'utf8').match(
+  new RegExp(`^## \\[${VERSION.replaceAll('.', '\\.')}\\]\\([^)]*\\) \\((\\d{4}-\\d{2}-\\d{2})\\)`, 'm'),
+)?.[1];
+const BAR_EXPIRES = RELEASED === undefined ? 0 : Date.parse(RELEASED) + 30 * DAY_MS;
+const SHOW_BAR = Date.now() < BAR_EXPIRES;
+// Set only by the deploy build, so local and preview builds count nothing.
+const ANALYTICS_TOKEN = (process.env.CF_WEB_ANALYTICS_TOKEN ?? '').trim();
 
 const config: Config = {
   title: 'nestjs-jetstream',
   tagline: 'Durable events, broadcast, ordered delivery and RPC for NestJS, backed by NATS JetStream',
   favicon: 'favicon.ico',
-  url: 'https://nestjs-jetstream.horizon-republic.dev',
+  url: SITE_URL,
   baseUrl: '/',
   organizationName: 'HorizonRepublic',
   projectName: 'nestjs-jetstream',
   trailingSlash: false,
+  customFields: { announcementExpires: BAR_EXPIRES },
+  future: { v4: { removeLegacyPostBuildHeadAttribute: true }, faster: true },
   onBrokenLinks: 'throw',
   baseUrlIssueBanner: false,
   markdown: {
-    mermaid: true,
     hooks: { onBrokenMarkdownLinks: 'throw' },
   },
   i18n: { defaultLocale: 'en', locales: ['en'] },
-  clientModules: ['./src/clientModules/mermaidZoom.js'],
+  clientModules: ['./src/clientModules/diagramZoom.js'],
   presets: [
     [
       'classic',
@@ -48,127 +65,93 @@ const config: Config = {
       } satisfies Preset.Options,
     ],
   ],
-  themes: [
-    '@docusaurus/theme-mermaid',
-    [
-      '@cmfcmf/docusaurus-search-local',
-      {
-        language: ['en'],
-        indexBlog: false,
-      },
-    ],
-  ],
   plugins: [
-    'docusaurus-plugin-llms',
-    [
-      '@coffeecup_tech/docusaurus-plugin-structured-data',
-      {
-        verbose: true,
-        docsDir: 'docs',
-        baseSchema: {
-          organization: {
-            '@type': 'Organization',
-            // Article.publisher and WebPage.publisher reference this @id.
-            '@id': '${DOCUSAURUS_CONFIG_URL}/#organization',
-            name: 'Horizon Republic',
-            url: '${DOCUSAURUS_CONFIG_URL}',
-            logo: '${DOCUSAURUS_CONFIG_URL}/img/favicon-512.png',
-            sameAs: ['https://github.com/HorizonRepublic'],
-          },
-          // WebPage.isPartOf references this @id on every route.
-          website: {
-            '@type': 'WebSite',
-            '@id': '${DOCUSAURUS_CONFIG_URL}/#website',
-            name: 'nestjs-jetstream',
-            alternateName: ['NestJS JetStream', '@horizon-republic/nestjs-jetstream', 'nestjs-jetstream.horizon-republic.dev'],
-            description:
-              'A NATS JetStream transport for NestJS microservices: durable events, broadcast, ordered delivery, RPC and dead letters.',
-            url: '${DOCUSAURUS_CONFIG_URL}',
-            publisher: { '@id': '${DOCUSAURUS_CONFIG_URL}/#organization' },
-          },
-        },
-      },
-    ],
+    ['docusaurus-plugin-llms', { generateMarkdownFiles: true }],
+    './plugins/github-data.mjs',
+    './plugins/font-preload.mjs',
+    // Runs after the theme's own bar script, so an expired bar starts hidden like a dismissed one.
+    () => ({
+      name: 'announcement-expiry',
+      injectHtmlTags: () => ({
+        preBodyTags: [
+          `<script>if (Date.now() > ${BAR_EXPIRES}) document.documentElement.setAttribute('data-announcement-bar-initially-dismissed', 'true');</script>`,
+        ],
+      }),
+    }),
   ],
   headTags: [
-    { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
-    { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' } },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap',
-      },
-    },
+    ...(ANALYTICS_TOKEN === ''
+      ? []
+      : [
+          {
+            tagName: 'script',
+            attributes: {
+              defer: 'true',
+              src: 'https://static.cloudflareinsights.com/beacon.min.js',
+              'data-cf-beacon': JSON.stringify({ token: ANALYTICS_TOKEN }),
+            },
+          },
+        ]),
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/img/favicon.svg' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/img/favicon-48.png' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/img/favicon-96.png' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/img/favicon-192.png' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/img/favicon-512.png' } },
-    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png' } },
     {
-      tagName: 'meta',
+      tagName: 'link',
       attributes: {
-        name: 'keywords',
-        content: 'NestJS NATS, NestJS NATS transport, NestJS JetStream, NATS JetStream, NestJS microservice transport, NestJS NATS transporter, dead letter queue, broadcast events, ordered events, RPC, Node.js, TypeScript',
+        rel: 'alternate',
+        type: 'application/atom+xml',
+        title: 'nestjs-jetstream releases',
+        href: 'https://github.com/HorizonRepublic/nestjs-jetstream/releases.atom',
       },
     },
+    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png' } },
     {
       tagName: 'script',
-      attributes: {
-        type: 'application/ld+json',
-      },
+      attributes: { type: 'application/ld+json' },
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'SoftwareSourceCode',
-        name: '@horizon-republic/nestjs-jetstream',
-        alternateName: 'NestJS NATS Transport',
-        description:
-          'NestJS NATS transport powered by JetStream: durable events, broadcast, ordered delivery, RPC and dead letter queues for production microservices.',
-        programmingLanguage: 'TypeScript',
-        runtimePlatform: 'Node.js',
-        codeRepository: 'https://github.com/HorizonRepublic/nestjs-jetstream',
-        license: 'https://github.com/HorizonRepublic/nestjs-jetstream/blob/main/LICENSE',
-        keywords:
-          'NestJS NATS, NestJS JetStream, NATS JetStream transport, NestJS microservice',
+        '@graph': [
+          {
+            '@type': 'Organization',
+            '@id': `${SITE_URL}/#organization`,
+            name: 'Horizon Republic',
+            url: SITE_URL,
+            logo: `${SITE_URL}/img/favicon-512.png`,
+            sameAs: ['https://github.com/HorizonRepublic'],
+          },
+          {
+            '@type': 'WebSite',
+            '@id': `${SITE_URL}/#website`,
+            name: 'nestjs-jetstream',
+            alternateName: ['NestJS JetStream', '@horizon-republic/nestjs-jetstream', 'nestjs-jetstream.horizon-republic.dev'],
+            description:
+              'A NATS JetStream transport for NestJS microservices: durable events, broadcast, ordered delivery, RPC and dead letters.',
+            url: SITE_URL,
+            inLanguage: 'en',
+            publisher: { '@id': `${SITE_URL}/#organization` },
+          },
+        ],
       }),
     },
   ],
   themeConfig: {
     image: 'img/og-image.png',
+    ...(SHOW_BAR
+      ? {
+          announcementBar: {
+            id: `release-${VERSION}`,
+            content: `nestjs-jetstream ${VERSION} is out. <a href="/docs/reference/release-notes#v${MAJOR}${MINOR}">See what's new</a>`,
+            isCloseable: true,
+          },
+        }
+      : {}),
     metadata: [
       { name: 'google-site-verification', content: 'wuC1grxtPowMVSi5W2hFEB2W_rRe4bhOA-xaynJNKbg' },
       { property: 'og:site_name', content: 'nestjs-jetstream' },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
-    mermaid: {
-      theme: { light: 'neutral', dark: 'dark' },
-      options: {
-        securityLevel: 'loose',
-        // Layout is measured with these fonts, so set them here, not in CSS.
-        fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif',
-        themeVariables: { fontFamily: '"Inter", ui-sans-serif, system-ui, sans-serif', fontSize: '14px' },
-        flowchart: {
-          curve: 'basis',
-          padding: 18,
-          nodeSpacing: 50,
-          rankSpacing: 60,
-          htmlLabels: true,
-          useMaxWidth: false,
-        },
-        sequence: {
-          actorMargin: 60,
-          boxMargin: 12,
-          messageMargin: 40,
-          mirrorActors: false,
-          showSequenceNumbers: true,
-          actorFontSize: 14,
-          messageFontSize: 14,
-          noteFontSize: 13,
-          useMaxWidth: false,
-        },
-      },
-    },
     colorMode: {
       defaultMode: 'light',
       disableSwitch: false,
@@ -211,7 +194,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Horizon Republic. MIT License.`,
+      copyright: `Copyright © ${new Date().getFullYear()} Horizon Republic. MIT License.${ANALYTICS_TOKEN === '' ? '' : ' Visits are counted with Cloudflare Web Analytics, without cookies.'}`,
     },
     prism: {
       theme: prismThemes.github,
