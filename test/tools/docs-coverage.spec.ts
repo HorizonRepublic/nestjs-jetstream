@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { CapabilityErrorReason } from '../../src/connection/server-capabilities.types';
+import { DeadLetterOrigin, DlqRedriveSkipReason } from '../../src/dlq/dlq.types';
 import * as errorReasons from '../../src/errors/errors.types';
 import { TransportEvent } from '../../src/interfaces';
 import {
@@ -66,6 +67,12 @@ describe('documentation coverage', () => {
     expect(
       undocumented('guides/recurring-schedules.md', Object.values(ScheduleErrorReason)),
     ).toEqual([]);
+  });
+
+  it('documents every dead-letter origin and redrive skip reason', () => {
+    const values = [...Object.values(DeadLetterOrigin), ...Object.values(DlqRedriveSkipReason)];
+
+    expect(undocumented('guides/dead-letter-queue.md', values)).toEqual([]);
   });
 
   it('documents every transport header', () => {

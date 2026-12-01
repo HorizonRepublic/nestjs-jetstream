@@ -80,7 +80,7 @@ Every durable consumer uses `ack_policy: Explicit`, `deliver_policy: All` and `r
 | `max_deliver`     | `{{defaults.consumer.maxDeliver}}`    | `{{defaults.consumer.commandMaxDeliver}}` | `{{defaults.consumer.maxDeliver}}`    | `{{defaults.consumer.maxDeliver}}`    |
 | `max_ack_pending` | `{{defaults.consumer.maxAckPending}}` | `{{defaults.consumer.maxAckPending}}`     | `{{defaults.consumer.maxAckPending}}` | `{{defaults.consumer.maxAckPending}}` |
 
-An event that fails {{defaults.consumer.maxDeliver}} times is [dead-lettered](/docs/guides/dead-letter-queue). Between attempts the transport naks with a delay from the retry curve (`{{defaults.retry.curveMs}}` ms), so the {{defaults.consumer.maxDeliver}} attempts span {{defaults.retry.span}}: long enough for a database failover or a restarting dependency to clear, short enough that a message no retry can fix reaches the DLQ within two minutes.
+An event that fails {{defaults.consumer.maxDeliver}} times is [dead-lettered](/docs/guides/dead-letter-queue). Between attempts the transport naks with a delay from the retry curve (`{{defaults.retry.curveMs}}` ms), so the {{defaults.consumer.maxDeliver}} attempts span {{defaults.retry.span}}: long enough for a database failover or a restarting dependency to clear, short enough that a message no retry can fix reaches the DLQ soon after.
 
 The delay is applied client-side, which leaves `ack_wait` at its full value, so a slow handler is not redelivered while it still runs. Tune the curve per kind with [`retry`](/docs/reference/module-configuration#retry), or pass `false` to nak immediately.
 

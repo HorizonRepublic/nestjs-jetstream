@@ -204,12 +204,14 @@ export class DlqService {
 
 Once a fix ships, the messages that failed before it can go back to their handlers. `JetstreamDlq` is exported by `JetstreamModule.forRoot()` and works on the DLQ stream; nothing in it runs on its own, so you decide when and what goes back. It has three methods:
 
-| Method                       | What it does                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `inspect(filter?, options?)` | Lists dead letters, oldest first: subject, handler pattern, reason, failure time, counts, headers and payload |
-| `redrive(filter?, options?)` | Publishes them back to the subject they failed on, then deletes them from the DLQ                             |
-| `purge(filter, options?)`    | Deletes the dead letters a filter selects and returns how many went                                           |
-| `purgeAll(options?)`         | Empties the whole DLQ in one server call                                                                      |
+| Method                       | What it does                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `inspect(filter?, options?)` | Lists dead letters, oldest first: subject, handler pattern, origin, reason, failure time, counts, headers and payload |
+| `redrive(filter?, options?)` | Publishes them back to the subject they failed on, then deletes them from the DLQ                                     |
+| `purge(filter, options?)`    | Deletes the dead letters a filter selects and returns how many went                                                   |
+| `purgeAll(options?)`         | Empties the whole DLQ in one server call                                                                              |
+
+Each record carries its `origin`, judged by the stream it came from: `event`, `command`, `broadcast`, `schedule`, or `unknown` when the stream is none this connection provisions, for example one renamed since.
 
 Every criterion of the filter must match, and an empty filter selects everything:
 

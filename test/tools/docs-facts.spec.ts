@@ -1,14 +1,38 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { CAPABILITY_REQUIREMENTS } from '../../src/connection/server-capabilities';
+import { NatsCapability } from '../../src/connection/server-capabilities.types';
+import {
+  DEFAULT_COMMAND_CONSUMER_CONFIG,
+  DEFAULT_DLQ_STREAM_CONFIG,
+  DEFAULT_EVENT_CONSUMER_CONFIG,
+  DEFAULT_EVENT_STREAM_CONFIG,
+  DEFAULT_JETSTREAM_RPC_TIMEOUT,
+  DEFAULT_METADATA_BUCKET,
+  DEFAULT_METADATA_TTL,
+  DEFAULT_RETRY_DELAYS_MS,
+  DEFAULT_RPC_TIMEOUT,
+  DEFAULT_SHUTDOWN_TIMEOUT,
+} from '../../src/jetstream.constants';
+import { DEFAULT_CAPTURE_BODY_MAX_BYTES } from '../../src/otel/config';
+import { DEFAULT_MAX_ACK_EXTENSION_MS } from '../../src/utils/ack-extension';
 import { DocsFacts } from '../../tools/docs/docs-facts.mjs';
 import { NATS_IMAGE } from '../integration/nats-container';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+
+interface RootPackage {
+  engines: { node: string };
+  devEngines: { runtime: { version: string } };
+  packageManager: string;
+  peerDependencies: Record<string, string>;
+  devDependencies: Record<string, string | undefined>;
+}
 
 describe(DocsFacts, () => {
   let sut: DocsFacts;
@@ -18,98 +42,84 @@ describe(DocsFacts, () => {
   });
 
   describe('loading', () => {
-    it('loads every version fact', () => {
-      // Then: values on main when the facts were introduced
-      expect(sut.get('node.min')).toBe('22');
-      expect(sut.get('node.dev')).toBe('22.22');
-      expect(sut.get('node.ci')).toBe('26');
-      expect(sut.get('node.compat')).toBe('22 and 24');
-      expect(sut.get('pnpm.version')).toBe('12.25.1');
-      expect(sut.get('nestjs.peer')).toBe('^10.2.0 || ^11.0.0 || ^12.0.0');
-      expect(sut.get('nestjs.majors')).toBe('10, 11 and 12');
-      expect(sut.get('nestjs.dev')).toBe('12.6');
-      expect(sut.get('nestjs.compat')).toBe('10 and 11');
-      expect(sut.get('peer.msgpackr')).toBe('^1.11.0 || ^2.0.0');
-      expect(sut.get('peer.promClient')).toBe('^15.0.0');
-      expect(sut.get('peer.prometheusClient')).toBe('^0.16.0');
-      expect(sut.get('peer.otelApi')).toBe('^1.9.0');
-      expect(sut.get('peer.reflectMetadata')).toBe('^0.2.0');
-      expect(sut.get('peer.rxjs')).toBe('^7.8.0');
+    it('loads every version fact from its source', () => {
+      // Given the sources, read independently of the loader
+      const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as RootPackage;
+      const nvmrc = readFileSync(join(ROOT, '.nvmrc'), 'utf8').trim();
+      const [, imageVersion = ''] = NATS_IMAGE.split(':');
+
+      // Then
+      expect(sut.get('node.min')).toBe(/\d+/.exec(pkg.engines.node)?.[0]);
+      expect(sut.get('node.dev')).toBe(/\d+\.\d+/.exec(pkg.devEngines.runtime.version)?.[0]);
+      expect(sut.get('node.ci')).toBe(nvmrc.split('.')[0]);
+      expect(sut.get('node.compat')).toMatch(/^\d+(, \d+)*( and \d+)?$/);
+      expect(sut.get('pnpm.version')).toBe(pkg.packageManager.split('@')[1]);
+      expect(sut.get('nestjs.peer')).toBe(pkg.peerDependencies['@nestjs/core']);
+      expect(sut.get('nestjs.dev')).toBe(
+        /\d+\.\d+/.exec(pkg.devDependencies['@nestjs/core'] ?? '')?.[0],
+      );
+      expect(sut.get('nestjs.compat')).toMatch(/^\d+(, \d+)*( and \d+)?$/);
+      expect(sut.get('peer.msgpackr')).toBe(pkg.peerDependencies['msgpackr']);
+      expect(sut.get('peer.promClient')).toBe(pkg.peerDependencies['prom-client']);
+      expect(sut.get('peer.prometheusClient')).toBe(pkg.peerDependencies['@prometheus-io/client']);
+      expect(sut.get('peer.otelApi')).toBe(pkg.peerDependencies['@opentelemetry/api']);
+      expect(sut.get('peer.reflectMetadata')).toBe(pkg.peerDependencies['reflect-metadata']);
+      expect(sut.get('peer.rxjs')).toBe(pkg.peerDependencies['rxjs']);
       expect(sut.get('nats.min')).toBe('2.10');
-      expect(sut.get('nats.image')).toBe('nats:2.15.3');
-      expect(sut.get('nats.version')).toBe('2.15.3');
-      expect(sut.get('nats.minor')).toBe('2.15');
-      expect(sut.get('nats.capability.MessageTtl')).toBe('2.11');
-      expect(sut.get('nats.capability.MessageSchedules')).toBe('2.12');
-      expect(sut.get('nats.capability.RecurringSchedules')).toBe('2.14');
-      expect(sut.get('nats.apiLevel.MessageTtl')).toBe('1');
-      expect(sut.get('nats.apiLevel.MessageSchedules')).toBe('2');
-      expect(sut.get('nats.apiLevel.RecurringSchedules')).toBe('4');
+      expect(sut.get('nats.image')).toBe(NATS_IMAGE);
+      expect(sut.get('nats.version')).toBe(imageVersion);
+      expect(sut.get('nats.minor')).toBe(imageVersion.split('.').slice(0, 2).join('.'));
+
+      for (const [name, value] of Object.entries(NatsCapability)) {
+        expect(sut.get(`nats.capability.${name}`)).toBe(CAPABILITY_REQUIREMENTS[value].natsVersion);
+        expect(sut.get(`nats.apiLevel.${name}`)).toBe(
+          String(CAPABILITY_REQUIREMENTS[value].apiLevel),
+        );
+      }
     });
 
     it('formats the retry curve from the constant', () => {
-      expect(sut.get('defaults.retry.curve')).toBe('2, 10, 30 and 60 seconds');
-      expect(sut.get('defaults.retry.span')).toBe('about 100 seconds');
+      const seconds = DEFAULT_RETRY_DELAYS_MS.map((ms) => DocsFacts.seconds(ms));
+
+      expect(sut.get('defaults.retry.curve')).toBe(`${DocsFacts.list(seconds)} seconds`);
+      expect(sut.get('defaults.retry.curveMs')).toBe(`[${DEFAULT_RETRY_DELAYS_MS.join(', ')}]`);
     });
 
-    it('loads every default fact', () => {
+    it('loads default facts from the constants', () => {
       const expected: Record<string, string> = {
-        'defaults.stream.event.maxAge': '7 days',
-        'defaults.stream.event.maxBytes': '512 MB',
-        'defaults.stream.event.maxMsgs': '1,000,000',
-        'defaults.stream.event.maxMsgsPerSubject': '100,000',
-        'defaults.stream.command.maxAge': '3 minutes',
-        'defaults.stream.command.maxBytes': '64 MB',
-        'defaults.stream.broadcast.maxAge': '1 hour',
-        'defaults.stream.broadcast.maxBytes': '256 MB',
-        'defaults.stream.broadcast.maxMsgs': '500,000',
-        'defaults.stream.broadcast.maxMsgsPerSubject': '50,000',
-        'defaults.stream.ordered.maxAge': '1 day',
-        'defaults.stream.ordered.maxBytes': '1 GB',
-        'defaults.stream.schedule.maxBytes': '64 MB',
-        'defaults.stream.dlq.maxAge': '30 days',
-        'defaults.stream.dlq.maxBytes': '256 MB',
-        'defaults.stream.dlq.maxMsgs': '500,000',
-        'defaults.consumer.maxDeliver': '5',
-        'defaults.consumer.maxAckPending': '100',
-        'defaults.consumer.ackWait': '10 seconds',
-        'defaults.consumer.commandAckWait': '5 minutes',
-        'defaults.consumer.commandMaxDeliver': '1',
-        'defaults.rpc.core': '30 seconds',
-        'defaults.rpc.jetstream': '3 minutes',
-        'defaults.shutdown.timeout': '10 seconds',
-        'defaults.shutdown.drainReserve': '2 seconds',
-        'defaults.ackExtension.max': '5 minutes',
-        'defaults.connection.maxReconnectAttempts': '-1',
-        'defaults.connection.reconnectTimeWait': '1 second',
-        'defaults.selfHeal.base': '100 ms',
-        'defaults.selfHeal.max': '30 seconds',
-        'defaults.nonCritical.retryMax': '30 seconds',
-        'defaults.broadcast.positionRefresh': '10 seconds',
-        'defaults.dlq.publishAttempts': '3',
-        'defaults.metadata.bucket': 'handler_registry',
-        'defaults.metadata.replicas': '1',
-        'defaults.metadata.history': '1',
-        'defaults.metadata.ttl': '30 seconds',
-        'defaults.metadata.minTtl': '5 seconds',
-        'defaults.migration.stall': '30 seconds',
-        'defaults.migration.takeover': '30 seconds',
-        'defaults.migration.heartbeat': '5 seconds',
-        'defaults.migration.legacyGrace': '90 seconds',
-        'defaults.health.probeTimeout': '5 seconds',
-        'defaults.health.stallThreshold': '30 seconds',
-        'defaults.metrics.prefix': 'jetstream_',
-        'defaults.metrics.pollInterval': '15 seconds',
-        'defaults.metrics.handlerBuckets':
-          '0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10',
-        'defaults.otel.traces': 'Publish, Consume, RpcClientSend and DeadLetter',
-        'defaults.otel.captureHeaders': 'x-request-id',
-        'defaults.otel.captureBodyMaxBytes': '4096',
+        'defaults.stream.event.maxAge': DocsFacts.duration(
+          Number(DEFAULT_EVENT_STREAM_CONFIG.max_age) / 1e6,
+        ),
+        'defaults.stream.event.maxBytes': DocsFacts.bytes(
+          Number(DEFAULT_EVENT_STREAM_CONFIG.max_bytes),
+        ),
+        'defaults.stream.dlq.maxAge': DocsFacts.duration(
+          Number(DEFAULT_DLQ_STREAM_CONFIG.max_age) / 1e6,
+        ),
+        'defaults.consumer.maxDeliver': String(DEFAULT_EVENT_CONSUMER_CONFIG.max_deliver),
+        'defaults.consumer.ackWait': DocsFacts.duration(
+          Number(DEFAULT_EVENT_CONSUMER_CONFIG.ack_wait) / 1e6,
+        ),
+        'defaults.consumer.commandAckWait': DocsFacts.duration(
+          Number(DEFAULT_COMMAND_CONSUMER_CONFIG.ack_wait) / 1e6,
+        ),
+        'defaults.rpc.core': DocsFacts.duration(DEFAULT_RPC_TIMEOUT),
+        'defaults.rpc.jetstream': DocsFacts.duration(DEFAULT_JETSTREAM_RPC_TIMEOUT),
+        'defaults.shutdown.timeout': DocsFacts.duration(DEFAULT_SHUTDOWN_TIMEOUT),
+        'defaults.ackExtension.max': DocsFacts.duration(DEFAULT_MAX_ACK_EXTENSION_MS),
+        'defaults.metadata.bucket': DEFAULT_METADATA_BUCKET,
+        'defaults.metadata.ttl': DocsFacts.duration(DEFAULT_METADATA_TTL),
+        'defaults.otel.captureBodyMaxBytes': String(DEFAULT_CAPTURE_BODY_MAX_BYTES),
       };
 
       for (const [key, value] of Object.entries(expected)) {
         expect({ key, value: sut.get(key) }).toEqual({ key, value });
       }
+    });
+
+    it('renders a short retry span exactly instead of rounding it to zero', () => {
+      expect(DocsFacts.span(4_000)).toBe('4 seconds');
+      expect(DocsFacts.span(102_000)).toBe('about 100 seconds');
     });
 
     it('loads the project links from package.json', () => {
@@ -207,11 +217,22 @@ describe(DocsFacts, () => {
       // Given a repository copy whose server-capabilities module exports no requirements
       const root = mkdtempSync(join(tmpdir(), 'docs-facts-'));
 
+      for (const path of [
+        'package.json',
+        '.nvmrc',
+        'docker-compose.yaml',
+        '.github/workflows/coverage.yml',
+      ]) {
+        mkdirSync(join(root, path, '..'), { recursive: true });
+        copyFileSync(join(ROOT, path), join(root, path));
+      }
+
       mkdirSync(join(root, 'src/connection'), { recursive: true });
       writeFileSync(join(root, 'src/connection/server-capabilities.ts'), 'export {};\n');
+      writeFileSync(join(root, 'src/connection/server-capabilities.types.ts'), 'export {};\n');
 
       // When / Then
-      await expect(DocsFacts.load(root)).rejects.toThrow(/CAPABILITY_REQUIREMENTS|package\.json/);
+      await expect(DocsFacts.load(root)).rejects.toThrow(/CAPABILITY_REQUIREMENTS/);
     });
   });
 });

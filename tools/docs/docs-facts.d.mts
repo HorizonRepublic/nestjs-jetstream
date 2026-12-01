@@ -8,6 +8,9 @@ export declare class DocsFacts {
   /** "500 ms", "10 seconds", "3 minutes", "1 hour", "30 days": the largest unit that divides evenly. */
   static duration(ms: number): string;
 
+  /** A whole retry curve: "4 seconds" when short, "about 100 seconds" otherwise. */
+  static span(ms: number): string;
+
   /** A bare number of seconds: "60", "0.5". */
   static seconds(ms: number): string;
 

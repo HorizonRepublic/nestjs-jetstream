@@ -89,8 +89,15 @@ export class DocsFacts {
     return new DocsFacts(facts);
   }
 
+  /** A whole retry curve: exact when short, rounded to tens of seconds otherwise. @param {number} ms */
+  static span(ms) {
+    return ms < 10_000 ? DocsFacts.duration(ms) : `about ${Math.round(ms / 10_000) * 10} seconds`;
+  }
+
   /** @param {number} ms */
   static duration(ms) {
+    if (ms === 0) return '0 seconds';
+
     const [unit, one, many] = UNITS_MS.find(([size]) => ms % size === 0) ?? UNITS_MS.at(-1);
     const value = ms / unit;
 
@@ -234,7 +241,7 @@ export class DocsFacts {
         `${DocsFacts.list(retry.map((ms) => DocsFacts.seconds(ms)))} seconds`,
       ],
       ['defaults.retry.curveMs', `[${retry.join(', ')}]`],
-      ['defaults.retry.span', `about ${Math.round(retrySpan / 10_000) * 10} seconds`],
+      ['defaults.retry.span', DocsFacts.span(retrySpan)],
       [
         'defaults.storage.eventsAndDlq',
         DocsFacts.bytes(
