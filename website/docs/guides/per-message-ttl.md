@@ -2,11 +2,11 @@
 sidebar_position: 4
 sidebar_label: "Message TTL"
 title: "Per-Message TTL in NATS JetStream"
-description: "Expire individual NATS JetStream messages with the Nats-TTL header from NestJS: ttl() on the record builder, allow_msg_ttl, max_age and NATS 2.11."
+description: "Expire individual NATS JetStream messages with the Nats-TTL header from NestJS: ttl() on the record builder, allow_msg_ttl, max_age and NATS {{nats.capability.MessageTtl}}."
 schema:
   type: Article
   headline: "Per-Message TTL in NATS JetStream"
-  description: "Expire individual NATS JetStream messages with the Nats-TTL header from NestJS: ttl() on the record builder, allow_msg_ttl, max_age and NATS 2.11."
+  description: "Expire individual NATS JetStream messages with the Nats-TTL header from NestJS: ttl() on the record builder, allow_msg_ttl, max_age and NATS {{nats.capability.MessageTtl}}."
   datePublished: "2026-04-02"
   dateModified: "2026-12-01"
 ---
@@ -18,7 +18,7 @@ schema:
 
 `ttl()` gives one message its own lifetime through the `Nats-TTL` header ([ADR-43](https://github.com/nats-io/nats-architecture-and-design/blob/main/adr/ADR-43.md)). Typical uses are short-lived values such as one-time codes, session tokens or temporary overrides that should not outlive their purpose in the stream.
 
-It needs NATS 2.11 and `allow_msg_ttl: true` on the target stream. On an older server, `ttl()` and the flag throw a `JetstreamCapabilityError`, because such servers accept both and never expire anything.
+It needs NATS {{nats.capability.MessageTtl}} and `allow_msg_ttl: true` on the target stream. On an older server, `ttl()` and the flag throw a `JetstreamCapabilityError`, because such servers accept both and never expire anything.
 
 ## Enable it on the stream
 
@@ -43,7 +43,7 @@ JetstreamModule.forRoot({
 });
 ```
 
-The check runs at boot: on a server older than 2.11 the transport refuses to provision a stream with `allow_msg_ttl` and fails with a `JetstreamCapabilityError`, instead of starting a service whose messages would never expire.
+The check runs at boot: on a server older than {{nats.capability.MessageTtl}} the transport refuses to provision a stream with `allow_msg_ttl` and fails with a `JetstreamCapabilityError`, instead of starting a service whose messages would never expire.
 
 ## Set a TTL
 
@@ -98,7 +98,7 @@ With [`scheduleAt()`](./scheduling), the TTL applies to the delivered message an
 - **Events only.** For RPC (`client.send()`) the transport logs a warning and ignores `ttl()`.
 - **Positive, finite values.** `ttl()` throws a `JetstreamRecordError` with reason `invalid-ttl` on zero, a negative number, `NaN` or `Infinity`.
 - **Expiry is not delivery.** A message that expires before a consumer reaches it is removed without reaching a handler, the dead letter queue or `onDeadLetter`. Use it only for data that is worthless after the deadline.
-- **Server version.** On a server older than 2.11 the publish fails with a `JetstreamCapabilityError`, because such a server would store the header and never expire the message. See [NATS server versions](/docs/getting-started/installation#nats-server-versions).
+- **Server version.** On a server older than {{nats.capability.MessageTtl}} the publish fails with a `JetstreamCapabilityError`, because such a server would store the header and never expire the message. See [NATS server versions](/docs/getting-started/installation#nats-server-versions).
 
 <Example dir="08-per-message-ttl">An auth service publishes a session token with a 30-second TTL to a stream with `allow_msg_ttl` enabled.</Example>
 

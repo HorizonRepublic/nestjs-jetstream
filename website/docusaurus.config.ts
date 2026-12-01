@@ -6,6 +6,7 @@ import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import rootPkg from '../package.json';
+import { DocsFacts } from '../tools/docs/docs-facts.mjs';
 
 const SITE_URL = 'https://nestjs-jetstream.horizon-republic.dev';
 const VERSION: string = rootPkg.version;
@@ -207,4 +208,22 @@ const config: Config = {
   } satisfies Preset.ThemeConfig,
 };
 
-export default config;
+/** Facts are read from their sources once per build and rendered into every page. */
+export default async function createConfig(): Promise<Config> {
+  const facts = await DocsFacts.load(resolve(process.cwd(), '..'));
+
+  return {
+    ...config,
+    customFields: { ...config.customFields, facts: Object.fromEntries(facts.entries()) },
+    markdown: {
+      ...config.markdown,
+      preprocessor: ({ filePath, fileContent }) => facts.render(fileContent, filePath),
+      // Front matter is parsed from the raw file, before the preprocessor runs.
+      parseFrontMatter: async (params) =>
+        params.defaultParseFrontMatter({
+          ...params,
+          fileContent: facts.render(params.fileContent, params.filePath),
+        }),
+    },
+  };
+}

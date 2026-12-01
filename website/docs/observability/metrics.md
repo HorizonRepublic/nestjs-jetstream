@@ -35,7 +35,7 @@ Install one Prometheus client:
 npm install @prometheus-io/client
 ```
 
-The transport accepts either package. Both are **optional peers**: without `metrics` enabled, neither is imported. Tested against `@prometheus-io/client@^0.16` and `prom-client@^15`.
+The transport accepts either package. Both are **optional peers**: without `metrics` enabled, neither is imported. Supported ranges: `@prometheus-io/client` `{{peer.prometheusClient}}` and `prom-client` `{{peer.promClient}}`.
 
 If your `/metrics` exporter still runs on `prom-client`, as `@willsoto/nestjs-prometheus` does, keep `prom-client` so both write to the same global registry.
 
@@ -70,9 +70,9 @@ JetstreamModule.forRoot({
   // ...
   metrics: {
     register: customRegister,            // default: the installed package's global register
-    prefix: 'jetstream_',                // default: 'jetstream_'
+    prefix: 'jetstream_',                // default: '{{defaults.metrics.prefix}}'
     defaultLabels: { service: 'orders', env: 'prod' },
-    pollInterval: 15_000,                // default: 15s; set 0 to disable gauge polling
+    pollInterval: 15_000,                // default: {{defaults.metrics.pollInterval}}; set 0 to disable gauge polling
     buckets: {
       handlerDuration: [0.001, 0.01, 0.1, 1, 10],
       publishDuration: [0.001, 0.01, 0.1, 1, 10],
@@ -88,7 +88,7 @@ With `metrics` omitted or `false`, no Prometheus client is imported (the lazy `i
 
 ## Metric catalog
 
-All metric names are prefixed with `jetstream_` (configurable). `defaultLabels` from the config are merged into every metric.
+All metric names are prefixed with `{{defaults.metrics.prefix}}` (configurable). `defaultLabels` from the config are merged into every metric.
 
 ### Counters
 
@@ -112,7 +112,7 @@ All metric names are prefixed with `jetstream_` (configurable). `defaultLabels` 
 | `jetstream_publish_duration_seconds` | `subject`, `kind`, `status`           | Wall-clock duration of client publish operations.                                           |
 | `jetstream_rpc_duration_seconds`     | `subject`, `status`                   | Full RPC round-trip from caller's perspective. `status` includes `timeout` and `cancelled`. |
 
-Handler and RPC buckets run `[0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]` seconds, covering sub-millisecond calls up to ten-second batch handlers. Publish stops at `5`, since a publish still running after five seconds is a connection problem to investigate elsewhere. Override any of the three via `metrics.buckets`.
+Handler and RPC buckets run `[{{defaults.metrics.handlerBuckets}}]` seconds, covering sub-millisecond calls up to ten-second batch handlers. Publish stops at `5`, since a publish still running after five seconds is a connection problem to investigate elsewhere. Override any of the three via `metrics.buckets`.
 
 ### Gauges
 
@@ -216,7 +216,7 @@ Per-message overhead with metrics enabled:
 
 Each is a constant-time call, small next to the NATS round-trip of the message itself.
 
-Polling cost: one `consumer.info` and one `streams.info` per polled consumer every `pollInterval` ms. For a service with both event and RPC handlers in JetStream mode, that's roughly 0.27 NATS requests per second at the default 15s interval, negligible.
+Polling cost: one `consumer.info` and one `streams.info` per polled consumer every `pollInterval` ms. For a service with both event and RPC handlers in JetStream mode, that's roughly 0.27 NATS requests per second at the default {{defaults.metrics.pollInterval}} interval, negligible.
 
 Memory grows with the number of label combinations, which is bounded: subject labels come from declared patterns, not from raw subjects (see [label values](#label-values)).
 

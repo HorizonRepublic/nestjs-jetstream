@@ -50,8 +50,8 @@ We welcome contributions from the community. The full contribution guidelines li
 
 ## Prerequisites
 
-- Node.js >= 22.22: the build and test tooling needs it, while the published package runs on any Node.js 22
-- pnpm >= 12.25.1
+- Node.js >= {{node.dev}}: the build and test tooling needs it, while the published package runs on any Node.js {{node.min}}
+- pnpm {{pnpm.version}}, which Corepack and `pnpm/action-setup` pick up from `packageManager`
 - Docker (integration tests use [Testcontainers](https://testcontainers.com/) to start NATS automatically)
 
 ## Development Commands

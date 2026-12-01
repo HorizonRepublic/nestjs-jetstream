@@ -60,7 +60,7 @@ JetstreamModule.forRoot({
 })
 ```
 
-The transport writes an entry per handler with `meta` to the `handler_registry` KV bucket. A failure to write is logged and does not stop the transport from starting.
+The transport writes an entry per handler with `meta` to the `{{defaults.metadata.bucket}}` KV bucket (the default name). A failure to write is logged and does not stop the transport from starting.
 
 ### 3. Watch from an external service
 

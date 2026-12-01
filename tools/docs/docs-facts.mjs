@@ -14,8 +14,8 @@ const NATS_MIN = '2.10';
 const UNITS_MS = [
   [86_400_000, 'day', 'days'],
   [3_600_000, 'hour', 'hours'],
-  [60_000, 'min', 'min'],
-  [1_000, 's', 's'],
+  [60_000, 'minute', 'minutes'],
+  [1_000, 'second', 'seconds'],
   [1, 'ms', 'ms'],
 ];
 
@@ -59,6 +59,12 @@ export class DocsFacts {
       ['node.compat', DocsFacts.list(ci.jobs['node-compat'].strategy.matrix.node.map(String))],
       ['pnpm.version', pkg.packageManager.slice(pkg.packageManager.indexOf('@') + 1)],
       ['nestjs.peer', pkg.peerDependencies['@nestjs/core']],
+      [
+        'nestjs.majors',
+        DocsFacts.list(
+          [...pkg.peerDependencies['@nestjs/core'].matchAll(/\^(\d+)/g)].map(([, major]) => major),
+        ),
+      ],
       ['nestjs.dev', DocsFacts.leadingVersion(pkg.devDependencies['@nestjs/core'], 2)],
       [
         'nestjs.compat',
@@ -86,7 +92,7 @@ export class DocsFacts {
 
   /** @param {number} ms */
   static seconds(ms) {
-    return `${ms / 1_000} s`;
+    return String(ms / 1_000);
   }
 
   /** @param {number} bytes */
@@ -147,7 +153,12 @@ export class DocsFacts {
 
   /** @param {number | undefined} n */
   static limit(n) {
-    return n === -1 || n === 0 ? 'unlimited' : DocsFacts.count(n);
+    return n === undefined || n === -1 || n === 0 ? 'unlimited' : DocsFacts.count(n);
+  }
+
+  /** @param {string} word */
+  static capitalize(word) {
+    return word.charAt(0).toUpperCase() + word.slice(1);
   }
 
   /** @param {string} rootDir */
@@ -191,26 +202,46 @@ export class DocsFacts {
     };
     const streamFacts = Object.entries(streams).flatMap(([kind, config]) =>
       [
-        ['maxAge', config.max_age === 0 ? 'unlimited' : DocsFacts.nanosDuration(config.max_age)],
+        ['maxAge', config.max_age === 0 ? 'none' : DocsFacts.nanosDuration(config.max_age)],
+        ['retention', DocsFacts.capitalize(config.retention)],
+        ['discard', DocsFacts.capitalize(config.discard)],
+        ['discardNewPerSubject', String(config.discard_new_per_subject === true)],
+        ['allowRollupHdrs', String(config.allow_rollup_hdrs === true)],
+        ['maxConsumers', DocsFacts.count(config.max_consumers)],
+        ['maxMsgSize', DocsFacts.bytes(config.max_msg_size)],
+        ['duplicateWindow', DocsFacts.nanosDuration(config.duplicate_window)],
         [
           'maxBytes',
           config.max_bytes === undefined ? undefined : DocsFacts.bytes(config.max_bytes),
         ],
-        ['maxMsgs', config.max_msgs === undefined ? undefined : DocsFacts.limit(config.max_msgs)],
-        [
-          'maxMsgsPerSubject',
-          config.max_msgs_per_subject === undefined
-            ? undefined
-            : DocsFacts.limit(config.max_msgs_per_subject),
-        ],
+        ['maxMsgs', DocsFacts.limit(config.max_msgs)],
+        ['maxMsgsPerSubject', DocsFacts.limit(config.max_msgs_per_subject)],
       ]
         .filter(([, value]) => value !== undefined)
         .map(([key, value]) => [`defaults.stream.${kind}.${key}`, value]),
     );
 
     return [
-      ['defaults.retry.curve', DocsFacts.list(retry.map((ms) => DocsFacts.seconds(ms)))],
-      ['defaults.retry.span', `about ${Math.round(retrySpan / 10_000) * 10} s`],
+      [
+        'defaults.retry.curve',
+        `${DocsFacts.list(retry.map((ms) => DocsFacts.seconds(ms)))} seconds`,
+      ],
+      ['defaults.retry.curveMs', `[${retry.join(', ')}]`],
+      ['defaults.retry.span', `about ${Math.round(retrySpan / 10_000) * 10} seconds`],
+      [
+        'defaults.storage.eventsAndDlq',
+        DocsFacts.bytes(
+          c.DEFAULT_EVENT_STREAM_CONFIG.max_bytes + c.DEFAULT_DLQ_STREAM_CONFIG.max_bytes,
+        ),
+      ],
+      [
+        'defaults.storage.withOrdered',
+        DocsFacts.bytes(
+          c.DEFAULT_EVENT_STREAM_CONFIG.max_bytes +
+            c.DEFAULT_DLQ_STREAM_CONFIG.max_bytes +
+            c.DEFAULT_ORDERED_STREAM_CONFIG.max_bytes,
+        ),
+      ],
       ...streamFacts,
       ['defaults.consumer.maxDeliver', String(c.DEFAULT_EVENT_CONSUMER_CONFIG.max_deliver)],
       ['defaults.consumer.maxAckPending', String(c.DEFAULT_EVENT_CONSUMER_CONFIG.max_ack_pending)],
@@ -239,11 +270,16 @@ export class DocsFacts {
         'defaults.connection.reconnectTimeWait',
         DocsFacts.duration(c.DEFAULT_CONNECTION_OPTIONS.reconnectTimeWait),
       ],
+      [
+        'defaults.connection.reconnectTimeWaitMs',
+        String(c.DEFAULT_CONNECTION_OPTIONS.reconnectTimeWait),
+      ],
       ['defaults.selfHeal.base', DocsFacts.duration(flow.SELF_HEAL_BASE_DELAY_MS)],
       ['defaults.selfHeal.max', DocsFacts.duration(flow.SELF_HEAL_MAX_DELAY_MS)],
       ['defaults.nonCritical.retryMax', DocsFacts.duration(RETRY_MAX_DELAY_MS)],
       ['defaults.broadcast.positionRefresh', DocsFacts.duration(flow.POSITION_REFRESH_MS)],
       ['defaults.dlq.publishAttempts', String(DLQ_PUBLISH_ATTEMPTS)],
+      ['defaults.stall.handBackDelay', DocsFacts.duration(c.STALL_HAND_BACK_DELAY_MS)],
       ['defaults.metadata.bucket', c.DEFAULT_METADATA_BUCKET],
       ['defaults.metadata.replicas', String(c.DEFAULT_METADATA_REPLICAS)],
       ['defaults.metadata.history', String(c.DEFAULT_METADATA_HISTORY)],

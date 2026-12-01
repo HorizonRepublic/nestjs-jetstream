@@ -54,7 +54,7 @@ JetstreamModule.forRoot({
 
 **Q: What happens if NATS is unreachable at startup?**
 
-A critical connection (the default) **throws on startup**, so the application fails to bootstrap and Kubernetes or Docker Compose restarts it. A connection with `critical: false` starts in the background and retries with exponential backoff capped at 30 s (see [Multiple connections](/docs/guides/multi-connection#criticality)).
+A critical connection (the default) **throws on startup**, so the application fails to bootstrap and Kubernetes or Docker Compose restarts it. A connection with `critical: false` starts in the background and retries with exponential backoff capped at {{defaults.nonCritical.retryMax}} (see [Multiple connections](/docs/guides/multi-connection#criticality)).
 
 After the first successful connection the NATS client reconnects on its own, and the transport emits the `Disconnect` and `Reconnect` [lifecycle hooks](/docs/guides/lifecycle-hooks).
 
@@ -81,7 +81,7 @@ handleOrderCreated(@Payload() data: OrderCreatedDto): Observable<void> {
 
 **Q: What happens if a consumer's message iterator breaks (e.g., NATS restarts)?**
 
-Every consumer (event, command, broadcast, ordered, schedule) runs a self-healing loop. When the iterator ends unexpectedly (stream deletion, server restart, network partition), the loop restarts it after `min(100ms × 2^failures, 30s)`: 200 ms after the first failure, then 400 ms, 800 ms, 1.6 s, up to 30 s. The counter resets once the consumer is live again.
+Every consumer (event, command, broadcast, ordered, schedule) runs a self-healing loop. When the iterator ends unexpectedly (stream deletion, server restart, network partition), the loop restarts it after {{defaults.selfHeal.base}} × 2^failures, capped at {{defaults.selfHeal.max}}: the delay doubles with each failure in a row. The counter resets once the consumer is live again.
 
 Each failure emits `TransportEvent.Error`, and a recovery after failures emits `TransportEvent.ConsumerRecovered` with the attempt count. See [Lifecycle Hooks](/docs/guides/lifecycle-hooks).
 

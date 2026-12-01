@@ -5,6 +5,7 @@ import HeroScene from '../components/SystemSim';
 import Contributors from '../components/Contributors';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import rootPkg from '../../../package.json';
 import './landing.css';
 
@@ -277,6 +278,7 @@ const FEATURES = [
 
 export default function Home() {
   const version = useLiveVersion(FALLBACK_VERSION);
+  const { facts } = useDocusaurusContext().siteConfig.customFields;
 
   useEffect(() => {
     document.body.dataset.page = 'landing';
@@ -322,8 +324,8 @@ export default function Home() {
 
               <ul className="lp-badges" aria-label="Compatibility">
                 <li>v{version}</li>
-                <li>NestJS 10, 11, 12</li>
-                <li>NATS ≥ 2.10</li>
+                <li>NestJS {facts['nestjs.majors']}</li>
+                <li>NATS ≥ {facts['nats.min']}</li>
                 <li>Node ≥ {NODE_MAJOR}</li>
                 <li>MIT</li>
               </ul>

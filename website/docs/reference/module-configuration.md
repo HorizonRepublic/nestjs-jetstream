@@ -225,28 +225,28 @@ Every field in `JetstreamModuleOptions`. Blocks that need more than a line have 
 
 ### Root options
 
-| Option              | Type                                         | Default                | What it does                                                                                                                      |
-| ------------------- | -------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `name`              | `string`                                     | required               | Drives stream, consumer and subject naming. Unique per service.                                                                   |
-| `servers`           | `string[]`                                   | none                   | NATS server URLs. Required unless you use `connections`, and supplying both fails at startup.                                     |
-| `connections`       | `Record<string, JetstreamConnectionOptions>` | none                   | One entry per NATS cluster, mutually exclusive with `servers`. See [connections](#connections).                                   |
-| `defaultConnection` | `string`                                     | none                   | Which connection unqualified handlers and clients bind to.                                                                        |
-| `codec`             | `Codec`                                      | `JsonCodec`            | Message serializer. See [Custom Codec](/docs/guides/custom-codec).                                                                |
-| `publisherOnly`     | `boolean`                                    | `false`                | `true` skips every stream, consumer and route. See [publisher-only mode](#publisher-only-mode).                                   |
-| `rpc`               | `RpcConfig`                                  | `{ mode: 'core' }`     | RPC transport mode. See [RpcConfig](#rpcconfig).                                                                                  |
-| `events`            | `StreamConsumerOverrides`                    | production defaults    | Workqueue event stream and consumer. See [StreamConsumerOverrides](#streamconsumeroverrides).                                     |
-| `broadcast`         | `StreamConsumerOverrides`                    | production defaults    | Broadcast event stream and consumer, same shape as `events`.                                                                      |
-| `schedule`          | `StreamConsumerOverrides`                    | production defaults    | [Recurring schedules](/docs/guides/recurring-schedules) stream and consumer, same shape as `events`.                              |
-| `ordered`           | `OrderedEventOverrides`                      | production defaults    | Ordered event consumers. See [OrderedEventOverrides](#orderedeventoverrides).                                                     |
-| `dlq`               | `DlqOptions \| boolean`                      | enabled                | Republishes exhausted messages to a dedicated stream. See [dlq](#dlq).                                                            |
-| `onDeadLetter`      | `(info: DeadLetterInfo) => Promise<void>`    | none                   | Awaited before `term()` when a message exhausts every delivery attempt. If it throws, the message is naked.                       |
-| `hooks`             | `Partial<TransportHooks>`                    | none                   | Lifecycle hook handlers. Unset hooks are ignored in silence.                                                                      |
-| `metrics`           | `MetricsOption`                              | none                   | Prometheus metrics. `true` for defaults, or a `MetricsConfig`. See [Metrics](/docs/observability/metrics).                        |
-| `otel`              | `OtelOptions \| boolean`                     | enabled                | OpenTelemetry tracing, a no-op without an SDK. `false` turns it off. See [Tracing](/docs/observability/tracing).                  |
-| `metadata`          | `MetadataRegistryOptions`                    | auto                   | Handler metadata in NATS KV, on when any handler has `meta`. No-op under `publisherOnly`. See [metadata](#metadata).              |
-| `provisioning`      | `ProvisioningOptions`                        | `{ management: Auto }` | Who owns streams and consumers. See [provisioning](#provisioning).                                                                |
-| `shutdownTimeout`   | `number`                                     | `10_000`               | Handler and drain budget, in ms. The connection closes when it runs out. See [Graceful Shutdown](/docs/guides/graceful-shutdown). |
-| `connectionOptions` | `Partial<ConnectionOptions>`                 | none                   | Raw NATS options for TLS, auth and reconnection. See [connectionOptions](#connectionoptions).                                     |
+| Option              | Type                                         | Default                       | What it does                                                                                                                      |
+| ------------------- | -------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `name`              | `string`                                     | required                      | Drives stream, consumer and subject naming. Unique per service.                                                                   |
+| `servers`           | `string[]`                                   | none                          | NATS server URLs. Required unless you use `connections`, and supplying both fails at startup.                                     |
+| `connections`       | `Record<string, JetstreamConnectionOptions>` | none                          | One entry per NATS cluster, mutually exclusive with `servers`. See [connections](#connections).                                   |
+| `defaultConnection` | `string`                                     | none                          | Which connection unqualified handlers and clients bind to.                                                                        |
+| `codec`             | `Codec`                                      | `JsonCodec`                   | Message serializer. See [Custom Codec](/docs/guides/custom-codec).                                                                |
+| `publisherOnly`     | `boolean`                                    | `false`                       | `true` skips every stream, consumer and route. See [publisher-only mode](#publisher-only-mode).                                   |
+| `rpc`               | `RpcConfig`                                  | `{ mode: 'core' }`            | RPC transport mode. See [RpcConfig](#rpcconfig).                                                                                  |
+| `events`            | `StreamConsumerOverrides`                    | production defaults           | Workqueue event stream and consumer. See [StreamConsumerOverrides](#streamconsumeroverrides).                                     |
+| `broadcast`         | `StreamConsumerOverrides`                    | production defaults           | Broadcast event stream and consumer, same shape as `events`.                                                                      |
+| `schedule`          | `StreamConsumerOverrides`                    | production defaults           | [Recurring schedules](/docs/guides/recurring-schedules) stream and consumer, same shape as `events`.                              |
+| `ordered`           | `OrderedEventOverrides`                      | production defaults           | Ordered event consumers. See [OrderedEventOverrides](#orderedeventoverrides).                                                     |
+| `dlq`               | `DlqOptions \| boolean`                      | enabled                       | Republishes exhausted messages to a dedicated stream. See [dlq](#dlq).                                                            |
+| `onDeadLetter`      | `(info: DeadLetterInfo) => Promise<void>`    | none                          | Awaited before `term()` when a message exhausts every delivery attempt. If it throws, the message is naked.                       |
+| `hooks`             | `Partial<TransportHooks>`                    | none                          | Lifecycle hook handlers. Unset hooks are ignored in silence.                                                                      |
+| `metrics`           | `MetricsOption`                              | none                          | Prometheus metrics. `true` for defaults, or a `MetricsConfig`. See [Metrics](/docs/observability/metrics).                        |
+| `otel`              | `OtelOptions \| boolean`                     | enabled                       | OpenTelemetry tracing, a no-op without an SDK. `false` turns it off. See [Tracing](/docs/observability/tracing).                  |
+| `metadata`          | `MetadataRegistryOptions`                    | auto                          | Handler metadata in NATS KV, on when any handler has `meta`. No-op under `publisherOnly`. See [metadata](#metadata).              |
+| `provisioning`      | `ProvisioningOptions`                        | `{ management: Auto }`        | Who owns streams and consumers. See [provisioning](#provisioning).                                                                |
+| `shutdownTimeout`   | `number`                                     | {{defaults.shutdown.timeout}} | Handler and drain budget, in ms. The connection closes when it runs out. See [Graceful Shutdown](/docs/guides/graceful-shutdown). |
+| `connectionOptions` | `Partial<ConnectionOptions>`                 | none                          | Raw NATS options for TLS, auth and reconnection. See [connectionOptions](#connectionoptions).                                     |
 
 `name`, `hooks`, `metrics`, `otel` and `onDeadLetter` stay at the root even when you use `connections`: they describe or observe the service as a whole.
 
@@ -254,7 +254,7 @@ Every field in `JetstreamModuleOptions`. Blocks that need more than a line have 
 
 Each entry inherits every root field it does not name, and may override `critical`, `publisherOnly`, `codec`, `connectionOptions`, `events`, `broadcast`, `schedule`, `ordered`, `rpc`, `dlq`, `metadata`, `provisioning` and `shutdownTimeout`.
 
-`critical` defaults to `true`. A `false` connection connects lazily in the background, retrying with exponential backoff capped at 30 s. It reports `degraded` health instead of failing readiness.
+`critical` defaults to `true`. A `false` connection connects lazily in the background, retrying with exponential backoff capped at {{defaults.nonCritical.retryMax}}. It reports `degraded` health instead of failing readiness.
 
 ```typescript
 JetstreamModule.forRoot({
@@ -295,17 +295,17 @@ Under `provisioning: { management: Manual }` the implicit default stands down, s
 
 ### retry
 
-`readonly number[] | false`, default `[2000, 10000, 30000, 60000]`, set per kind on `events`, `broadcast` and `schedule`. Delay in milliseconds before each redelivery after a handler throws or calls `ctx.retry()`. Index 0 is the first retry, and the last entry repeats once the curve runs out. `false` naks immediately, which burns every attempt as fast as the handler can fail.
+`readonly number[] | false`, default `{{defaults.retry.curveMs}}`, set per kind on `events`, `broadcast` and `schedule`. Delay in milliseconds before each redelivery after a handler throws or calls `ctx.retry()`. Index 0 is the first retry, and the last entry repeats once the curve runs out. `false` naks immediately, which burns every attempt as fast as the handler can fail.
 
 The delays are applied client-side when the message is naked, not through the consumer's `backoff`, so `ack_wait` keeps its configured value.
 
 Keep `max_deliver` at one more than the number of delays, so every delay is used once before the message is dead-lettered. Size the curve to the longest outage you want to ride out without touching the DLQ:
 
-| Outage to ride out | `max_deliver` | `retry`                                                                                           |
-| ------------------ | ------------- | ------------------------------------------------------------------------------------------------- |
-| ~100 s (default)   | `5`           | `[2_000, 10_000, 30_000, 60_000]`                                                                 |
-| ~10 minutes        | `8`           | `[2_000, 10_000, 30_000, 60_000, 120_000, 180_000, 240_000]`                                      |
-| ~1 hour            | `12`          | `[5_000, 30_000, 60_000, 120_000, 300_000, 300_000, 600_000, 600_000, 600_000, 600_000, 600_000]` |
+| Outage to ride out                | `max_deliver`                      | `retry`                                                                                           |
+| --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| {{defaults.retry.span}} (default) | `{{defaults.consumer.maxDeliver}}` | `{{defaults.retry.curveMs}}`                                                                      |
+| ~10 minutes                       | `8`                                | `[2_000, 10_000, 30_000, 60_000, 120_000, 180_000, 240_000]`                                      |
+| ~1 hour                           | `12`                               | `[5_000, 30_000, 60_000, 120_000, 300_000, 300_000, 600_000, 600_000, 600_000, 600_000, 600_000]` |
 
 ```typescript
 events: {
@@ -314,15 +314,15 @@ events: {
 }
 ```
 
-A message waiting out its delay keeps its slot in `max_ack_pending` (100 by default), so a long curve has a cost: when a dependency is down and every message fails, the consumer holds 100 delayed messages and takes nothing new until their delays run out. That is harmless during a full outage, since nothing would succeed anyway, but with many messages no retry can fix, they crowd out healthy ones for as long as the curve lasts. Raise `max_ack_pending` alongside a long curve.
+A message waiting out its delay keeps its slot in `max_ack_pending` ({{defaults.consumer.maxAckPending}} by default), so a long curve has a cost: when a dependency is down and every message fails, the consumer holds {{defaults.consumer.maxAckPending}} delayed messages and takes nothing new until their delays run out. That is harmless during a full outage, since nothing would succeed anyway, but with many messages no retry can fix, they crowd out healthy ones for as long as the curve lasts. Raise `max_ack_pending` alongside a long curve.
 
 ### metadata
 
-| Field      | Type     | Default              | What it does                                                                                 |
-| ---------- | -------- | -------------------- | -------------------------------------------------------------------------------------------- |
-| `bucket`   | `string` | `'handler_registry'` | KV bucket name.                                                                              |
-| `replicas` | `number` | `1`                  | Bucket replicas, an odd number no larger than the cluster.                                   |
-| `ttl`      | `number` | `30_000`             | Entry TTL in milliseconds, at least `5_000`. Each pod refreshes its entries every `ttl / 2`. |
+| Field      | Type     | Default                          | What it does                                                                                                      |
+| ---------- | -------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `bucket`   | `string` | `'{{defaults.metadata.bucket}}'` | KV bucket name.                                                                                                   |
+| `replicas` | `number` | `{{defaults.metadata.replicas}}` | Bucket replicas, an odd number no larger than the cluster.                                                        |
+| `ttl`      | `number` | {{defaults.metadata.ttl}}        | Entry TTL in milliseconds, at least {{defaults.metadata.minTtl}}. Each pod refreshes its entries every `ttl / 2`. |
 
 See [Handler Metadata](/docs/patterns/handler-metadata).
 
@@ -340,10 +340,10 @@ Override `management` per entity through `events.management`, `broadcast.managem
 
 A discriminated union on `mode`. Pick by whether commands must survive handler downtime.
 
-| `mode`        | Persistence                        | Default timeout   | Best for                                                           |
-| ------------- | ---------------------------------- | ----------------- | ------------------------------------------------------------------ |
-| `'core'`      | none, NATS native request/reply    | `30_000` (30 s)   | Low-latency queries and lookups where in-flight requests can error |
-| `'jetstream'` | commands persisted before delivery | `180_000` (3 min) | Commands that must survive a handler restart (payments, state)     |
+| `mode`        | Persistence                        | Default timeout            | Best for                                                           |
+| ------------- | ---------------------------------- | -------------------------- | ------------------------------------------------------------------ |
+| `'core'`      | none, NATS native request/reply    | {{defaults.rpc.core}}      | Low-latency queries and lookups where in-flight requests can error |
+| `'jetstream'` | commands persisted before delivery | {{defaults.rpc.jetstream}} | Commands that must survive a handler restart (payments, state)     |
 
 ```typescript
 // Core mode (default) -- NATS native request/reply
@@ -370,18 +370,18 @@ See [RPC Patterns](/docs/patterns/rpc) for a full comparison of the two modes.
 
 Accepted by `events`, `broadcast`, `schedule` and the `'jetstream'` variant of `rpc`. Overrides merge with the [production defaults](/docs/reference/default-configs), so name only what you want to change.
 
-| Field                   | Type                         | Default                                              | What it does                                                                                                                                                                                                                                                                                                                      |
-| ----------------------- | ---------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stream`                | `StreamConfigOverrides`      | production defaults                                  | Stream overrides such as `max_age` and `max_bytes`. `retention`, `subjects` and `description` are owned by the transport and not settable.                                                                                                                                                                                        |
-| `consumer`              | `Partial<ConsumerConfig>`    | production defaults                                  | Consumer overrides such as `max_deliver` and `ack_wait`.                                                                                                                                                                                                                                                                          |
-| `consume`               | `Partial<ConsumeOptions>`    | nats.js defaults                                     | Options for nats.js `consume()`: prefetch, `idle_heartbeat`, refill thresholds. Do not mix the message-based and byte-based thresholds.                                                                                                                                                                                           |
-| `concurrency`           | `number`                     | unlimited, bounded by `max_ack_pending`              | Handler executions in flight at once; the rest queue FIFO and are kept alive with `msg.working()` while they wait, so `ack_wait` only has to cover the handler. When no handler starts or finishes for `ackExtension.maxDuration`, the queue goes back to the server for other pods, except final deliveries. A positive integer. |
-| `ackExtension`          | `AckExtensionConfig`         | `false`                                              | Extends the ack deadline with `msg.working()` while a handler runs: `true` every `ack_wait / 2`, a number every that many milliseconds, `{ interval?, maxDuration? }` with a per-message limit. Extension stops after 5 minutes by default. With it off, `rpc` still keeps commands alive up to `rpc.timeout`.                    |
-| `retry`                 | `readonly number[] \| false` | `[2000, 10000, 30000, 60000]`                        | Redelivery curve. See [retry](#retry). Not on `rpc`.                                                                                                                                                                                                                                                                              |
-| `stream.name`           | `string`                     | `{service}__microservice_ev-stream` and friends      | Bind to an externally provisioned stream with a custom name.                                                                                                                                                                                                                                                                      |
-| `consumer.durable_name` | `string`                     | `{service}__microservice_ev-consumer` and friends    | Bind to an externally provisioned consumer.                                                                                                                                                                                                                                                                                       |
-| `management`            | `EntityManagement`           | falls back to `provisioning.management`, then `Auto` | Per-kind control, with separate `stream` and `consumer` entries.                                                                                                                                                                                                                                                                  |
-| `subjectPrefix`         | `string`                     | `{service}__microservice.ev.` and friends            | Custom subject prefix. The trailing dot is normalized.                                                                                                                                                                                                                                                                            |
+| Field                   | Type                         | Default                                              | What it does                                                                                                                                                                                                                                                                                                                       |
+| ----------------------- | ---------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stream`                | `StreamConfigOverrides`      | production defaults                                  | Stream overrides such as `max_age` and `max_bytes`. `retention`, `subjects` and `description` are owned by the transport and not settable.                                                                                                                                                                                         |
+| `consumer`              | `Partial<ConsumerConfig>`    | production defaults                                  | Consumer overrides such as `max_deliver` and `ack_wait`.                                                                                                                                                                                                                                                                           |
+| `consume`               | `Partial<ConsumeOptions>`    | nats.js defaults                                     | Options for nats.js `consume()`: prefetch, `idle_heartbeat`, refill thresholds. Do not mix the message-based and byte-based thresholds.                                                                                                                                                                                            |
+| `concurrency`           | `number`                     | unlimited, bounded by `max_ack_pending`              | Handler executions in flight at once; the rest queue FIFO and are kept alive with `msg.working()` while they wait, so `ack_wait` only has to cover the handler. When no handler starts or finishes for `ackExtension.maxDuration`, the queue goes back to the server for other pods, except final deliveries. A positive integer.  |
+| `ackExtension`          | `AckExtensionConfig`         | `false`                                              | Extends the ack deadline with `msg.working()` while a handler runs: `true` every `ack_wait / 2`, a number every that many milliseconds, `{ interval?, maxDuration? }` with a per-message limit. Extension stops after {{defaults.ackExtension.max}} by default. With it off, `rpc` still keeps commands alive up to `rpc.timeout`. |
+| `retry`                 | `readonly number[] \| false` | `{{defaults.retry.curveMs}}`                         | Redelivery curve. See [retry](#retry). Not on `rpc`.                                                                                                                                                                                                                                                                               |
+| `stream.name`           | `string`                     | `{service}__microservice_ev-stream` and friends      | Bind to an externally provisioned stream with a custom name.                                                                                                                                                                                                                                                                       |
+| `consumer.durable_name` | `string`                     | `{service}__microservice_ev-consumer` and friends    | Bind to an externally provisioned consumer.                                                                                                                                                                                                                                                                                        |
+| `management`            | `EntityManagement`           | falls back to `provisioning.management`, then `Auto` | Per-kind control, with separate `stream` and `consumer` entries.                                                                                                                                                                                                                                                                   |
+| `subjectPrefix`         | `string`                     | `{service}__microservice.ev.` and friends            | Custom subject prefix. The trailing dot is normalized.                                                                                                                                                                                                                                                                             |
 
 ```typescript
 import { ManagementMode, toNanos } from '@horizon-republic/nestjs-jetstream';

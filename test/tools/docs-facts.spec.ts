@@ -25,6 +25,7 @@ describe(DocsFacts, () => {
       expect(sut.get('node.compat')).toBe('22 and 24');
       expect(sut.get('pnpm.version')).toBe('12.25.1');
       expect(sut.get('nestjs.peer')).toBe('^10.2.0 || ^11.0.0 || ^12.0.0');
+      expect(sut.get('nestjs.majors')).toBe('10, 11 and 12');
       expect(sut.get('nestjs.dev')).toBe('12.6');
       expect(sut.get('nestjs.compat')).toBe('10 and 11');
       expect(sut.get('peer.msgpackr')).toBe('^1.11.0 || ^2.0.0');
@@ -46,8 +47,8 @@ describe(DocsFacts, () => {
     });
 
     it('formats the retry curve from the constant', () => {
-      expect(sut.get('defaults.retry.curve')).toBe('2 s, 10 s, 30 s and 60 s');
-      expect(sut.get('defaults.retry.span')).toBe('about 100 s');
+      expect(sut.get('defaults.retry.curve')).toBe('2, 10, 30 and 60 seconds');
+      expect(sut.get('defaults.retry.span')).toBe('about 100 seconds');
     });
 
     it('loads every default fact', () => {
@@ -56,7 +57,7 @@ describe(DocsFacts, () => {
         'defaults.stream.event.maxBytes': '512 MB',
         'defaults.stream.event.maxMsgs': '1,000,000',
         'defaults.stream.event.maxMsgsPerSubject': '100,000',
-        'defaults.stream.command.maxAge': '3 min',
+        'defaults.stream.command.maxAge': '3 minutes',
         'defaults.stream.command.maxBytes': '64 MB',
         'defaults.stream.broadcast.maxAge': '1 hour',
         'defaults.stream.broadcast.maxBytes': '256 MB',
@@ -70,34 +71,34 @@ describe(DocsFacts, () => {
         'defaults.stream.dlq.maxMsgs': '500,000',
         'defaults.consumer.maxDeliver': '5',
         'defaults.consumer.maxAckPending': '100',
-        'defaults.consumer.ackWait': '10 s',
-        'defaults.consumer.commandAckWait': '5 min',
+        'defaults.consumer.ackWait': '10 seconds',
+        'defaults.consumer.commandAckWait': '5 minutes',
         'defaults.consumer.commandMaxDeliver': '1',
-        'defaults.rpc.core': '30 s',
-        'defaults.rpc.jetstream': '3 min',
-        'defaults.shutdown.timeout': '10 s',
-        'defaults.shutdown.drainReserve': '2 s',
-        'defaults.ackExtension.max': '5 min',
+        'defaults.rpc.core': '30 seconds',
+        'defaults.rpc.jetstream': '3 minutes',
+        'defaults.shutdown.timeout': '10 seconds',
+        'defaults.shutdown.drainReserve': '2 seconds',
+        'defaults.ackExtension.max': '5 minutes',
         'defaults.connection.maxReconnectAttempts': '-1',
-        'defaults.connection.reconnectTimeWait': '1 s',
+        'defaults.connection.reconnectTimeWait': '1 second',
         'defaults.selfHeal.base': '100 ms',
-        'defaults.selfHeal.max': '30 s',
-        'defaults.nonCritical.retryMax': '30 s',
-        'defaults.broadcast.positionRefresh': '10 s',
+        'defaults.selfHeal.max': '30 seconds',
+        'defaults.nonCritical.retryMax': '30 seconds',
+        'defaults.broadcast.positionRefresh': '10 seconds',
         'defaults.dlq.publishAttempts': '3',
         'defaults.metadata.bucket': 'handler_registry',
         'defaults.metadata.replicas': '1',
         'defaults.metadata.history': '1',
-        'defaults.metadata.ttl': '30 s',
-        'defaults.metadata.minTtl': '5 s',
-        'defaults.migration.stall': '30 s',
-        'defaults.migration.takeover': '30 s',
-        'defaults.migration.heartbeat': '5 s',
-        'defaults.migration.legacyGrace': '90 s',
-        'defaults.health.probeTimeout': '5 s',
-        'defaults.health.stallThreshold': '30 s',
+        'defaults.metadata.ttl': '30 seconds',
+        'defaults.metadata.minTtl': '5 seconds',
+        'defaults.migration.stall': '30 seconds',
+        'defaults.migration.takeover': '30 seconds',
+        'defaults.migration.heartbeat': '5 seconds',
+        'defaults.migration.legacyGrace': '90 seconds',
+        'defaults.health.probeTimeout': '5 seconds',
+        'defaults.health.stallThreshold': '30 seconds',
         'defaults.metrics.prefix': 'jetstream_',
-        'defaults.metrics.pollInterval': '15 s',
+        'defaults.metrics.pollInterval': '15 seconds',
         'defaults.metrics.handlerBuckets':
           '0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10',
         'defaults.otel.traces': 'Publish, Consume, RpcClientSend and DeadLetter',
@@ -150,9 +151,9 @@ describe(DocsFacts, () => {
   describe('formatters', () => {
     it.each([
       [500, '500 ms'],
-      [10_000, '10 s'],
-      [90_000, '90 s'],
-      [180_000, '3 min'],
+      [10_000, '10 seconds'],
+      [90_000, '90 seconds'],
+      [180_000, '3 minutes'],
       [3_600_000, '1 hour'],
       [7_200_000, '2 hours'],
       [86_400_000, '1 day'],
@@ -171,7 +172,7 @@ describe(DocsFacts, () => {
     });
 
     it('formats seconds without switching units', () => {
-      expect(DocsFacts.seconds(60_000)).toBe('60 s');
+      expect(DocsFacts.seconds(60_000)).toBe('60');
     });
 
     it('formats counts with thousands separators', () => {

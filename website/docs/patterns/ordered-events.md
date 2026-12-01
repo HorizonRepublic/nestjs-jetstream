@@ -24,7 +24,7 @@ An ordered consumer is ephemeral and lives in the client, not on the server: it 
 
 The stream behind it keeps messages under `Limits` retention for a day by default instead of deleting them on ack, which is what lets every instance read the same history independently. The [full comparison](#workqueue-or-ordered) with workqueue events is at the end of this page.
 
-If the consumer disconnects, the transport re-establishes it through a `defer()` + `repeat()` loop with backoff from 100ms up to 30 seconds. See [self-healing consumers](/docs/reference/edge-cases#consumer-self-healing).
+If the consumer disconnects, the transport re-establishes it through a `defer()` + `repeat()` loop with backoff from {{defaults.selfHeal.base}} up to {{defaults.selfHeal.max}}. See [self-healing consumers](/docs/reference/edge-cases#consumer-self-healing).
 
 ## At-most-once delivery
 

@@ -31,9 +31,10 @@ per-node footprint (your service) ~ Total max_bytes   (worst case: replicas = no
 On a 3-node cluster with `num_replicas: 3`, every stream keeps a replica on every node, so each
 node must hold the **sum of `max_bytes`** across all your streams. A stream exists only for a kind
 with registered handlers. With the [library defaults](/docs/reference/default-configs#stream-defaults),
-a service with event, broadcast and ordered handlers reserves event 512 MiB + broadcast 256 MiB +
-ordered 1 GiB + DLQ 256 MiB = 2 GiB **per node**. JetStream-mode RPC adds a 64 MiB command stream,
-and recurring schedules a 64 MiB schedule stream.
+a service with event and ordered handlers reserves event {{defaults.stream.event.maxBytes}} + DLQ {{defaults.stream.dlq.maxBytes}} +
+ordered {{defaults.stream.ordered.maxBytes}} = {{defaults.storage.withOrdered}} **per node**. Broadcast handlers add the shared
+broadcast stream's {{defaults.stream.broadcast.maxBytes}}, JetStream-mode RPC a {{defaults.stream.command.maxBytes}} command stream,
+and recurring schedules a {{defaults.stream.schedule.maxBytes}} schedule stream.
 
 The NATS server's `max_file_store` is a **per-node** ceiling shared by all services. Provisioning
 fails when the sum of reservations across every service exceeds it.

@@ -166,12 +166,12 @@ Publisher-only connections have no strategy, so the check skips them.
 
 `critical` decides whether the application's startup depends on a connection.
 
-|                      | `critical: true` (default)            | `critical: false`                               |
-| -------------------- | ------------------------------------- | ----------------------------------------------- |
-| Boot                 | Blocks until the cluster is reachable | Returns immediately, connects in the background |
-| Cluster down at boot | Startup fails                         | Startup succeeds                                |
-| Retry                | n/a                                   | Exponential backoff, capped at 30 s             |
-| Health               | `connected: false`                    | `degraded: true`, readiness unaffected          |
+|                      | `critical: true` (default)            | `critical: false`                                                |
+| -------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| Boot                 | Blocks until the cluster is reachable | Returns immediately, connects in the background                  |
+| Cluster down at boot | Startup fails                         | Startup succeeds                                                 |
+| Retry                | n/a                                   | Exponential backoff, capped at {{defaults.nonCritical.retryMax}} |
+| Health               | `connected: false`                    | `degraded: true`, readiness unaffected                           |
 
 A dead analytics cluster must not stop the pod that serves the primary one.
 

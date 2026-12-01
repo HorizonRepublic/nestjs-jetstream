@@ -5,10 +5,10 @@ export declare class DocsFacts {
   /** Loads every fact from the repository at `rootDir`. */
   static load(rootDir: string): Promise<DocsFacts>;
 
-  /** "500 ms", "10 s", "3 min", "1 hour", "30 days": the largest unit that divides evenly. */
+  /** "500 ms", "10 seconds", "3 minutes", "1 hour", "30 days": the largest unit that divides evenly. */
   static duration(ms: number): string;
 
-  /** Always in seconds: "60 s", "0.5 s". */
+  /** A bare number of seconds: "60", "0.5". */
   static seconds(ms: number): string;
 
   /** "256 MB", "1.75 GB". */
