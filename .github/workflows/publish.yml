@@ -46,7 +46,7 @@ jobs:
 
   # Tags pushed with GITHUB_TOKEN start no workflows, so the tag never triggers
   # docs.yml on its own; a workflow_dispatch is the exception. It runs on main,
-  # the only ref the github-pages environment accepts.
+  # the only ref docs.yml deploys from on a manual run.
   deploy-docs:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}

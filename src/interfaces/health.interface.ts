@@ -26,7 +26,7 @@ export interface JetstreamConsumerHealth {
 export interface JetstreamHealthStatus {
   /** Whether every critical connection is alive. */
   connected: boolean;
-  /** Default connection's NATS server URL, or `null` if not connected. */
+  /** Default connection's NATS server URL; `null` only when the connection is closed or was never opened. */
   server: string | null;
   /** Default connection's round-trip latency in ms, or `null` if disconnected. */
   latency: number | null;

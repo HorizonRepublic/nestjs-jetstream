@@ -105,7 +105,7 @@ export type JetStreamRpcConfig = Extract<RpcConfig, { mode: 'jetstream' }>;
  * first one, and the last entry repeats once the curve runs out. `false` naks
  * immediately, which burns every attempt as fast as the handler can fail.
  *
- * @default [2000, 10000]
+ * @default [2000, 10000, 30000, 60000]
  */
 export type RetryConfig = readonly number[] | false;
 

@@ -96,5 +96,5 @@ By symptom:
 [Why JetStream?](/docs/getting-started/why-jetstream) states the trade-offs. [Testing](/docs/development/testing) covers what the suite exercises against a real NATS server, and the [compatibility table](/docs/getting-started/installation#compatibility) lists the NestJS, Node.js and NATS versions CI runs it on.
 
 :::tip Runnable examples
-The repository has [thirteen self-contained demos](https://github.com/HorizonRepublic/nestjs-jetstream/tree/main/examples), one per feature, from basic events to multiple connections, cron schedules and wildcard patterns. Clone and run.
+The repository has [self-contained demos](https://github.com/HorizonRepublic/nestjs-jetstream/tree/main/examples), one per feature, from basic events to multiple connections, cron schedules and wildcard patterns. Clone and run.
 :::

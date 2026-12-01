@@ -79,7 +79,7 @@ export interface TransportHooks {
   /** Fired on any transport-level error. */
   [TransportEvent.Error](error: Error, context?: string, connection?: string): void;
 
-  /** Fired when an RPC handler exceeds its timeout. */
+  /** Fired when an RPC times out: on the caller waiting for the reply, or on the handler that runs past it. */
   [TransportEvent.RpcTimeout](subject: string, correlationId: string, connection?: string): void;
 
   /** Fired after a message is successfully routed to its handler. */
@@ -99,8 +99,7 @@ export interface TransportHooks {
    * one or more failed restart attempts. Useful for "service is back" alerts
    * and to balance the noise from preceding error/restart logs.
    *
-   * @param label   Stream kind label (`event`, `broadcast`, `ordered`, etc.)
-   *                or consumer name passed to `createSelfHealingFlow`.
+   * @param label   Durable consumer name, or `ordered` for the ordered consumer.
    * @param attempts How many consecutive failed attempts preceded the recovery.
    */
   [TransportEvent.ConsumerRecovered](label: string, attempts: number, connection?: string): void;
@@ -112,7 +111,7 @@ export interface TransportHooks {
    * latency tracking, slow-handler alerting, or custom observability.
    *
    * @param subject  The declared NATS pattern (from `@EventPattern` / `@MessagePattern`).
-   * @param kind     Stream kind: `Event`, `Command`, `Broadcast`, `Ordered`.
+   * @param kind     Stream kind of the consumer that delivered the message.
    * @param durationMs Wall-clock time in milliseconds from handler entry to settlement.
    * @param status   Outcome: `success`, `error`, `retried`, or `terminated`.
    */

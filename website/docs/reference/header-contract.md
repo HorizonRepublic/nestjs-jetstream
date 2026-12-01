@@ -20,27 +20,32 @@ The transport reads and writes the headers below and nothing else. Names are **s
 
 ## At a glance
 
-| Header                 |   Read    |   Write   | Source            | What it does                                                                    |
-| ---------------------- | :-------: | :-------: | ----------------- | ------------------------------------------------------------------------------- |
-| `traceparent`          |     ✓     |     ✓     | W3C Trace Context | Links the consume span to the upstream producer span.                           |
-| `tracestate`           |     ✓     |     ✓     | W3C Trace Context | Vendor-specific trace state. Forwarded as-is.                                   |
-| `baggage`              |     ✓     |     ✓     | W3C Baggage       | App-level context propagation. Forwarded.                                       |
-| `Nats-Msg-Id`          |     ✓     |     ✓     | NATS standard     | Dedup key. Surfaces on consume spans as `messaging.message.id`.                 |
-| `x-correlation-id`     |    RPC    |    RPC    | Library           | Identifies the matching RPC reply.                                              |
-| `x-reply-to`           |    RPC    |    RPC    | Library           | Inbox subject for the RPC reply.                                                |
-| `x-error`              | RPC reply | RPC reply | Library           | Marks the reply payload as an error envelope.                                   |
-| `x-subject`            |     -     |     ✓     | Library           | Original subject the message was published to.                                  |
-| `x-caller-name`        |     -     |     ✓     | Library           | Internal name of the sending service.                                           |
-| `x-dead-letter-reason` |     -     |    DLQ    | Library           | DLQ tracking: exhausted-retry reason.                                           |
-| `x-original-subject`   |     -     |    DLQ    | Library           | DLQ tracking: original target subject.                                          |
-| `x-original-stream`    |     -     |    DLQ    | Library           | DLQ tracking: original stream name.                                             |
-| `x-failed-at`          |     -     |    DLQ    | Library           | DLQ tracking: ISO 8601 failure timestamp.                                       |
-| `x-delivery-count`     |     -     |    DLQ    | Library           | DLQ tracking: delivery attempt counter.                                         |
-| `x-redrive-count`      |     ✓     |  Redrive  | Library           | Times the message was redriven from the DLQ; carried into the next dead letter. |
-| `x-schedule-hash`      |  Holder   |  Holder   | Library           | Fingerprint of a recurring schedule's definition. Skips unchanged rewrites.     |
-| `x-schedule-pattern`   |  Holder   |  Holder   | Library           | Handler pattern a recurring schedule's ticks go to.                             |
-| `Nats-Scheduler`       |   Tick    |     -     | NATS server       | Subject of the holder that fired the tick.                                      |
-| `Nats-Schedule-Next`   |     -     |     -     | NATS server       | Next fire time of the schedule, set on each tick.                               |
+| Header                    |   Read    |   Write   | Source            | What it does                                                                    |
+| ------------------------- | :-------: | :-------: | ----------------- | ------------------------------------------------------------------------------- |
+| `traceparent`             |     ✓     |     ✓     | W3C Trace Context | Links the consume span to the upstream producer span.                           |
+| `tracestate`              |     ✓     |     ✓     | W3C Trace Context | Vendor-specific trace state. Forwarded as-is.                                   |
+| `baggage`                 |     ✓     |     ✓     | W3C Baggage       | App-level context propagation. Forwarded.                                       |
+| `Nats-Msg-Id`             |     ✓     |     ✓     | NATS standard     | Dedup key. Surfaces on consume spans as `messaging.message.id`.                 |
+| `Nats-TTL`                |     -     |     ✓     | NATS standard     | Per-message TTL set by `ttl()`.                                                 |
+| `Nats-Schedule`           |  Holder   | Schedule  | NATS standard     | When a scheduled message fires: `@at` time, cron or interval.                   |
+| `Nats-Schedule-Target`    |     -     | Schedule  | NATS standard     | Subject the scheduled message is published to when it fires.                    |
+| `Nats-Schedule-TTL`       |  Holder   | Schedule  | NATS standard     | TTL of the message a schedule fires.                                            |
+| `Nats-Schedule-Time-Zone` |  Holder   |  Holder   | NATS standard     | Time zone a cron schedule is evaluated in.                                      |
+| `x-correlation-id`        |    RPC    |    RPC    | Library           | Identifies the matching RPC reply.                                              |
+| `x-reply-to`              |    RPC    |    RPC    | Library           | Inbox subject for the RPC reply.                                                |
+| `x-error`                 | RPC reply | RPC reply | Library           | Marks the reply payload as an error envelope.                                   |
+| `x-subject`               |     -     |     ✓     | Library           | Original subject the message was published to.                                  |
+| `x-caller-name`           |     -     |     ✓     | Library           | Internal name of the sending service.                                           |
+| `x-dead-letter-reason`    |     -     |    DLQ    | Library           | DLQ tracking: exhausted-retry reason.                                           |
+| `x-original-subject`      |     -     |    DLQ    | Library           | DLQ tracking: original target subject.                                          |
+| `x-original-stream`       |     -     |    DLQ    | Library           | DLQ tracking: original stream name.                                             |
+| `x-failed-at`             |     -     |    DLQ    | Library           | DLQ tracking: ISO 8601 failure timestamp.                                       |
+| `x-delivery-count`        |     -     |    DLQ    | Library           | DLQ tracking: delivery attempt counter.                                         |
+| `x-redrive-count`         |     ✓     |  Redrive  | Library           | Times the message was redriven from the DLQ; carried into the next dead letter. |
+| `x-schedule-hash`         |  Holder   |  Holder   | Library           | Fingerprint of a recurring schedule's definition. Skips unchanged rewrites.     |
+| `x-schedule-pattern`      |  Holder   |  Holder   | Library           | Handler pattern a recurring schedule's ticks go to.                             |
+| `Nats-Scheduler`          |   Tick    |     -     | NATS server       | Subject of the holder that fired the tick.                                      |
+| `Nats-Schedule-Next`      |     -     |     -     | NATS server       | Next fire time of the schedule, set on each tick.                               |
 
 Header names are matched **case-insensitively** per the W3C Trace Context specification.
 

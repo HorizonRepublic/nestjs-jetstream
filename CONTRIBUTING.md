@@ -7,8 +7,7 @@ go into more detail.
 
 ## Prerequisites
 
-- Node.js >= 22
-- pnpm >= 12.15
+- Node.js and pnpm at the versions the [contributing guide](https://nestjs-jetstream.horizon-republic.dev/docs/development/contributing#prerequisites) lists
 - Docker: integration tests start NATS through [Testcontainers](https://testcontainers.com/)
 
 ## Setup
