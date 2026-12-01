@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 import type { JetStreamClient, JetStreamManager } from '@nats-io/jetstream';
 import { jetstream, jetstreamManager } from '@nats-io/jetstream';
 import type { NatsConnection, Status } from '@nats-io/transport-node';
@@ -44,6 +46,11 @@ describe(ConnectionProvider, () => {
 
   const emptyStatusStream = (): AsyncIterable<Status> =>
     (async function* (): AsyncGenerator<Status> {})();
+
+  const statusStream = (...statuses: Status[]): AsyncIterable<Status> =>
+    (async function* (): AsyncGenerator<Status> {
+      yield* statuses;
+    })();
 
   const mockJetstream = jetstream as MockedFunction<typeof jetstream>;
   const mockJetstreamManager = jetstreamManager as MockedFunction<typeof jetstreamManager>;
@@ -533,6 +540,79 @@ describe(ConnectionProvider, () => {
         expect.any(Error),
         'connection',
       );
+    });
+
+    it('should warn when an async authenticator was still pending on rejection', async () => {
+      // Given: the server rejected a reconnect while the authenticator was pending
+      const server = faker.internet.domainName();
+      const pending = faker.number.int({ min: 2_000, max: 5_000 });
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+      mockConnect.mockResolvedValue(
+        createNc({
+          status: vi
+            .fn()
+            .mockReturnValue(statusStream({ type: 'authenticatorPending', server, pending })),
+        }),
+      );
+
+      // When
+      await sut.getConnection();
+      await new Promise(process.nextTick);
+
+      // Then
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining(`after ${pending}ms when ${server}`),
+      );
+      expect(eventBus.emit).not.toHaveBeenCalledWith(
+        TransportEvent.Error,
+        expect.anything(),
+        'connection',
+      );
+    });
+
+    it('should ignore informational statuses', async () => {
+      // Given: only statuses the transport does not act on
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+      mockConnect.mockResolvedValue(
+        createNc({
+          status: vi
+            .fn()
+            .mockReturnValue(
+              statusStream(
+                { type: 'ping', pendingPings: 1 },
+                { type: 'reconnecting' },
+                { type: 'close' },
+              ),
+            ),
+        }),
+      );
+
+      // When
+      await sut.getConnection();
+      await new Promise(process.nextTick);
+
+      // Then
+      expect(warn).not.toHaveBeenCalled();
+      expect(eventBus.emit).not.toHaveBeenCalledWith(TransportEvent.Disconnect);
+    });
+
+    it('should warn about a status type newer than the compiled typings', async () => {
+      // Given: a runtime status type unknown to the installed typings
+      const type = faker.string.alpha(12);
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+      mockConnect.mockResolvedValue(
+        createNc({ status: vi.fn().mockReturnValue(statusStream({ type } as unknown as Status)) }),
+      );
+
+      // When
+      await sut.getConnection();
+      await new Promise(process.nextTick);
+
+      // Then
+      expect(warn).toHaveBeenCalledWith(`Unhandled NATS status event: ${type}`);
     });
   });
 
