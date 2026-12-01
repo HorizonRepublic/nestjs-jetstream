@@ -30,6 +30,7 @@ import {
   type ResolvedOtelOptions,
   type ServerEndpoint,
 } from '../otel';
+import type { IgnoredStatus, IgnoredStatusType } from './connection.types';
 import { ServerCapabilities } from './server-capabilities';
 
 const DEFAULT_OPTIONS: Partial<ConnectionOptions> = {
@@ -48,6 +49,19 @@ const DEFAULT_OPTIONS: Partial<ConnectionOptions> = {
  * One instance per application, created by `JetstreamModule.forRoot()`.
  */
 export class ConnectionProvider {
+  // A full record, so a `Status` type added by a nats.js upgrade fails to compile
+  // until it is either handled or listed here.
+  private static readonly ignoredStatusTypes: Readonly<Record<IgnoredStatusType, true>> = {
+    update: true,
+    ldm: true,
+    reconnecting: true,
+    ping: true,
+    staleConnection: true,
+    forceReconnect: true,
+    slowConsumer: true,
+    close: true,
+  };
+
   /**
    * Connects on first subscription, then emits the current connection and each
    * one established after a terminal close.
@@ -341,7 +355,13 @@ export class ConnectionProvider {
   }
 
   /** Handle a single `nc.status()` event, emitting hooks and span events. */
+  private static isIgnoredStatus(status: Status): status is IgnoredStatus {
+    return Object.hasOwn(ConnectionProvider.ignoredStatusTypes, status.type);
+  }
+
   private handleStatusEvent(status: Status, nc: NatsConnection): void {
+    if (ConnectionProvider.isIgnoredStatus(status)) return;
+
     switch (status.type) {
       case 'disconnect':
         this.eventBus.emit(TransportEvent.Disconnect);
@@ -356,28 +376,18 @@ export class ConnectionProvider {
         });
         break;
       case 'error':
-        this.eventBus.emit(
-          TransportEvent.Error,
-          (status as { type: 'error'; error: Error }).error,
-          'connection',
+        this.eventBus.emit(TransportEvent.Error, status.error, 'connection');
+        break;
+      case 'authenticatorPending':
+        this.logger.warn(
+          `NATS authenticator was still pending after ${status.pending}ms when ${status.server} ` +
+            'rejected the connection; credentials must resolve within the server auth_timeout',
         );
         break;
-      case 'update':
-      case 'ldm':
-      case 'reconnecting':
-      case 'ping':
-      case 'staleConnection':
-      case 'forceReconnect':
-      case 'slowConsumer':
-      case 'close':
-        break;
       default: {
-        // Exhaustiveness guard: new `Status.type` values added by
-        // `@nats-io/transport-node` upgrades surface as TS errors here
-        // instead of being silently ignored. Runtime still logs the
-        // unknown tag for operator visibility.
+        // Reached only at runtime, by a status type newer than the compiled typings.
         const _exhaustive: never = status;
-        const unknown = (_exhaustive as { type?: string }).type ?? 'unknown';
+        const unknown = (_exhaustive as Partial<Status>).type ?? 'unknown';
 
         this.logger.warn(`Unhandled NATS status event: ${unknown}`);
       }

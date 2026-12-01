@@ -115,7 +115,7 @@ describe('Dead letters from unsettled deliveries', () => {
       consumer: { max_deliver: 2, ack_wait: toNanos(ACK_WAIT_MS / 1_000, 'seconds') },
       ackExtension: { maxDuration: ACK_WAIT_MS },
     },
-    onDeadLetter: async (info) => {
+    onDeadLetter: async (info): Promise<void> => {
       deadLetters.push(info);
     },
   });

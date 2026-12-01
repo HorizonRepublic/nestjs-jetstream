@@ -21,12 +21,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '26.13.0'
+          node-version: '26.14.0'
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 12.16.1
+          version: 12.25.1
 
       - name: Install dependencies
         run: pnpm install
@@ -55,6 +55,46 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: true
 
+  # The test job runs on Node.js 26; engines also accept the older active
+  # lines, so each gets a build, both package formats loaded, and the full suite.
+  node-compat:
+    name: Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.25.1
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build
+        run: pnpm build
+
+      - name: Load the built package
+        run: |
+          node -e "require('./dist/index.cjs')"
+          node --input-type=module -e "await import('./dist/index.js')"
+
+      - name: Run all tests
+        run: pnpm test
+
   # Development runs on the newest NestJS major. peerDependencies also accept
   # the older majors, so each of them gets the full suite: typecheck, build,
   # unit and integration tests.
@@ -75,12 +115,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '26.13.0'
+          node-version: '26.14.0'
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 12.16.1
+          version: 12.25.1
 
       - name: Install dependencies
         run: pnpm install

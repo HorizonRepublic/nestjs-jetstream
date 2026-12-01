@@ -1,3 +1,5 @@
+import type { Status } from '@nats-io/transport-node';
+
 import type { EventBus } from '../hooks';
 import type { Codec, ResolvedConnectionOptions, StreamKind } from '../interfaces';
 import type {
@@ -64,3 +66,12 @@ export interface ConnectionBinding {
   /** Configured connections that cannot host handlers (`publisherOnly: true`). */
   readonly publisherOnly: ReadonlySet<string>;
 }
+
+/** NATS connection status types the connection provider acts on. */
+export type HandledStatusType = 'disconnect' | 'reconnect' | 'error' | 'authenticatorPending';
+
+/** NATS connection status types the connection provider deliberately ignores. */
+export type IgnoredStatusType = Exclude<Status['type'], HandledStatusType>;
+
+/** A NATS connection status the connection provider deliberately ignores. */
+export type IgnoredStatus = Extract<Status, Record<'type', IgnoredStatusType>>;
