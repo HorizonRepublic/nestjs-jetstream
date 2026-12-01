@@ -16,6 +16,7 @@ import type {
   JetstreamModuleOptions,
   KindProcessingConfig,
 } from '../../interfaces';
+import { STALL_HAND_BACK_DELAY_MS } from '../../jetstream.constants';
 import {
   ConsumeKind,
   deriveOtelAttrs,
@@ -101,6 +102,8 @@ export class EventRouter {
   /** Final deliveries handled in this process; the advisory capture leaves them to their handler. */
   public readonly finalDeliveries: FinalDeliveries | null;
   private maxDeliverByStream = new Map<string, number>();
+  /** Live gates, and disposed ones until their parked final deliveries started. */
+  private readonly gates = new Set<ConcurrencyGate>();
   private readonly ackExtensions = new Map<StreamKind, ResolvedAckExtension>();
   private readonly startedAt = Date.now();
 
@@ -182,6 +185,13 @@ export class EventRouter {
     }
   }
 
+  /** True when this delivery is the consumer's last attempt for the message. */
+  public isFinalDelivery(msg: JsMsg): boolean {
+    const maxDeliver = this.maxDeliverByStream.get(msg.info.stream);
+
+    return maxDeliver !== undefined && maxDeliver > 0 && msg.info.deliveryCount >= maxDeliver;
+  }
+
   /** Start routing event, broadcast, and ordered messages to handlers. */
   public start(): void {
     // A second start replaces the pipeline instead of routing every message twice.
@@ -220,6 +230,8 @@ export class EventRouter {
 
   /** Resolve once every handler already routed, and every dead-letter capture, has settled. */
   public async whenIdle(): Promise<void> {
+    // Parked final deliveries start only as slots free; wait for them to start first.
+    await Promise.all([...this.gates].map(async (gate) => gate.whenDrained()));
     await Promise.all([this.inFlight.whenIdle(), this.advisories?.whenIdle()]);
   }
 
@@ -244,6 +256,7 @@ export class EventRouter {
     const isOrdered = kind === StreamKind.Ordered;
     const ackExtensionFor = (): AckExtension | null =>
       isOrdered ? null : this.ackExtensionFor(kind);
+
     const ackExtension = ackExtensionFor();
 
     const rctx: RoutePipelineContext = {
@@ -288,14 +301,21 @@ export class EventRouter {
             resolveParkExtension(ackExtensionFor(), this.ackWaitMap?.get(kind)),
           );
 
-    const gate = new ConcurrencyGate(
+    const gate = new ConcurrencyGate({
       maxActive,
       route,
       parkTimer,
-      this.logger,
-      kind,
-      isOrdered ? Number.POSITIVE_INFINITY : runLimit,
-    );
+      logger: this.logger,
+      label: kind,
+      stallLimitMs: isOrdered ? Number.POSITIVE_INFINITY : runLimit,
+      // Ordered consumers never redeliver, so no delivery of theirs is final.
+      isFinalDelivery: isOrdered
+        ? (): boolean => false
+        : (msg): boolean => this.isFinalDelivery(msg),
+      stallHandBackDelayMs: rctx.retryDelays[0] ?? STALL_HAND_BACK_DELAY_MS,
+    });
+
+    this.gates.add(gate);
 
     const subscription = stream$.subscribe({
       next: (msg: JsMsg): void => {
@@ -308,6 +328,7 @@ export class EventRouter {
 
     subscription.add(() => {
       gate.dispose();
+      void gate.whenDrained().then(() => this.gates.delete(gate));
     });
 
     this.subscriptions.push(subscription);

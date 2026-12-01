@@ -100,6 +100,7 @@ An error your handler throws reaches `onDeadLetter` as is.
 | `invalid-schedule-date`            | `scheduleAt()` got an invalid `Date`                                                                                 |
 | `schedule-in-past`                 | `scheduleAt()` got a date that is not in the future                                                                  |
 | `invalid-ttl`                      | `ttl()` got a value that is not a positive finite number                                                             |
+| `invalid-timeout`                  | `setTimeout()` got a value that is not a positive number of milliseconds up to 2147483647                            |
 | `reserved-nats-header`             | `setHeader()` targeted a `Nats-*` header other than `Nats-Expected-*`, or a record passed one to `emit()` / `send()` |
 | `reserved-transport-header`        | `setHeader()` targeted a header the transport owns, or a record passed one to `emit()` / `send()`                    |
 | `schedule-unsupported-for-ordered` | A record with `scheduleAt()` was emitted to an `ordered:` pattern                                                    |
@@ -123,6 +124,8 @@ Thrown during startup, so it stops the application before it serves traffic.
 | `dlq-unavailable`             | `JetstreamDlq` was called on a connection whose DLQ stream is off or was never created                            |
 | `dlq-filter-required`         | `JetstreamDlq.purge()` got an empty filter; emptying the whole DLQ is `purgeAll()`                                |
 | `dlq-filter-invalid`          | A DLQ filter has a sequence bound that is not a non-negative integer, or an invalid date                          |
+| `invalid-concurrency`         | A `concurrency` limit is not a positive integer                                                                   |
+| `invalid-timeout`             | `rpc.timeout` or `shutdownTimeout` is not a positive number of milliseconds up to 2147483647                      |
 | `removed-options`             | Options removed in v3 are still passed                                                                            |
 | `self-target-prefix`          | `forFeature()` targets the service itself and passes a `subjectPrefix`                                            |
 | `invalid-subject-prefix`      | A `subjectPrefix` is empty, malformed or contains `>`                                                             |

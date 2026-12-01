@@ -1,6 +1,7 @@
 import { JetstreamRecordError, RecordErrorReason } from '../errors';
 import type { ScheduleRecordOptions } from '../interfaces';
 import {
+  MAX_TIMER_DELAY_MS,
   NATS_CONTROL_HEADER_PREFIX,
   NATS_EXPECTED_HEADER_PREFIX,
   RESERVED_HEADERS,
@@ -172,9 +173,19 @@ export class JetstreamRecordBuilder<TData = unknown> {
    * Set per-request RPC timeout.
    *
    * @param ms - Timeout in milliseconds. Overrides the global RPC timeout for this request only.
+   * @throws JetstreamRecordError with reason `invalid-timeout` unless `ms` is a positive number up to 2147483647.
    */
   public setTimeout(ms: number): this {
+    // A delay past the platform limit fires at once instead of never.
+    if (!Number.isFinite(ms) || ms <= 0 || ms > MAX_TIMER_DELAY_MS) {
+      throw new JetstreamRecordError(
+        RecordErrorReason.InvalidTimeout,
+        `Timeout must be a positive number of milliseconds up to ${MAX_TIMER_DELAY_MS}, got ${ms}`,
+      );
+    }
+
     this.timeout = ms;
+
     return this;
   }
 

@@ -5,6 +5,7 @@ import type {
   NormalizedConnectionsConfig,
   ResolvedConnectionOptions,
 } from '../interfaces';
+import { MAX_TIMER_DELAY_MS } from '../jetstream.constants';
 import { assertNoRemovedOptions } from './removed-options';
 
 const DEFAULT_CONNECTION_NAME = 'default';
@@ -118,6 +119,46 @@ const assertDistinctClusters = (connections: ResolvedConnectionOptions[]): void 
  * @param options Raw root module options.
  * @returns Every resolved connection plus the default connection's name.
  */
+/** 0 or NaN would park every message forever; a fraction rounds the limit up. */
+const assertValidConcurrency = (connections: readonly ResolvedConnectionOptions[]): void => {
+  for (const connection of connections) {
+    for (const [key, block] of Object.entries({
+      events: connection.events,
+      broadcast: connection.broadcast,
+      schedule: connection.schedule,
+      rpc: connection.rpc,
+    })) {
+      const concurrency = block && 'concurrency' in block ? block.concurrency : undefined;
+
+      if (concurrency === undefined || concurrency === Number.POSITIVE_INFINITY) continue;
+      if (Number.isInteger(concurrency) && concurrency > 0) continue;
+
+      throw new JetstreamConfigError(
+        ConfigErrorReason.InvalidConcurrency,
+        `Connection "${connection.connectionName}": ${key}.concurrency must be a positive integer; got ${concurrency}.`,
+      );
+    }
+  }
+};
+
+/** A timer delay past the platform limit fires at once, so a huge timeout would expire immediately. */
+const assertValidTimeouts = (connections: readonly ResolvedConnectionOptions[]): void => {
+  for (const connection of connections) {
+    for (const [key, timeout] of Object.entries({
+      'rpc.timeout': connection.rpc?.timeout,
+      shutdownTimeout: connection.shutdownTimeout,
+    })) {
+      if (timeout === undefined) continue;
+      if (Number.isFinite(timeout) && timeout > 0 && timeout <= MAX_TIMER_DELAY_MS) continue;
+
+      throw new JetstreamConfigError(
+        ConfigErrorReason.InvalidTimeout,
+        `Connection "${connection.connectionName}": ${key} must be a positive number of milliseconds up to ${MAX_TIMER_DELAY_MS}; got ${timeout}.`,
+      );
+    }
+  }
+};
+
 export const normalizeOptions = (options: JetstreamModuleOptions): NormalizedConnectionsConfig => {
   assertNoRemovedOptions(options);
 
@@ -168,6 +209,8 @@ export const normalizeOptions = (options: JetstreamModuleOptions): NormalizedCon
   );
 
   assertDistinctClusters(connections);
+  assertValidConcurrency(connections);
+  assertValidTimeouts(connections);
 
   return {
     connections,

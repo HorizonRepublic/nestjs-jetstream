@@ -1,5 +1,6 @@
 import type { JsMsg } from '@nats-io/jetstream';
 
+import { MAX_TIMER_DELAY_MS } from '../../jetstream.constants';
 import type { FinalDeliveryCheck } from './routing.types';
 
 /** A final delivery whose handler is running in this process. */
@@ -67,13 +68,21 @@ export class FinalDeliveries {
 
     const { promise, resolve } = Promise.withResolvers<boolean>();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // A delay past the platform limit fires at once; re-arm until the limit really passed.
+    const armHungTimer = (): void => {
+      const left = entry.hungAt - Date.now();
 
-    if (Number.isFinite(remaining)) {
-      timer = setTimeout(() => {
+      if (left <= 0) {
         resolve(false);
-      }, remaining);
+
+        return;
+      }
+
+      timer = setTimeout(armHungTimer, Math.min(left, MAX_TIMER_DELAY_MS));
       if (typeof timer.unref === 'function') timer.unref();
-    }
+    };
+
+    if (Number.isFinite(remaining)) armHungTimer();
 
     void entry.settled.then(() => {
       resolve(true);

@@ -28,6 +28,22 @@ const intervalFromAckWait = (ackWaitNanos: number | undefined): number => {
 
 const isPositive = (value: number): boolean => !Number.isNaN(value) && value > 0;
 
+/** The interval a config sets itself; `undefined` when it derives one from ack_wait. */
+export const explicitAckExtensionInterval = (
+  config: AckExtensionConfig | undefined,
+): number | undefined => {
+  if (typeof config === 'number') return config;
+  if (typeof config === 'object') return config.interval;
+
+  return undefined;
+};
+
+/** An interval reaching ack_wait lets the server redeliver first; half of ack_wait stays ahead. */
+const fitToAckWait = (intervalMs: number, ackWaitNanos: number | undefined): number =>
+  ackWaitNanos && intervalMs >= ackWaitNanos / 1_000_000
+    ? intervalFromAckWait(ackWaitNanos)
+    : intervalMs;
+
 /**
  * Resolve the ack extension from user config and the consumer's ack_wait.
  *
@@ -52,7 +68,10 @@ export const resolveAckExtension = (
   if (typeof config === 'number') {
     if (!Number.isFinite(config) || config <= 0) return null;
 
-    return { intervalMs: Math.floor(config), maxDurationMs: DEFAULT_MAX_ACK_EXTENSION_MS };
+    return {
+      intervalMs: fitToAckWait(Math.floor(config), ackWaitNanos),
+      maxDurationMs: DEFAULT_MAX_ACK_EXTENSION_MS,
+    };
   }
 
   const { interval, maxDuration = DEFAULT_MAX_ACK_EXTENSION_MS } = config;
@@ -72,7 +91,10 @@ export const resolveAckExtension = (
   }
 
   return {
-    intervalMs: interval === undefined ? intervalFromAckWait(ackWaitNanos) : Math.floor(interval),
+    intervalMs:
+      interval === undefined
+        ? intervalFromAckWait(ackWaitNanos)
+        : fitToAckWait(Math.floor(interval), ackWaitNanos),
     maxDurationMs: maxDuration,
   };
 };

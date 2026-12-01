@@ -267,6 +267,12 @@ export const DEFAULT_JETSTREAM_RPC_TIMEOUT = 180_000;
 /** Default graceful shutdown timeout (10 seconds). */
 export const DEFAULT_SHUTDOWN_TIMEOUT = 10_000;
 
+/** Delay of the nak that hands a message back while every handler slot is hung. */
+export const STALL_HAND_BACK_DELAY_MS = 2_000;
+
+/** Longest delay `setTimeout` holds; a longer one overflows and fires at once. */
+export const MAX_TIMER_DELAY_MS = 2_147_483_647;
+
 /** Default KV bucket name for handler metadata. */
 export const DEFAULT_METADATA_BUCKET = 'handler_registry';
 

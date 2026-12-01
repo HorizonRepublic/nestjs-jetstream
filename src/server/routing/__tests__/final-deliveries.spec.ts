@@ -116,6 +116,31 @@ describe(FinalDeliveries, () => {
       // Then it still settles on its own
       expect(await waited).toBe(true);
     });
+    it('should keep waiting past the platform timer limit until a very long run limit passes', async () => {
+      // Given a run limit of 30 days, beyond what setTimeout can hold
+      const runLimit = 30 * 86_400_000;
+      let outcome: boolean | undefined;
+
+      sut.track(message(stream, seq, deliveries), new Promise(() => undefined), runLimit);
+      void sut.waitFor(stream, seq, deliveries)?.then((settled) => {
+        outcome = settled;
+      });
+
+      // When a moment, then 29 days, pass
+      await vi.advanceTimersByTimeAsync(10);
+      const afterMoment = outcome;
+
+      await vi.advanceTimersByTimeAsync(29 * 86_400_000);
+      const afterDays = outcome;
+
+      await vi.advanceTimersByTimeAsync(86_400_000);
+
+      // Then it counts as hung only once the whole limit passed
+      expect(afterMoment).toBeUndefined();
+      expect(afterDays).toBeUndefined();
+      expect(outcome).toBe(false);
+    });
+
     it('should not match another delivery of the same message', () => {
       // Given a final delivery whose handler is running
       sut.track(message(stream, seq, deliveries), new Promise(() => undefined), RUN_LIMIT_MS);

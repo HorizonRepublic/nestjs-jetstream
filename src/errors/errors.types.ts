@@ -33,6 +33,10 @@ export enum ConfigErrorReason {
   DlqFilterRequired = 'dlq-filter-required',
   /** A DLQ filter bound is not a non-negative integer, or a date in it is invalid. */
   DlqFilterInvalid = 'dlq-filter-invalid',
+  /** A `concurrency` limit is not a positive integer. */
+  InvalidConcurrency = 'invalid-concurrency',
+  /** `rpc.timeout` or `shutdownTimeout` is not a positive number of milliseconds a timer can hold. */
+  InvalidTimeout = 'invalid-timeout',
 }
 
 /** Why the NATS connection was unavailable. */
@@ -48,6 +52,7 @@ export enum RecordErrorReason {
   InvalidScheduleDate = 'invalid-schedule-date',
   ScheduleInPast = 'schedule-in-past',
   InvalidTtl = 'invalid-ttl',
+  InvalidTimeout = 'invalid-timeout',
   ReservedNatsHeader = 'reserved-nats-header',
   ReservedTransportHeader = 'reserved-transport-header',
   ScheduleUnsupportedForOrdered = 'schedule-unsupported-for-ordered',

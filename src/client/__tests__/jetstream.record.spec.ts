@@ -360,6 +360,29 @@ describe(JetstreamRecordBuilder, () => {
     });
   });
 
+  describe('setTimeout()', () => {
+    it('should accept a positive timeout in milliseconds', () => {
+      // When
+      const record = sut.setData({ id: 1 }).setTimeout(5_000).build();
+
+      // Then
+      expect(record.timeout).toBe(5_000);
+    });
+
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 31])(
+      'should throw for %s, which a timer cannot wait for',
+      (ms) => {
+        expect(() => sut.setTimeout(ms)).toThrow(
+          expect.objectContaining({
+            name: 'JetstreamRecordError',
+            reason: RecordErrorReason.InvalidTimeout,
+            message: expect.stringMatching(/timeout/i),
+          }),
+        );
+      },
+    );
+  });
+
   describe('error paths', () => {
     describe('when setting reserved headers via setHeader()', () => {
       it.each([...RESERVED_HEADERS])('should throw for reserved header: %s', (header) => {
