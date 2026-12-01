@@ -313,11 +313,11 @@ export class InfrastructureBinder {
 
     const ackWaitMs = ackWaitNanos / 1_000_000;
 
-    if (ackWaitMs <= configuredMs) {
+    if (configuredMs > ackWaitMs / 2) {
       this.logger.warn(
         `Consumer "${this.names.consumerName(kind)}" (kind=${String(kind)}) ack_wait ` +
-          `(${ackWaitMs}ms) is shorter than the ackExtension interval (${configuredMs}ms); ` +
-          `extending every ${effectiveMs}ms instead. Increase ack_wait to use the configured interval.`,
+          `(${ackWaitMs}ms) is shorter than the ackExtension interval (${configuredMs}ms) allows; ` +
+          `extending every ${effectiveMs}ms instead. Keep the interval at most half of ack_wait.`,
       );
     }
   }

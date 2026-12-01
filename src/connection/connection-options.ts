@@ -110,15 +110,6 @@ const assertDistinctClusters = (connections: ResolvedConnectionOptions[]): void 
   }
 };
 
-/**
- * Rewrite module options into the multi-connection form and validate them.
- *
- * The flat `{ servers }` form becomes a single connection named `default`, so
- * no code path downstream deals with two shapes.
- *
- * @param options Raw root module options.
- * @returns Every resolved connection plus the default connection's name.
- */
 /** 0 or NaN would park every message forever; a fraction rounds the limit up. */
 const assertValidConcurrency = (connections: readonly ResolvedConnectionOptions[]): void => {
   for (const connection of connections) {
@@ -159,6 +150,15 @@ const assertValidTimeouts = (connections: readonly ResolvedConnectionOptions[]):
   }
 };
 
+/**
+ * Rewrite module options into the multi-connection form and validate them.
+ *
+ * The flat `{ servers }` form becomes a single connection named `default`, so
+ * no code path downstream deals with two shapes.
+ *
+ * @param options Raw root module options.
+ * @returns Every resolved connection plus the default connection's name.
+ */
 export const normalizeOptions = (options: JetstreamModuleOptions): NormalizedConnectionsConfig => {
   assertNoRemovedOptions(options);
 

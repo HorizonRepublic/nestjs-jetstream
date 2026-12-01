@@ -170,6 +170,95 @@ describe(RpcRouter, () => {
       });
     });
 
+    describe('when restarted with a command parked', () => {
+      it('should run the parked command and settle it before reporting idle', async () => {
+        // Given one slot, a running command, and a final-delivery command parked behind it
+        const { promise: running, resolve: finish } = Promise.withResolvers<unknown>();
+        const handler = vi.fn().mockReturnValueOnce(running).mockResolvedValue({ ok: true });
+
+        sut = new RpcRouter(
+          messageProvider,
+          patternRegistry,
+          connection,
+          codec,
+          eventBus,
+          { concurrency: 1 },
+          undefined,
+          undefined,
+          undefined,
+          () => true,
+        );
+        patternRegistry.getHandler.mockReturnValue(handler);
+        await sut.start();
+        commands$.next(
+          createRpcMsg(faker.lorem.slug(), {}, faker.string.uuid(), faker.string.uuid()),
+        );
+        const parked = createRpcMsg(
+          faker.lorem.slug(),
+          {},
+          faker.string.uuid(),
+          faker.string.uuid(),
+        );
+
+        commands$.next(parked);
+
+        // When the router restarts, then stops, and the running command finishes
+        await sut.start();
+        sut.destroy();
+        const waiting = sut.whenIdle();
+
+        finish({ ok: true });
+        await waiting;
+
+        // Then the parked command ran and was settled before idle was reported
+        expect(parked.ack).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('when the shutdown budget runs out with a command parked', () => {
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it('should not start the parked command once abandoned', async () => {
+        vi.useFakeTimers();
+
+        // Given one slot held by a hung command and a final-delivery command parked behind it
+        const timeout = 100;
+        const handler = vi.fn().mockReturnValue(new Promise(() => {}));
+
+        sut = new RpcRouter(
+          messageProvider,
+          patternRegistry,
+          connection,
+          codec,
+          eventBus,
+          { timeout, concurrency: 1 },
+          undefined,
+          undefined,
+          undefined,
+          () => true,
+        );
+        patternRegistry.getHandler.mockReturnValue(handler);
+        await sut.start();
+        commands$.next(
+          createRpcMsg(faker.lorem.slug(), {}, faker.string.uuid(), faker.string.uuid()),
+        );
+        commands$.next(
+          createRpcMsg(faker.lorem.slug(), {}, faker.string.uuid(), faker.string.uuid()),
+        );
+
+        // When routing stops, the budget runs out, and the hung command's deadline frees the slot
+        sut.destroy();
+        sut.abandonParked();
+        await vi.advanceTimersByTimeAsync(timeout);
+
+        // Then the parked command never started on the draining connection
+        expect(handler).toHaveBeenCalledOnce();
+        await expect(sut.whenIdle()).resolves.toBeUndefined();
+      });
+    });
+
     describe('when destroyed', () => {
       it('should unsubscribe from commands stream', async () => {
         await sut.start();

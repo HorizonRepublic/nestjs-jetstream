@@ -32,17 +32,6 @@ const target = (): FakeTarget => ({ subject: faker.lorem.word(), working: vi.fn(
 const SECOND_NANOS = 1_000_000_000;
 
 describe('resolveAckExtension', () => {
-  it('should shorten an interval that reaches ack_wait to half of it', () => {
-    // Given a consumer whose ack_wait shrank below the configured interval
-    const ackWait = 10 * SECOND_NANOS;
-
-    // When / Then: the extension still fires before the server gives up
-    expect(resolveAckExtension(30_000, ackWait)).toEqual(extension(5_000));
-    expect(resolveAckExtension({ interval: 10_000, maxDuration: 60_000 }, ackWait)).toEqual(
-      extension(5_000, 60_000),
-    );
-  });
-
   describe('happy path', () => {
     it('should use an explicit interval and the default limit for a number', () => {
       expect(resolveAckExtension(1_500, undefined)).toEqual(extension(1_500));
@@ -85,6 +74,25 @@ describe('resolveAckExtension', () => {
   });
 
   describe('edge cases', () => {
+    it('should shorten an interval above half of ack_wait, which leaves too little margin', () => {
+      // Given an interval just under ack_wait
+      const ackWait = 30 * SECOND_NANOS;
+
+      // When / Then: it is shortened to half of ack_wait
+      expect(resolveAckExtension({ interval: 29_900 }, ackWait)).toEqual(extension(15_000));
+    });
+
+    it('should shorten an interval that reaches ack_wait to half of it', () => {
+      // Given a consumer whose ack_wait shrank below the configured interval
+      const ackWait = 10 * SECOND_NANOS;
+
+      // When / Then: the extension still fires before the server gives up
+      expect(resolveAckExtension(30_000, ackWait)).toEqual(extension(5_000));
+      expect(resolveAckExtension({ interval: 10_000, maxDuration: 60_000 }, ackWait)).toEqual(
+        extension(5_000, 60_000),
+      );
+    });
+
     it('should return null when config is false', () => {
       expect(resolveAckExtension(false, undefined)).toBeNull();
     });
@@ -111,12 +119,12 @@ describe('resolveAckExtension', () => {
       expect(resolveAckExtension(true, undefined)?.intervalMs).toBe(5_000);
     });
 
-    it('should clamp the auto interval to the 500ms minimum', () => {
-      // Given: ack_wait of 100ms, half of it under the floor
+    it('should keep half of a sub-second ack_wait, so the extension still lands in time', () => {
+      // Given: ack_wait of 100ms
       const ackWaitNanos = 100 * 1_000_000;
 
       // When + Then
-      expect(resolveAckExtension(true, ackWaitNanos)?.intervalMs).toBe(500);
+      expect(resolveAckExtension(true, ackWaitNanos)?.intervalMs).toBe(50);
     });
   });
 

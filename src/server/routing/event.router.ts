@@ -235,6 +235,11 @@ export class EventRouter {
     await Promise.all([this.inFlight.whenIdle(), this.advisories?.whenIdle()]);
   }
 
+  /** Give up messages still waiting for a handler slot: the shutdown budget ran out. */
+  public abandonParked(): void {
+    for (const gate of this.gates) gate.abandon();
+  }
+
   /**
    * Stop routing and unsubscribe from all streams. Handlers already running
    * keep their settlement path; parked messages are handed back to the server.
@@ -312,7 +317,7 @@ export class EventRouter {
       isFinalDelivery: isOrdered
         ? (): boolean => false
         : (msg): boolean => this.isFinalDelivery(msg),
-      stallHandBackDelayMs: rctx.retryDelays[0] ?? STALL_HAND_BACK_DELAY_MS,
+      stallHandBackDelayMs: STALL_HAND_BACK_DELAY_MS,
     });
 
     this.gates.add(gate);

@@ -123,6 +123,12 @@ export class JetstreamStrategy extends Server implements CustomTransportStrategy
     ]);
   }
 
+  /** Give up messages still waiting for a handler slot once the shutdown budget runs out. */
+  public abandonParked(): void {
+    this.eventRouter.abandonParked();
+    this.rpcRouter.abandonParked();
+  }
+
   /**
    * Override NestJS `Server.addHandler` to route by connection and fail fast on
    * duplicate pattern registration.
