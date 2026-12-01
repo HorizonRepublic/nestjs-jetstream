@@ -120,9 +120,9 @@ export interface CaptureBodyOptions {
   readonly maxBytes?: number;
 
   /**
-   * Only capture body for subjects matching these glob patterns. Each
-   * pattern supports `*` wildcards and an optional leading `!` for
-   * exclusion. When omitted, body capture applies to all subjects.
+   * Only capture body for subjects matching these glob patterns, which
+   * support `*` wildcards. Exclusions are not supported. When omitted, body
+   * capture applies to all subjects.
    */
   readonly subjectAllowlist?: readonly string[];
 }
@@ -165,10 +165,10 @@ export interface OtelOptions {
    * Setting this to `true` captures every header and is intended for
    * development environments only.
    *
-   * Transport-internal headers (`x-correlation-id`, `x-reply-to`, `x-error`,
-   * `x-subject`, `x-caller-name`) and propagator-owned headers
-   * (`traceparent`, `tracestate`, `baggage`, `sentry-trace`, `b3`, ...) are
-   * always suppressed regardless of the allowlist.
+   * Every transport header (`JetstreamHeader`, `JetstreamDlqHeader`),
+   * propagator-owned headers (`traceparent`, `tracestate`, `baggage`,
+   * `sentry-trace`, `b3`, `x-b3-*`, `uber-trace-id`) and server-managed
+   * `Nats-*` headers are always suppressed regardless of the allowlist.
    *
    * @default ['x-request-id']
    */
