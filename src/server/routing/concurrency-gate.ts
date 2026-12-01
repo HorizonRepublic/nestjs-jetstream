@@ -27,7 +27,7 @@ const BACKLOG_WARN_THRESHOLD = 1_000;
 export class ConcurrencyGate {
   private active = 0;
   private backlogWarned = false;
-  private readonly backlog: QueuedMessage[] = [];
+  private backlog: QueuedMessage[] = [];
   /** When a handler last started or finished. */
   private lastProgressAt = Date.now();
   private stallTimer: ReturnType<typeof setTimeout> | null = null;
@@ -48,7 +48,7 @@ export class ConcurrencyGate {
     }
 
     if (this.stalled || Date.now() - this.lastProgressAt >= this.stallLimitMs) {
-      this.stalled = true;
+      this.enterStall();
 
       if (!this.options.isFinalDelivery(msg)) {
         this.handBack(msg, this.options.stallHandBackDelayMs);
@@ -68,6 +68,19 @@ export class ConcurrencyGate {
   public dispose(): void {
     this.clearStallTimer();
     this.releaseBacklog(undefined);
+  }
+
+  /**
+   * Give up every parked message: the shutdown budget ran out before a slot
+   * freed. Nothing is nak'd on a draining connection; the server redelivers
+   * them once ack_wait runs out, and a final delivery ends in the dead-letter path.
+   */
+  public abandon(): void {
+    this.clearStallTimer();
+    for (const queued of this.backlog) queued.stopAckExtension?.();
+    this.backlog = [];
+    this.backlogWarned = false;
+    this.resolveDrainedIfEmpty();
   }
 
   /** Resolves once nothing is parked. */
@@ -96,12 +109,19 @@ export class ConcurrencyGate {
       return;
     }
 
-    this.stalled = true;
-    this.options.logger.warn(
-      `${this.options.label}: no handler finished in ${this.stallLimitMs}ms; handing queued messages back to the server`,
-    );
+    this.enterStall();
     this.releaseBacklog(this.options.stallHandBackDelayMs);
   };
+
+  /** Logged once per stall, not per message that arrives during it. */
+  private enterStall(): void {
+    if (this.stalled) return;
+
+    this.stalled = true;
+    this.options.logger.warn(
+      `${this.options.label}: no handler started or finished in ${this.stallLimitMs}ms; handing queued messages back to the server, except final deliveries`,
+    );
+  }
 
   private park(msg: JsMsg): void {
     // A parked message's ack_wait clock is already running on the server.
@@ -117,7 +137,8 @@ export class ConcurrencyGate {
       );
     }
 
-    this.armStallTimer();
+    // A stalled gate already handed back what it could; final deliveries just wait.
+    if (!this.stalled) this.armStallTimer();
   }
 
   private start(msg: JsMsg): void {
@@ -160,16 +181,19 @@ export class ConcurrencyGate {
 
   /** Hand back every parked message but final deliveries, which keep waiting for a slot. */
   private releaseBacklog(delayMs: number | undefined): void {
-    const kept = this.backlog.filter((queued) => this.options.isFinalDelivery(queued.msg));
+    const kept: QueuedMessage[] = [];
 
     for (const queued of this.backlog) {
-      if (kept.includes(queued)) continue;
+      if (this.options.isFinalDelivery(queued.msg)) {
+        kept.push(queued);
+        continue;
+      }
 
       queued.stopAckExtension?.();
       this.handBack(queued.msg, delayMs);
     }
 
-    this.backlog.splice(0, this.backlog.length, ...kept);
+    this.backlog = kept;
     if (this.backlog.length < BACKLOG_WARN_THRESHOLD) this.backlogWarned = false;
     this.resolveDrainedIfEmpty();
   }

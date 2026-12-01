@@ -197,6 +197,29 @@ describe(ConcurrencyGate, () => {
       expect(route).not.toHaveBeenCalledWith(retryable);
     });
 
+    it('should give up parked final deliveries when abandoned', async () => {
+      // Given a disposed gate still holding a final delivery behind a running handler
+      const running = deferred();
+      const stopTimer = vi.fn();
+      const route = vi.fn().mockReturnValueOnce(running.promise).mockReturnValue(undefined);
+      const sut = gateOf({ route, parkTimer: vi.fn().mockReturnValue(stopTimer) });
+      const final = makeMsg('final', 5);
+
+      sut.push(makeMsg('running'));
+      sut.push(final);
+      sut.dispose();
+
+      // When the shutdown budget runs out, then the running handler settles late
+      sut.abandon();
+      running.resolve();
+      await new Promise(process.nextTick);
+
+      // Then the parked message stopped being extended and never ran
+      expect(stopTimer).toHaveBeenCalledOnce();
+      expect(route).not.toHaveBeenCalledWith(final);
+      await expect(sut.whenDrained()).resolves.toBeUndefined();
+    });
+
     it('should report drained at once when nothing is parked', async () => {
       // Given
       const sut = gateOf();
@@ -296,6 +319,42 @@ describe(ConcurrencyGate, () => {
       expect(arrivingFinal.nak).not.toHaveBeenCalled();
       expect(route).toHaveBeenCalledWith(parkedFinal);
       expect(route).toHaveBeenCalledWith(arrivingFinal);
+    });
+
+    it('should warn once and keep quiet while final deliveries keep arriving during a stall', async () => {
+      // Given a stalled gate
+      vi.useFakeTimers();
+      const logger = createMock<Logger>();
+      const { sut } = hungGate({ logger });
+
+      sut.push(makeMsg('a'));
+      sut.push(makeMsg('parked'));
+      await vi.advanceTimersByTimeAsync(STALL_MS);
+
+      // When final deliveries keep arriving
+      for (let i = 0; i < 5; i += 1) sut.push(makeMsg(`final-${i}`, 5));
+      await vi.advanceTimersByTimeAsync(0);
+
+      // Then the stall was reported once, not per arrival
+      expect(logger.warn).toHaveBeenCalledOnce();
+    });
+
+    it('should hand back a very large backlog without exceeding the call stack', async () => {
+      // Given a million parked messages, half of them final deliveries
+      vi.useFakeTimers();
+      const nak = vi.fn();
+      const { sut } = hungGate({ parkTimer: null });
+
+      sut.push(makeMsg('a'));
+      for (let i = 0; i < 1_000_000; i += 1) {
+        const plain = { subject: 'bulk', info: { deliveryCount: i % 2 === 0 ? 5 : 1 }, nak };
+
+        sut.push(plain as unknown as JsMsg);
+      }
+
+      // When the stall limit passes, Then the release does not throw
+      await expect(vi.advanceTimersByTimeAsync(STALL_MS)).resolves.toBeDefined();
+      expect(nak).toHaveBeenCalledTimes(500_000);
     });
 
     it('should keep the backlog while handlers make progress', async () => {
