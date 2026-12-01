@@ -1,5 +1,31 @@
 # Changelog
 
+## [3.3.0](https://github.com/HorizonRepublic/nestjs-jetstream/compare/nestjs-jetstream-v3.2.0...nestjs-jetstream-v3.3.0) (2026-12-01)
+
+
+### Features
+
+* **api:** export the retry, ack extension, connection and tracing defaults ([a5de8ef](https://github.com/HorizonRepublic/nestjs-jetstream/commit/a5de8efeee1be5e661671e06b06279fbb16a95a2))
+
+
+### Bug Fixes
+
+* **ack-extension:** keep the extension interval within half of ack_wait ([9df7a7f](https://github.com/HorizonRepublic/nestjs-jetstream/commit/9df7a7fcacd069b94b3ab186025d4d60d4ce8c86))
+* **ack-extension:** shorten an interval that reaches ack_wait so handlers never run twice ([a9939b3](https://github.com/HorizonRepublic/nestjs-jetstream/commit/a9939b374e9bb4858776f55bdbe62c3e36fc4aa5))
+* **config:** reject concurrency and timeouts that no handler slot or timer can honour ([a9939b3](https://github.com/HorizonRepublic/nestjs-jetstream/commit/a9939b374e9bb4858776f55bdbe62c3e36fc4aa5))
+* **connection:** warn when an async NATS authenticator outlives the server auth timeout ([78e7784](https://github.com/HorizonRepublic/nestjs-jetstream/commit/78e7784734043e757bd14ebbacbe487a6fec34bc))
+* **otel:** never capture transport, dead-letter or x-b3 headers as span attributes ([b99b8e1](https://github.com/HorizonRepublic/nestjs-jetstream/commit/b99b8e1e872cf5b1c283388d87132c40ec87c13a))
+* **routing:** keep a stalled gate quiet and linear on huge backlogs ([9df7a7f](https://github.com/HorizonRepublic/nestjs-jetstream/commit/9df7a7fcacd069b94b3ab186025d4d60d4ce8c86))
+* **routing:** keep hung-handler limits past the platform timer maximum ([a9939b3](https://github.com/HorizonRepublic/nestjs-jetstream/commit/a9939b374e9bb4858776f55bdbe62c3e36fc4aa5))
+* **routing:** never hand back a parked message on its final delivery ([a9939b3](https://github.com/HorizonRepublic/nestjs-jetstream/commit/a9939b374e9bb4858776f55bdbe62c3e36fc4aa5))
+* **shutdown:** give up parked messages once the handler budget runs out ([9df7a7f](https://github.com/HorizonRepublic/nestjs-jetstream/commit/9df7a7fcacd069b94b3ab186025d4d60d4ce8c86))
+* **site:** point index pages to their real markdown copy ([b99b8e1](https://github.com/HorizonRepublic/nestjs-jetstream/commit/b99b8e1e872cf5b1c283388d87132c40ec87c13a))
+
+
+### Bumps
+
+* **nats:** update nats.js to 3.5.0 ([78e7784](https://github.com/HorizonRepublic/nestjs-jetstream/commit/78e7784734043e757bd14ebbacbe487a6fec34bc))
+
 ## [3.2.0](https://github.com/HorizonRepublic/nestjs-jetstream/compare/nestjs-jetstream-v3.1.0...nestjs-jetstream-v3.2.0) (2026-11-02)
 
 
