@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 const SITE_URL = 'https://nestjs-jetstream.horizon-republic.dev';
 const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const [MAJOR, MINOR] = VERSION.split('.');
+// Set only by the deploy build, so local and preview builds count nothing.
+const ANALYTICS_TOKEN = (process.env.CF_WEB_ANALYTICS_TOKEN ?? '').trim();
 
 const config: Config = {
   title: 'nestjs-jetstream',
@@ -68,6 +70,18 @@ const config: Config = {
     './plugins/github-data.mjs',
   ],
   headTags: [
+    ...(ANALYTICS_TOKEN === ''
+      ? []
+      : [
+          {
+            tagName: 'script',
+            attributes: {
+              defer: 'true',
+              src: 'https://static.cloudflareinsights.com/beacon.min.js',
+              'data-cf-beacon': JSON.stringify({ token: ANALYTICS_TOKEN }),
+            },
+          },
+        ]),
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/img/favicon.svg' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/img/favicon-48.png' } },
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/img/favicon-96.png' } },
@@ -194,7 +208,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Horizon Republic. MIT License.`,
+      copyright: `Copyright © ${new Date().getFullYear()} Horizon Republic. MIT License.${ANALYTICS_TOKEN === '' ? '' : ' Visits are counted with Cloudflare Web Analytics, without cookies.'}`,
     },
     prism: {
       theme: prismThemes.github,

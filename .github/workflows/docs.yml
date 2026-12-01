@@ -41,6 +41,7 @@ jobs:
       - name: Build docs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          CF_WEB_ANALYTICS_TOKEN: b3d268a484bd4cad8ecdae9077516414
         run: pnpm docs:build
 
       - name: Check the Worker config
