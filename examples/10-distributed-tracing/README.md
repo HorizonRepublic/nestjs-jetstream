@@ -14,7 +14,7 @@ Spans are exported to the console with full attributes. Start the example, hit t
 ## Prerequisites
 
 - A running NATS server at `localhost:4222`. The repo's root `docker compose up -d` brings one up.
-- Node.js >= 22.
+- A Node.js version from the [runtime requirements](https://nestjs-jetstream.horizon-republic.dev/docs/getting-started/installation#runtime-requirements).
 
 ## Run
 

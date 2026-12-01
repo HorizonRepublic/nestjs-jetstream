@@ -5,13 +5,15 @@ import { usePluginData } from '@docusaurus/useGlobalData';
 import NavbarMobileSidebarToggle from '@theme/Navbar/MobileSidebar/Toggle';
 import NavbarColorModeToggle from '@theme/Navbar/ColorModeToggle';
 import rootPkg from '../../../../package.json';
+import { projectLinks } from '../../../../tools/docs/project-links.mjs';
 import styles from './styles.module.css';
 
-const NPM_PACKAGE = '@horizon-republic/nestjs-jetstream';
+const LINKS = projectLinks(rootPkg);
+const NPM_PACKAGE = LINKS.packageName;
 const FALLBACK_VERSION = rootPkg.version;
-const GITHUB_HREF = 'https://github.com/HorizonRepublic/nestjs-jetstream';
-const NPM_HREF = 'https://www.npmjs.com/package/@horizon-republic/nestjs-jetstream';
-const CHANGELOG_HREF = 'https://github.com/HorizonRepublic/nestjs-jetstream/releases';
+const GITHUB_HREF = LINKS.repoUrl;
+const NPM_HREF = LINKS.npmUrl;
+const CHANGELOG_HREF = `${LINKS.repoUrl}/releases`;
 const DOCS_PATH = '/docs/';
 const API_PATH = '/docs/reference/api';
 
@@ -68,7 +70,7 @@ export default function SiteNav() {
       </div>
       <Link to="/" className={styles.brand}>
         <span className={styles.brandMark}><BrandMark /></span>
-        <span className={styles.brandScope}>@horizon-republic/nestjs-jetstream</span>
+        <span className={styles.brandScope}>{NPM_PACKAGE}</span>
       </Link>
       <span className={styles.version}>{versionLabel}</span>
       <div className={styles.links}>

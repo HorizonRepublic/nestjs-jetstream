@@ -6,8 +6,14 @@ import rehypeJetstream from './src/plugins/rehype-jetstream.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import rootPkg from '../package.json';
+import { DocsFacts } from '../tools/docs/docs-facts.mjs';
+import { projectLinks } from '../tools/docs/project-links.mjs';
 
-const SITE_URL = 'https://nestjs-jetstream.horizon-republic.dev';
+const LINKS = projectLinks(rootPkg);
+const SITE_URL = LINKS.siteUrl;
+const REPO_URL = LINKS.repoUrl;
+const [ORG_NAME, PROJECT_NAME] = new URL(REPO_URL).pathname.slice(1).split('/');
+const ORG_URL = new URL(`/${ORG_NAME}`, REPO_URL).href;
 const VERSION: string = rootPkg.version;
 const [MAJOR, MINOR] = VERSION.split('.');
 const DAY_MS = 86_400_000;
@@ -26,8 +32,8 @@ const config: Config = {
   favicon: 'favicon.ico',
   url: SITE_URL,
   baseUrl: '/',
-  organizationName: 'HorizonRepublic',
-  projectName: 'nestjs-jetstream',
+  organizationName: ORG_NAME,
+  projectName: PROJECT_NAME,
   trailingSlash: false,
   customFields: { announcementExpires: BAR_EXPIRES },
   future: { v4: { removeLegacyPostBuildHeadAttribute: true }, faster: true },
@@ -44,7 +50,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/HorizonRepublic/nestjs-jetstream/tree/main/website/',
+          editUrl: `${REPO_URL}/tree/main/website/`,
           showLastUpdateTime: true,
           showLastUpdateAuthor: true,
           remarkPlugins: [[npm2yarn, { sync: true, converters: ['pnpm', 'yarn'] }]],
@@ -106,7 +112,7 @@ const config: Config = {
         rel: 'alternate',
         type: 'application/atom+xml',
         title: 'nestjs-jetstream releases',
-        href: 'https://github.com/HorizonRepublic/nestjs-jetstream/releases.atom',
+        href: `${REPO_URL}/releases.atom`,
       },
     },
     { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' } },
@@ -122,13 +128,13 @@ const config: Config = {
             name: 'Horizon Republic',
             url: SITE_URL,
             logo: `${SITE_URL}/favicon-512.png`,
-            sameAs: ['https://github.com/HorizonRepublic'],
+            sameAs: [ORG_URL],
           },
           {
             '@type': 'WebSite',
             '@id': `${SITE_URL}/#website`,
             name: 'nestjs-jetstream',
-            alternateName: ['NestJS JetStream', '@horizon-republic/nestjs-jetstream', 'nestjs-jetstream.horizon-republic.dev'],
+            alternateName: ['NestJS JetStream', LINKS.packageName, new URL(SITE_URL).host],
             description:
               'A NATS JetStream transport for NestJS microservices: durable events, broadcast, ordered delivery, RPC and dead letters.',
             url: SITE_URL,
@@ -165,9 +171,9 @@ const config: Config = {
       items: [
         { to: '/docs/', label: 'Docs', position: 'left', activeBaseRegex: '/docs(?!/reference/api)' },
         { to: '/docs/reference/api', label: 'API Reference', position: 'left', activeBaseRegex: '/docs/reference/api' },
-        { href: 'https://github.com/HorizonRepublic/nestjs-jetstream/releases', label: 'Changelog', position: 'right' },
-        { href: 'https://www.npmjs.com/package/@horizon-republic/nestjs-jetstream', label: 'npm', position: 'right' },
-        { href: 'https://github.com/HorizonRepublic/nestjs-jetstream', label: 'GitHub', position: 'right' },
+        { href: `${REPO_URL}/releases`, label: 'Changelog', position: 'right' },
+        { href: LINKS.npmUrl, label: 'npm', position: 'right' },
+        { href: REPO_URL, label: 'GitHub', position: 'right' },
       ],
     },
     footer: {
@@ -184,16 +190,16 @@ const config: Config = {
         {
           title: 'Community',
           items: [
-            { label: 'GitHub', href: 'https://github.com/HorizonRepublic/nestjs-jetstream' },
-            { label: 'Issues', href: 'https://github.com/HorizonRepublic/nestjs-jetstream/issues' },
-            { label: 'Discussions', href: 'https://github.com/HorizonRepublic/nestjs-jetstream/discussions' },
+            { label: 'GitHub', href: REPO_URL },
+            { label: 'Issues', href: `${REPO_URL}/issues` },
+            { label: 'Discussions', href: `${REPO_URL}/discussions` },
           ],
         },
         {
           title: 'More',
           items: [
-            { label: 'npm', href: 'https://www.npmjs.com/package/@horizon-republic/nestjs-jetstream' },
-            { label: 'Changelog', href: 'https://github.com/HorizonRepublic/nestjs-jetstream/releases' },
+            { label: 'npm', href: LINKS.npmUrl },
+            { label: 'Changelog', href: `${REPO_URL}/releases` },
           ],
         },
       ],
@@ -207,4 +213,22 @@ const config: Config = {
   } satisfies Preset.ThemeConfig,
 };
 
-export default config;
+/** Facts are read from their sources once per build and rendered into every page. */
+export default async function createConfig(): Promise<Config> {
+  const facts = await DocsFacts.load(resolve(process.cwd(), '..'));
+
+  return {
+    ...config,
+    customFields: { ...config.customFields, facts: Object.fromEntries(facts.entries()), links: LINKS },
+    markdown: {
+      ...config.markdown,
+      preprocessor: ({ filePath, fileContent }) => facts.render(fileContent, filePath),
+      // Front matter is parsed from the raw file, before the preprocessor runs.
+      parseFrontMatter: async (params) =>
+        params.defaultParseFrontMatter({
+          ...params,
+          fileContent: facts.render(params.fileContent, params.filePath),
+        }),
+    },
+  };
+}

@@ -2,11 +2,11 @@
 sidebar_position: 3
 sidebar_label: "Cron and intervals"
 title: "Cron and Interval Jobs on NATS JetStream"
-description: "Cron and interval jobs for NestJS on NATS 2.14 message schedules: declared on a handler or created from a client, kept alive across deploys and pods."
+description: "Cron and interval jobs for NestJS on NATS {{nats.capability.RecurringSchedules}} message schedules: declared on a handler or created from a client, kept alive across deploys and pods."
 schema:
   type: Article
   headline: "Cron and Interval Jobs on NATS JetStream"
-  description: "Cron and interval jobs for NestJS on NATS 2.14 message schedules: declared on a handler or created from a client, kept alive across deploys and pods."
+  description: "Cron and interval jobs for NestJS on NATS {{nats.capability.RecurringSchedules}} message schedules: declared on a handler or created from a client, kept alive across deploys and pods."
   datePublished: "2026-10-23"
   dateModified: "2026-12-01"
 ---
@@ -23,7 +23,7 @@ service.
 
 ## Requirements
 
-- **NATS Server >= 2.14** for cron and interval schedules, **>= 2.12** for a
+- **NATS Server >= {{nats.capability.RecurringSchedules}}** for cron and interval schedules, **>= {{nats.capability.MessageSchedules}}** for a
   one-shot `at`. An older server fails the boot, or the call, with a
   `JetstreamCapabilityError`.
 - Upgrade every node of a cluster before enabling schedules. While a schedule's
@@ -212,7 +212,7 @@ must capture the schedule namespace, `{prefix}_cron.>` or
 
 Every error class and reason: [Errors](/docs/reference/errors).
 
-<Example dir="12-recurring-schedules">A cron schedule declared on a handler, plus schedules created, cancelled and listed from a client at runtime. Needs NATS 2.14.</Example>
+<Example dir="12-recurring-schedules">A cron schedule declared on a handler, plus schedules created, cancelled and listed from a client at runtime. Needs NATS {{nats.capability.RecurringSchedules}}.</Example>
 
 ## See also
 

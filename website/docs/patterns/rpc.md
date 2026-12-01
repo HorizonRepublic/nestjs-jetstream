@@ -115,7 +115,7 @@ If the server is down, the command waits in the stream and runs when a server st
 | **Persistence**      | None                                   | Command stored in a stream before delivery               |
 | **Server offline**   | Immediate `no responders` error        | Command waits in the stream until a server starts        |
 | **Retry on failure** | None                                   | None (`max_deliver: 1`), error returned to the caller    |
-| **Default timeout**  | 30 seconds                             | 3 minutes                                                |
+| **Default timeout**  | {{defaults.rpc.core}}                  | {{defaults.rpc.jetstream}}                               |
 | **Load balancing**   | NATS queue group                       | JetStream consumer, one delivery                         |
 | **Use case**         | Low-latency queries, real-time lookups | Commands that must not be lost (payments, state changes) |
 
@@ -176,7 +176,7 @@ export class CustomRpcFilter implements RpcExceptionFilter<RpcException> {
 - **Client**: how long `send()` waits before rejecting.
 - **Server, JetStream mode only**: how long the handler has before the message is terminated.
 
-It defaults to 30 seconds in Core mode and 3 minutes in JetStream mode.
+It defaults to {{defaults.rpc.core}} in Core mode and {{defaults.rpc.jetstream}} in JetStream mode.
 
 ```typescript
 JetstreamModule.forRoot({

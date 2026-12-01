@@ -28,13 +28,13 @@ The primary knob is the consumer's `max_ack_pending`: the cap on messages delive
 
 ### Configuration options
 
-| Option                       | Default                    | Effect                            |
-| ---------------------------- | -------------------------- | --------------------------------- |
-| `consumer.max_ack_pending`   | 100                        | Max in-flight unacked messages    |
-| `consumer.ack_wait`          | 10s (events) / 5min (RPC)  | Ack deadline before redelivery    |
-| `concurrency`                | unlimited                  | Limits parallel handler execution |
-| `consume.max_messages`       | 100 (`@nats-io/jetstream`) | Internal prefetch buffer size     |
-| `consume.threshold_messages` | 75% of max_messages        | Auto-refill trigger               |
+| Option                       | Default                                                                             | Effect                            |
+| ---------------------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| `consumer.max_ack_pending`   | {{defaults.consumer.maxAckPending}}                                                 | Max in-flight unacked messages    |
+| `consumer.ack_wait`          | {{defaults.consumer.ackWait}} (events) / {{defaults.consumer.commandAckWait}} (RPC) | Ack deadline before redelivery    |
+| `concurrency`                | unlimited                                                                           | Limits parallel handler execution |
+| `consume.max_messages`       | 100 (`@nats-io/jetstream`)                                                          | Internal prefetch buffer size     |
+| `consume.threshold_messages` | 75% of max_messages                                                                 | Auto-refill trigger               |
 
 ### How these interact
 
@@ -74,7 +74,7 @@ Set `concurrency` at or below `max_ack_pending`; above it, the server-side cap i
 
 A queued message is kept alive with `msg.working()` until a slot frees, whether or not `ackExtension` is on, so a backlog that takes longer than `ack_wait` to drain is not redelivered. The time in the queue does not count against `ackExtension.maxDuration`, which bounds the handler alone.
 
-A queue only waits while handlers make progress. When no handler has started or finished for `ackExtension.maxDuration` (5 minutes by default, ack extension on or off), every slot is taken to be held by a hung handler: the pod logs a warning once and hands its queue back with a 2-second `nak` delay so other pods take it, and does the same with every message that arrives until a slot frees again. Each hand-back counts as a delivery towards `max_deliver`, so a message on its final delivery is never handed back: it waits here for a slot. With `maxDuration: Infinity` the queue waits indefinitely. `concurrency` must be a positive integer.
+A queue only waits while handlers make progress. When no handler has started or finished for `ackExtension.maxDuration` ({{defaults.ackExtension.max}} by default, ack extension on or off), every slot is taken to be held by a hung handler: the pod logs a warning once and hands its queue back with a `nak` delayed by {{defaults.stall.handBackDelay}} so other pods take it, and does the same with every message that arrives until a slot frees again. Each hand-back counts as a delivery towards `max_deliver`, so a message on its final delivery is never handed back: it waits here for a slot. With `maxDuration: Infinity` the queue waits indefinitely. `concurrency` must be a positive integer.
 
 The client refills its prefetch as messages arrive, not as handlers finish, so `consume.max_messages` does not bound the queue; `max_ack_pending` does. It is shared by every replica of the service, so a busy replica can hold messages an idle one could take. With several replicas, keep `max_ack_pending` near `concurrency` times the replica count.
 
@@ -93,7 +93,7 @@ events: {
 
 The transport calls `msg.working()` every half `ack_wait`, which resets the deadline on the server.
 
-Extension stops after 5 minutes per message, so a hung handler cannot hold its message forever. The transport logs a warning naming the subject, and the server redelivers the message once `ack_wait` runs out. The first handler keeps running, and keeps its concurrency slot, until it returns. On the last delivery, the same limit decides when a running handler counts as hung and its message goes to the [dead-letter queue](/docs/guides/dead-letter-queue#deliveries-no-handler-settled). Set the limit to the slowest legitimate run, or `Infinity` to remove it:
+Extension stops after {{defaults.ackExtension.max}} per message by default, so a hung handler cannot hold its message forever. The transport logs a warning naming the subject, and the server redelivers the message once `ack_wait` runs out. The first handler keeps running, and keeps its concurrency slot, until it returns. On the last delivery, the same limit decides when a running handler counts as hung and its message goes to the [dead-letter queue](/docs/guides/dead-letter-queue#deliveries-no-handler-settled). Set the limit to the slowest legitimate run, or `Infinity` to remove it:
 
 ```typescript
 events: {
@@ -112,7 +112,7 @@ All streams default to [S2 compression](https://github.com/klauspost/compress/tr
 
 ## Connection defaults
 
-The transport reconnects without limit, once per second (`maxReconnectAttempts: -1`, `reconnectTimeWait: 1000`). See [Connection Defaults](/docs/reference/default-configs#connection-defaults) to override.
+The transport reconnects without limit, once every {{defaults.connection.reconnectTimeWait}} (`maxReconnectAttempts: {{defaults.connection.maxReconnectAttempts}}`, `reconnectTimeWait: {{defaults.connection.reconnectTimeWaitMs}}`). See [Connection Defaults](/docs/reference/default-configs#connection-defaults) to override.
 
 ## Complete example
 

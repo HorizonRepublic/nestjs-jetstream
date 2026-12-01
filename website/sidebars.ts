@@ -1,4 +1,6 @@
 import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
+import rootPkg from '../package.json' with { type: 'json' };
+import { projectLinks } from '../tools/docs/project-links.mjs';
 
 /** Grouped by reader task, not by code structure. */
 const sidebars: SidebarsConfig = {
@@ -108,7 +110,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'link',
       label: "What's new",
-      href: 'https://github.com/HorizonRepublic/nestjs-jetstream/releases',
+      href: `${projectLinks(rootPkg).repoUrl}/releases`,
     },
   ],
 };

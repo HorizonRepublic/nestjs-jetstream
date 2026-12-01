@@ -105,7 +105,7 @@ export type JetStreamRpcConfig = Extract<RpcConfig, { mode: 'jetstream' }>;
  * first one, and the last entry repeats once the curve runs out. `false` naks
  * immediately, which burns every attempt as fast as the handler can fail.
  *
- * @default [2000, 10000, 30000, 60000]
+ * @default {@link DEFAULT_RETRY_DELAYS_MS}
  */
 export type RetryConfig = readonly number[] | false;
 
@@ -242,14 +242,14 @@ export interface OrderedEventOverrides {
 export interface MetadataRegistryOptions {
   /**
    * KV bucket name.
-   * @default 'handler_registry'
+   * @default {@link DEFAULT_METADATA_BUCKET}
    */
   bucket?: string;
 
   /**
    * Number of KV bucket replicas. Must be an odd number (1, 3, 5, 7, ...).
    * Requires a NATS cluster with at least this many nodes.
-   * @default 1
+   * @default {@link DEFAULT_METADATA_REPLICAS}
    */
   replicas?: number;
 
@@ -260,7 +260,7 @@ export interface MetadataRegistryOptions {
    * The transport refreshes entries every `ttl / 2` while the pod is alive.
    * When the pod stops (graceful or crash), entries expire after this duration.
    *
-   * @default 30_000 (30 seconds)
+   * @default {@link DEFAULT_METADATA_TTL}
    */
   ttl?: number;
 }
@@ -423,7 +423,7 @@ export interface JetstreamModuleOptions {
   /**
    * Graceful shutdown timeout in ms.
    * Handlers exceeding this are abandoned.
-   * @default 10_000
+   * @default {@link DEFAULT_SHUTDOWN_TIMEOUT}
    */
   shutdownTimeout?: number;
 

@@ -1,4 +1,7 @@
-const SITE = 'https://nestjs-jetstream.horizon-republic.dev';
+import rootPkg from '../../package.json';
+import { projectLinks } from '../../tools/docs/project-links.mjs';
+
+const SITE = projectLinks(rootPkg).siteUrl;
 const MAX_BODY = 2048;
 
 const reply = (status, body) =>

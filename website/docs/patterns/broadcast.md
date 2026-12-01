@@ -94,7 +94,7 @@ Each consumer retries its own copy. The orders consumer fails attempt 1 with a `
 
 ## Retention window
 
-A broadcast stays in the shared stream for 1 hour by default, or until the stream holds 256 MB, 500,000 messages or 50,000 on one subject; the oldest goes first. A service that is down or still deploying when a message ages out never receives it, and nothing reports the gap: its consumer carries on from the oldest message still in the stream.
+A broadcast stays in the shared stream for {{defaults.stream.broadcast.maxAge}} by default, or until the stream holds {{defaults.stream.broadcast.maxBytes}}, {{defaults.stream.broadcast.maxMsgs}} messages or {{defaults.stream.broadcast.maxMsgsPerSubject}} on one subject; the oldest goes first. A service that is down or still deploying when a message ages out never receives it, and nothing reports the gap: its consumer carries on from the oldest message still in the stream.
 
 That suits signals where only the latest state matters and a missed one does no harm: cache invalidation, feature flags, config reload. An event that every receiving service must process, such as an order that billing and shipping both act on, belongs in a [workqueue event](/docs/patterns/events) sent to each of those services. It stays in the receiver's own stream until a consumer handles it, and once that stream is full the publish fails instead of evicting an unprocessed message.
 
@@ -102,7 +102,7 @@ To widen the window, raise `broadcast.stream.max_age` on every service, as the n
 
 ### A recreated consumer resumes where it stopped
 
-If this service's broadcast consumer disappears while the service runs, self-healing recreates it from the stream sequence after its last known ack floor, which each pod rereads every 10 seconds. The recreated consumer does not replay the history the stream still holds, and it loses nothing published while it was gone.
+If this service's broadcast consumer disappears while the service runs, self-healing recreates it from the stream sequence after its last known ack floor, which each pod rereads every {{defaults.broadcast.positionRefresh}}. The recreated consumer does not replay the history the stream still holds, and it loses nothing published while it was gone.
 
 It may deliver some broadcasts twice. The ack floor is the last sequence below which every message is acknowledged, so a single slow message holds it back: everything acknowledged after that message, possibly minutes of broadcasts, arrives again, along with whatever was acknowledged since the last read.
 
@@ -128,11 +128,11 @@ JetstreamModule.forRoot({
 });
 ```
 
-- **`broadcast.stream`** changes the one stream everybody shares. `max_age` (1 hour by default) is the [retention window](#retention-window).
+- **`broadcast.stream`** changes the one stream everybody shares. `max_age` ({{defaults.stream.broadcast.maxAge}} by default) is the [retention window](#retention-window).
 - **`broadcast.consumer`**, **`broadcast.retry`** and **`broadcast.concurrency`** apply only to this service's consumer, `{service}__microservice_broadcast-consumer`. Payments can retry ten times while orders retries five.
 
 :::warning Stream config is global
-Every service writes its `broadcast.stream` settings to the shared stream on startup, defaults included, and the last one to start wins for mutable properties. A service that leaves `broadcast.stream` unset resets `max_age` to 1 hour when it starts, and lowering `max_age` deletes every message older than the new value at once. Give every service that uses broadcast the same `broadcast.stream` settings, ideally from one shared constant.
+Every service writes its `broadcast.stream` settings to the shared stream on startup, defaults included, and the last one to start wins for mutable properties. A service that leaves `broadcast.stream` unset resets `max_age` to {{defaults.stream.broadcast.maxAge}} when it starts, and lowering `max_age` deletes every message older than the new value at once. Give every service that uses broadcast the same `broadcast.stream` settings, ideally from one shared constant.
 
 The transport logs each change it applies, so drift shows up in the logs. A conflict on an immutable property such as `storage` only logs a warning unless `provisioning.allowDestructiveMigration` is on.
 :::

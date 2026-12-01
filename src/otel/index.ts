@@ -11,7 +11,12 @@ export {
 
 export { JetstreamTrace, DEFAULT_TRACES } from './trace-kinds';
 
-export { ConsumeKind, PublishKind } from './config';
+export {
+  ConsumeKind,
+  DEFAULT_CAPTURE_BODY_MAX_BYTES,
+  DEFAULT_CAPTURE_HEADERS,
+  PublishKind,
+} from './config';
 
 export type {
   CaptureBodyOptions,

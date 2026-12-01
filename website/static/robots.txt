@@ -35,4 +35,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://nestjs-jetstream.horizon-republic.dev/sitemap.xml
+Sitemap: {{site.url}}/sitemap.xml

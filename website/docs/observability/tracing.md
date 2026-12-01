@@ -103,13 +103,13 @@ otel?: boolean | {
 
   /**
    * Header allowlist. Glob-supported (e.g. `['x-*', '!x-internal-*']`).
-   * @default ['x-request-id']
+   * @default ['{{defaults.otel.captureHeaders}}']
    *
    * Some headers are never captured, see Security and privacy below.
    */
   captureHeaders?: string[] | boolean;
 
-  /** Capture message payloads. `true` means maxBytes 4096. @default false */
+  /** Capture message payloads. `true` means maxBytes {{defaults.otel.captureBodyMaxBytes}}. @default false */
   captureBody?: boolean | { maxBytes?: number; subjectAllowlist?: string[] };
 
   /** Synchronous hooks for custom span enrichment. */
@@ -151,7 +151,7 @@ otel: {
 
 ### `captureHeaders`
 
-Captures matching headers as `messaging.header.<name>` span attributes, matched case-insensitively. Default allowlist is `['x-request-id']`. Glob wildcards (`x-*`, `*-id`) and exclusions (`!x-internal-*`) are supported.
+Captures matching headers as `messaging.header.<name>` span attributes, matched case-insensitively. Default allowlist is `['{{defaults.otel.captureHeaders}}']`. Glob wildcards (`x-*`, `*-id`) and exclusions (`!x-internal-*`) are supported.
 
 These are never captured, whatever the allowlist says:
 
@@ -171,7 +171,7 @@ Captures the message payload as a `messaging.nats.message.body` span attribute. 
 Message payloads commonly contain PII, credentials, financial data, or content regulated by GDPR, HIPAA, or PCI-DSS. Enabling body capture in production is almost always a policy violation. Keep the default unless you are in a controlled environment, or pair the capture with a custom `SpanProcessor` that scrubs or drops the attribute before export.
 :::
 
-Payloads are UTF-8 decoded where possible and base64 otherwise, then truncated at `maxBytes` (default 4096). A truncated payload carries a `messaging.nats.message.body.truncated` attribute. `subjectAllowlist` takes `*` globs and limits capture to matching subjects.
+Payloads are UTF-8 decoded where possible and base64 otherwise, then truncated at `maxBytes` (default {{defaults.otel.captureBodyMaxBytes}}). A truncated payload carries a `messaging.nats.message.body.truncated` attribute. `subjectAllowlist` takes `*` globs and limits capture to matching subjects.
 
 ```ts
 otel: {

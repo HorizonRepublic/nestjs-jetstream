@@ -26,7 +26,7 @@ Each call checks every connection for three things:
 2. **RTT latency**: a round-trip ping to the server through `nc.rtt()`, in milliseconds.
 3. **Consumption**: did the connection finish starting, and is every consumer it runs live?
 
-A closed connection, a failed ping, or a ping with no answer within 5 seconds marks that connection unhealthy. The timeout keeps a stalled server from holding the probe open.
+A closed connection, a failed ping, or a ping with no answer within {{defaults.health.probeTimeout}} marks that connection unhealthy. The timeout keeps a stalled server from holding the probe open.
 
 ### Consumption
 
@@ -48,7 +48,7 @@ A live connection does not mean messages are flowing. A consumer can be stuck in
 ```
 
 - `state` is `active` while consuming, `starting` until the flow is live for the first time, and `recovering` once a live flow went down and is restarting.
-- A flow turns `healthy: false` only after it has not been live for **30 seconds**. A NATS restart or a consumer that self-healing recreates within that window does not count, and once the connection comes back every flow retries at once instead of waiting out its backoff.
+- A flow turns `healthy: false` only after it has not been live for **{{defaults.health.stallThreshold}}**. A NATS restart or a consumer that self-healing recreates within that window does not count, and once the connection comes back every flow retries at once instead of waiting out its backoff.
 - `consuming` is `false` when any flow is unhealthy, and also while the connection has not finished starting: still provisioning, waiting for a migration, or a non-critical connection retrying its start in the background.
 - `consuming: false` sets `degraded: true`. By default it **does not** fail `isHealthy()`: a missing stream, a missing externally managed consumer or another pod's migration affects every replica at once, so failing readiness on them would take the whole fleet out of rotation, HTTP traffic included. Alert on `degraded`, or opt in with [`requireConsumers`](#requireconsumers-fail-readiness-on-stalled-consumers).
 
@@ -163,7 +163,7 @@ export class HealthController {
 this.jetstream.isHealthy('nats', { requireConsumers: true });
 ```
 
-With `requireConsumers: true`, `isHealthy()` also reports `down` while a critical connection has `consuming: false`: a consumer has not been live for 30 seconds, or the connection has not finished starting. A non-critical connection still only sets `degraded`.
+With `requireConsumers: true`, `isHealthy()` also reports `down` while a critical connection has `consuming: false`: a consumer has not been live for {{defaults.health.stallThreshold}}, or the connection has not finished starting. A non-critical connection still only sets `degraded`.
 
 Use it on a **readiness** probe, and only for a service that does nothing but consume, where a pod that cannot consume has no reason to receive traffic. Leave it off for a service that also serves HTTP: when the cause is shared, every replica drops out of rotation together. Never use it on liveness.
 

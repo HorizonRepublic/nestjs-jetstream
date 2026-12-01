@@ -5,7 +5,7 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
-    "build": "node scripts/og/generate.mjs && docusaurus build && pagefind --site build",
+    "build": "node scripts/og/generate.mjs && docusaurus build && node ../tools/docs/render-build.mjs build && pagefind --site build",
     "swizzle": "docusaurus swizzle",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear"

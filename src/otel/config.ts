@@ -115,7 +115,7 @@ export interface CaptureBodyOptions {
    * truncated; a `messaging.nats.message.body.truncated` attribute is
    * added to indicate truncation occurred.
    *
-   * @default 4096
+   * @default {@link DEFAULT_CAPTURE_BODY_MAX_BYTES}
    */
   readonly maxBytes?: number;
 
@@ -170,7 +170,7 @@ export interface OtelOptions {
    * `sentry-trace`, `b3`, `x-b3-*`, `uber-trace-id`) and server-managed
    * `Nats-*` headers are always suppressed regardless of the allowlist.
    *
-   * @default ['x-request-id']
+   * @default {@link DEFAULT_CAPTURE_HEADERS}
    */
   readonly captureHeaders?: readonly string[] | boolean;
 
@@ -178,7 +178,7 @@ export interface OtelOptions {
    * Capture the message payload as the `messaging.nats.message.body` span
    * attribute. Defaults to `false` for privacy and cost reasons.
    *
-   * Passing `true` captures up to 4 KiB per message. Use the object form
+   * Passing `true` captures up to {@link DEFAULT_CAPTURE_BODY_MAX_BYTES} bytes per message. Use the object form
    * for finer control over size and subject scope.
    *
    * SECURITY / GDPR: payloads commonly contain PII, credentials, financial
@@ -275,8 +275,11 @@ export interface ResolvedOtelOptions {
   errorClassifier(err: unknown): ErrorClassification;
 }
 
-const DEFAULT_CAPTURE_HEADERS: readonly string[] = ['x-request-id'];
-const DEFAULT_CAPTURE_BODY_MAX_BYTES = 4096;
+/** Headers captured as span attributes when `captureHeaders` is unset. */
+export const DEFAULT_CAPTURE_HEADERS: readonly string[] = ['x-request-id'];
+
+/** Bytes of payload captured when `captureBody` is `true` or sets no `maxBytes`. */
+export const DEFAULT_CAPTURE_BODY_MAX_BYTES = 4096;
 
 /**
  * NestJS wraps a bare `throw new Error(...)` from a handler into

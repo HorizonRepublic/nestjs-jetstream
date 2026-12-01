@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
+import rootPkg from '../../../../package.json';
+import { projectLinks } from '../../../../tools/docs/project-links.mjs';
 import styles from './styles.module.css';
 
-const ISSUES = 'https://github.com/HorizonRepublic/nestjs-jetstream/issues/new';
+const ISSUES = `${projectLinks(rootPkg).repoUrl}/issues/new`;
 
 const send = (page, helpful, comment) =>
   fetch('/api/feedback', {

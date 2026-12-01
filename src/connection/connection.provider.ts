@@ -19,6 +19,7 @@ import { ConnectionErrorReason, JetstreamConnectionError } from '../errors';
 import { EventBus } from '../hooks';
 import { TransportEvent } from '../interfaces';
 import type { JetstreamModuleOptions } from '../interfaces';
+import { DEFAULT_CONNECTION_OPTIONS } from '../jetstream.constants';
 import {
   ATTR_NATS_CONNECTION_SERVER,
   beginConnectionLifecycleSpan,
@@ -32,11 +33,6 @@ import {
 } from '../otel';
 import type { IgnoredStatus, IgnoredStatusType } from './connection.types';
 import { ServerCapabilities } from './server-capabilities';
-
-const DEFAULT_OPTIONS: Partial<ConnectionOptions> = {
-  maxReconnectAttempts: -1,
-  reconnectTimeWait: 1_000,
-};
 
 /**
  * Manages the lifecycle of a single NATS connection shared across the application.
@@ -309,7 +305,7 @@ export class ConnectionProvider {
   private async establish(): Promise<NatsConnection> {
     try {
       const nc = await connect({
-        ...DEFAULT_OPTIONS,
+        ...DEFAULT_CONNECTION_OPTIONS,
         // Default the NATS connection name to the OTel-derived service name so
         // `nats server info` lines up with span attributes, but let user-supplied
         // `connectionOptions.name` win when set.

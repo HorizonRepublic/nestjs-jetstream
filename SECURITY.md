@@ -2,12 +2,12 @@
 
 ## Supported versions
 
-| Version | Supported |
-| ------- | --------- |
-| 3.x     | Yes       |
-| < 3.0   | No        |
+| Version                | Supported |
+| ---------------------- | --------- |
+| Current major release  | Yes       |
+| Earlier major releases | No        |
 
-Fixes ship in the latest 3.x release.
+Fixes ship in the latest release of the current major version.
 
 ## Reporting a vulnerability
 

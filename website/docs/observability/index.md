@@ -72,11 +72,11 @@ Trace context travels in NATS message headers, so one trace follows a message fr
 | `RpcClientSend` | `CLIENT`   | the full RPC round-trip on the caller                        |
 | `DeadLetter`    | `INTERNAL` | a message that exhausts its delivery attempts                |
 
-Connection lifecycle, self-healing, provisioning, migration and shutdown spans are opt-in through `otel.traces`. Header capture is an allowlist, `x-request-id` by default, and payload capture is off unless you turn it on. Hooks such as `consumeHook` let you add your own attributes. The span catalog and every option are on the [tracing page](/docs/observability/tracing).
+Connection lifecycle, self-healing, provisioning, migration and shutdown spans are opt-in through `otel.traces`. Header capture is an allowlist, `{{defaults.otel.captureHeaders}}` by default, and payload capture is off unless you turn it on. Hooks such as `consumeHook` let you add your own attributes. The span catalog and every option are on the [tracing page](/docs/observability/tracing).
 
 ## What metrics give you
 
-Metrics answer aggregate questions: does a consumer keep up, what is the p99 handler latency for `order.created`, how many messages reached the DLQ in the last hour. Names start with `jetstream_`, and every label value is bounded, so cardinality grows with your handler count only.
+Metrics answer aggregate questions: does a consumer keep up, what is the p99 handler latency for `order.created`, how many messages reached the DLQ in the last hour. Names start with `{{defaults.metrics.prefix}}` by default, and every label value is bounded, so cardinality grows with your handler count only.
 
 | Question                        | Metric                                                                     |
 | ------------------------------- | -------------------------------------------------------------------------- |
@@ -87,7 +87,7 @@ Metrics answer aggregate questions: does a consumer keep up, what is the p99 han
 | Do RPC callers give up?         | `jetstream_rpc_timeout_total` by `side`, `jetstream_rpc_duration_seconds`  |
 | Is NATS reachable?              | `jetstream_connection_up`                                                  |
 
-Gauges are polled every 15 seconds by default (`metrics.pollInterval`); counters and histograms update from transport events as they happen. The full catalog, bucket layout and PromQL starters are on the [metrics page](/docs/observability/metrics).
+Gauges are polled every {{defaults.metrics.pollInterval}} by default (`metrics.pollInterval`); counters and histograms update from transport events as they happen. The full catalog, bucket layout and PromQL starters are on the [metrics page](/docs/observability/metrics).
 
 ## Beyond traces and metrics
 

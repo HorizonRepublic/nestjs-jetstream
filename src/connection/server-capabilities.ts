@@ -9,7 +9,7 @@ import type { CapabilityRequirement } from './server-capabilities.types';
  * Measured against real servers. 2.10 reports no level and silently ignores
  * both TTL and schedule flags; 2.11.0 reports 1, 2.12.0 reports 2, 2.14.0 reports 4.
  */
-const REQUIREMENTS: Readonly<Record<NatsCapability, CapabilityRequirement>> = {
+export const CAPABILITY_REQUIREMENTS: Readonly<Record<NatsCapability, CapabilityRequirement>> = {
   [NatsCapability.MessageTtl]: { apiLevel: 1, natsVersion: '2.11' },
   [NatsCapability.MessageSchedules]: { apiLevel: 2, natsVersion: '2.12' },
   [NatsCapability.RecurringSchedules]: { apiLevel: 4, natsVersion: '2.14' },
@@ -59,7 +59,7 @@ export class ServerCapabilities {
   }
 
   public supports(capability: NatsCapability): boolean {
-    return this.apiLevel >= REQUIREMENTS[capability].apiLevel;
+    return this.apiLevel >= CAPABILITY_REQUIREMENTS[capability].apiLevel;
   }
 
   /**
@@ -70,7 +70,7 @@ export class ServerCapabilities {
   public assert(capability: NatsCapability, usage: string): void {
     if (this.supports(capability)) return;
 
-    const { apiLevel, natsVersion } = REQUIREMENTS[capability];
+    const { apiLevel, natsVersion } = CAPABILITY_REQUIREMENTS[capability];
 
     throw new JetstreamCapabilityError(
       capability,

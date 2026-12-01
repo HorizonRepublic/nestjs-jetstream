@@ -27,7 +27,8 @@ import {
 import { EventRouter, PatternRegistry, RpcRouter } from './routing';
 
 const RETRY_BASE_DELAY_MS = 1_000;
-const RETRY_MAX_DELAY_MS = 30_000;
+
+export const RETRY_MAX_DELAY_MS = 30_000;
 
 /**
  * NestJS custom transport strategy for NATS JetStream.

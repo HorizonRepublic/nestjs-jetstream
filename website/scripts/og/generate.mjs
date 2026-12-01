@@ -15,6 +15,7 @@ const site = join(here, '..', '..');
 const docsDir = join(site, 'docs');
 const outDir = join(site, 'static', 'img', 'og');
 const fonts = [join(here, 'Inter-Medium.ttf'), join(here, 'Inter-Bold.ttf')];
+const PACKAGE_NAME = JSON.parse(readFileSync(join(site, '..', 'package.json'), 'utf8')).name;
 
 const W = 1200;
 const H = 630;
@@ -107,7 +108,7 @@ const card = ({ title, section, tone }) => {
   <rect x="96" y="112" width="44" height="6" rx="3" fill="${tone}"/>
   <text x="96" y="168" font-family="Inter" font-weight="500" font-size="30" fill="${tone}">${escape(section)}</text>
   ${titleText}
-  <text x="96" y="548" font-family="Inter" font-weight="500" font-size="26" fill="#8f97a8">@horizon-republic/nestjs-jetstream</text>
+  <text x="96" y="548" font-family="Inter" font-weight="500" font-size="26" fill="#8f97a8">${escape(PACKAGE_NAME)}</text>
   <text x="${W - 96}" y="548" text-anchor="end" font-family="Inter" font-weight="500" font-size="26" fill="#5b6475">NestJS · NATS JetStream</text>
 </svg>`;
 };

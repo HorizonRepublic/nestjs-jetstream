@@ -2,11 +2,11 @@
 sidebar_position: 2
 sidebar_label: "Delayed messages"
 title: "Delayed Messages with NATS JetStream"
-description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS 2.12): scheduleAt(), the stream flag, max_age limits and caveats."
+description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS {{nats.capability.MessageSchedules}}): scheduleAt(), the stream flag, max_age limits and caveats."
 schema:
   type: Article
   headline: "Delayed Messages with NATS JetStream"
-  description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS 2.12): scheduleAt(), the stream flag, max_age limits and caveats."
+  description: "One-shot delayed event delivery in NestJS via the NATS Nats-Schedule header (NATS {{nats.capability.MessageSchedules}}): scheduleAt(), the stream flag, max_age limits and caveats."
   datePublished: "2026-04-01"
   dateModified: "2026-12-01"
 ---
@@ -16,7 +16,7 @@ schema:
 > **Use when:** an event should reach its handler later instead of now.
 > **You get:** one-shot delayed delivery through NATS message scheduling, and the limits around it.
 
-`scheduleAt()` publishes an event now and NATS delivers it at the given time ([ADR-51](https://github.com/nats-io/nats-architecture-and-design/blob/main/adr/ADR-51.md)). It needs NATS 2.12 and `allow_msg_schedules: true` on the target stream. For delays past the stream's `max_age`, recurring jobs or a schedule you can cancel, see the [overview](./scheduling-overview).
+`scheduleAt()` publishes an event now and NATS delivers it at the given time ([ADR-51](https://github.com/nats-io/nats-architecture-and-design/blob/main/adr/ADR-51.md)). It needs NATS {{nats.capability.MessageSchedules}} and `allow_msg_schedules: true` on the target stream. For delays past the stream's `max_age`, recurring jobs or a schedule you can cancel, see the [overview](./scheduling-overview).
 
 ## Enable it on the stream
 
@@ -69,7 +69,7 @@ For a longer delay, use [`client.schedule()` with `{ at }`](./recurring-schedule
 
 - **Events and broadcasts only.** For RPC (`client.send()`) the transport logs a warning and ignores `scheduleAt()`. For [`ordered:` patterns](/docs/patterns/ordered-events) it throws, because NATS needs the holder and its target in the same stream.
 - **Future dates only.** A date that is not in the future throws.
-- **Server version.** On a server older than 2.12, `scheduleAt()` and `allow_msg_schedules` throw a `JetstreamCapabilityError`. Such servers accept the flag and never fire the schedule.
+- **Server version.** On a server older than {{nats.capability.MessageSchedules}}, `scheduleAt()` and `allow_msg_schedules` throw a `JetstreamCapabilityError`. Such servers accept the flag and never fire the schedule.
 - **`ttl()` starts at delivery.** Combined with `scheduleAt()`, the TTL is sent as `Nats-Schedule-TTL` and counts from the moment the schedule fires.
 
 <Example dir="06-scheduling">A notification service schedules a reminder ten seconds ahead with `scheduleAt()`; the handler logs it when NATS fires it.</Example>

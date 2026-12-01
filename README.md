@@ -14,6 +14,8 @@
   <a href="https://www.npmjs.com/package/@horizon-republic/nestjs-jetstream"><img src="https://img.shields.io/npm/v/@horizon-republic/nestjs-jetstream" alt="npm version"/></a>
   <a href="https://github.com/HorizonRepublic/nestjs-jetstream/actions/workflows/coverage.yml"><img src="https://github.com/HorizonRepublic/nestjs-jetstream/actions/workflows/coverage.yml/badge.svg?branch=main" alt="CI status"/></a>
   <a href="https://codecov.io/gh/HorizonRepublic/nestjs-jetstream"><img src="https://codecov.io/gh/HorizonRepublic/nestjs-jetstream/graph/badge.svg?token=40IPSWFMT4" alt="test coverage"/></a>
+  <a href="https://nestjs-jetstream.horizon-republic.dev/docs/getting-started/installation#runtime-requirements"><img src="https://img.shields.io/node/v/@horizon-republic/nestjs-jetstream" alt="Node.js version"/></a>
+  <a href="https://nestjs-jetstream.horizon-republic.dev/docs/getting-started/installation#peer-dependencies"><img src="https://img.shields.io/npm/dependency-version/@horizon-republic/nestjs-jetstream/peer/@nestjs/core" alt="NestJS peer range"/></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/github/license/HorizonRepublic/nestjs-jetstream" alt="MIT license"/></a>
 </p>
 
@@ -92,9 +94,9 @@ its original headers. A `traceparent` header rides through every hop.
 npm i @horizon-republic/nestjs-jetstream
 ```
 
-Requires Node >= 22, NestJS 10 to 12, and NATS Server >= 2.10 with JetStream
-enabled. Scheduling features need a newer server; see
-[NATS server versions](https://nestjs-jetstream.horizon-republic.dev/docs/getting-started/installation#nats-server-versions).
+Supported Node.js, NestJS and NATS Server versions, and the features that need a
+newer server, are listed under
+[runtime requirements](https://nestjs-jetstream.horizon-republic.dev/docs/getting-started/installation#runtime-requirements).
 Upgrading from 2.x? Read
 [Upgrading](https://nestjs-jetstream.horizon-republic.dev/docs/reference/upgrading).
 

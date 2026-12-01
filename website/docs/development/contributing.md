@@ -50,30 +50,30 @@ We welcome contributions from the community. The full contribution guidelines li
 
 ## Prerequisites
 
-- Node.js >= 22.22: the build and test tooling needs it, while the published package runs on any Node.js 22
-- pnpm >= 12.25.1
+- Node.js >= {{node.dev}}: the build and test tooling needs it, while the published package runs on any Node.js {{node.min}}
+- pnpm {{pnpm.version}}, which Corepack and `pnpm/action-setup` pick up from `packageManager`
 - Docker (integration tests use [Testcontainers](https://testcontainers.com/) to start NATS automatically)
 
 ## Development Commands
 
-| Command             | Description                                                        |
-| ------------------- | ------------------------------------------------------------------ |
-| `pnpm build`        | Build the library with tsdown, dual CJS/ESM                        |
-| `pnpm build:watch`  | Build in watch mode                                                |
-| `pnpm typecheck`    | Type-check the library, the tests and the examples                 |
-| `pnpm lint`         | Lint with oxlint, type-aware rules included                        |
-| `pnpm lint:fix`     | Lint and apply fixes                                               |
-| `pnpm lint:md`      | Lint markdown structure with markdownlint                          |
-| `pnpm format`       | Format source and docs with oxfmt                                  |
-| `pnpm format:check` | Check formatting without writing                                   |
-| `pnpm test`         | Run unit and integration tests in parallel                         |
-| `pnpm test:watch`   | Run tests in watch mode                                            |
-| `pnpm test:cov`     | Run tests with coverage                                            |
-| `pnpm bench`        | Run the benchmark harness                                          |
-| `pnpm docs:api`     | Regenerate the TypeDoc API reference                               |
-| `pnpm docs:dev`     | Regenerate the API reference, then start the Docusaurus dev server |
-| `pnpm docs:build`   | Regenerate the API reference, then build the site                  |
-| `pnpm docs:serve`   | Serve the built site locally                                       |
+| Command             | Description                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm build`        | Build the library with tsdown, dual CJS/ESM                                                                                                                        |
+| `pnpm build:watch`  | Build in watch mode                                                                                                                                                |
+| `pnpm typecheck`    | Type-check the library, the tests and the examples                                                                                                                 |
+| `pnpm lint`         | Lint with oxlint, type-aware rules included                                                                                                                        |
+| `pnpm lint:fix`     | Lint and apply fixes                                                                                                                                               |
+| `pnpm lint:md`      | Lint markdown structure with markdownlint                                                                                                                          |
+| `pnpm format`       | Format source and docs with oxfmt                                                                                                                                  |
+| `pnpm format:check` | Check formatting without writing                                                                                                                                   |
+| `pnpm test`         | Run unit and integration tests in parallel                                                                                                                         |
+| `pnpm test:watch`   | Run tests in watch mode                                                                                                                                            |
+| `pnpm test:cov`     | Run tests with coverage                                                                                                                                            |
+| `pnpm bench`        | Run the benchmark harness                                                                                                                                          |
+| `pnpm docs:api`     | Regenerate the TypeDoc API reference                                                                                                                               |
+| `pnpm docs:dev`     | Regenerate the API reference, then start the Docusaurus dev server                                                                                                 |
+| `pnpm docs:build`   | Regenerate the API reference, then build the site; only this full build renders version and default tokens in the markdown copies, `robots.txt` and `security.txt` |
+| `pnpm docs:serve`   | Serve the built site locally                                                                                                                                       |
 
 See [Testing](/docs/development/testing) for detailed test conventions and setup.
 

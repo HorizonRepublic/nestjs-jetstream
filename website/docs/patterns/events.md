@@ -100,11 +100,11 @@ Delivery is at-least-once with explicit acks:
 | Payload cannot be decoded             | Dead-lettered at once (retrying cannot fix it), or `term` when dead-lettering is off |
 | No handler for the subject            | Dead-lettered at once, or `term` when dead-lettering is off                          |
 
-By default a message gets five attempts (`max_deliver: 5`), with redeliveries 2 s, 10 s, 30 s and 60 s after each failure, about 100 s in all. The delay is applied by the client through `nak(delay)`, so `ack_wait` keeps its full value and a slow handler is not redelivered while it still runs. Change the curve with `events.retry` (see [module configuration](/docs/reference/module-configuration#retry)).
+By default a message gets {{defaults.consumer.maxDeliver}} attempts (`max_deliver: {{defaults.consumer.maxDeliver}}`), with redeliveries {{defaults.retry.curve}} after each failure, {{defaults.retry.span}} in all. The delay is applied by the client through `nak(delay)`, so `ack_wait` keeps its full value and a slow handler is not redelivered while it still runs. Change the curve with `events.retry` (see [module configuration](/docs/reference/module-configuration#retry)).
 
 <RetryTimeline>
 
-A failing handler gets five attempts. After each of the first four failures the message is nak'ed and redelivered 2 s, 10 s, 30 s and 60 s later, about 100 s in all. When the fifth attempt also throws, `max_deliver` is reached: the message is dead-lettered (to the DLQ stream, on by default, and to `onDeadLetter` if set) and then terminated with `msg.term()`.
+By default a failing handler gets {{defaults.consumer.maxDeliver}} attempts. After each failure but the last, the message is nak'ed and redelivered {{defaults.retry.curve}} later, {{defaults.retry.span}} in all. When the last attempt also throws, `max_deliver` is reached: the message is dead-lettered (to the DLQ stream, on by default, and to `onDeadLetter` if set) and then terminated with `msg.term()`.
 
 </RetryTimeline>
 

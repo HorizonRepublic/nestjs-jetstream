@@ -81,7 +81,7 @@ Sync `decode` throughput on the library's codec bench. Buckets are the serialize
 
 ### Installation
 
-`msgpackr` is an **optional** peer dependency (`^1.11.0 || ^2.0.0`):
+`msgpackr` is an **optional** peer dependency (`{{peer.msgpackr}}`):
 
 ```bash npm2yarn
 npm install msgpackr

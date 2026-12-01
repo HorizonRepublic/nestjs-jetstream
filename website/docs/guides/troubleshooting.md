@@ -100,7 +100,7 @@ nats consumer info <stream> <consumer> | grep "Num Pending"
 
 ### `RPC timeout` errors
 
-The caller gets an `rpc.timeout` error when no response arrives in time. The default is 30 s in Core mode and 3 min in JetStream mode, and the deadline also covers waiting for the connection.
+The caller gets an `rpc.timeout` error when no response arrives in time. The default is {{defaults.rpc.core}} in Core mode and {{defaults.rpc.jetstream}} in JetStream mode, and the deadline also covers waiting for the connection.
 
 **Causes:**
 
@@ -139,7 +139,7 @@ A message arrived on a subject with no registered handler. An event in that stat
 
 ### Dead letters are missing
 
-The DLQ stream is on by default and catches workqueue and broadcast events that exhaust `max_deliver` (default 5), plus events with no handler or an undecodable payload. Check what applies:
+The DLQ stream is on by default and catches workqueue and broadcast events that exhaust `max_deliver` (default {{defaults.consumer.maxDeliver}}), plus events with no handler or an undecodable payload. Check what applies:
 
 1. **`dlq: false`?** Then only the `onDeadLetter` callback, if any, sees dead letters.
 2. **Global `provisioning.management: Manual`?** The implicit DLQ stays off. Configure `dlq` to [bind an external stream](/docs/guides/external-infrastructure#external-dlq).
@@ -174,7 +174,7 @@ The transport only publishes handler metadata when the handler has a `meta` fiel
 
 NATS KV buckets have immutable config for some fields (`replicas`, `ttl`). If you change these in `forRoot()` after the bucket already exists, startup fails.
 
-**Fix:** Delete your configured metadata bucket. The default name is `handler_registry`, so substitute your own if you overrode `metadata.bucket` in `forRoot()`. Entries are re-published on the next startup, which makes the delete safe.
+**Fix:** Delete your configured metadata bucket. The default name is `{{defaults.metadata.bucket}}`, so substitute your own if you overrode `metadata.bucket` in `forRoot()`. Entries are re-published on the next startup, which makes the delete safe.
 
 ```bash
 # Replace `handler_registry` with your metadata.bucket value if you overrode it
@@ -199,7 +199,7 @@ nats stream ls | grep migration_backup
 
 ### Startup waits on "another instance is migrating it"
 
-A pod that finds a `{stream}__migration_backup` waits before provisioning that stream. While the migrating pod's heartbeat keeps changing it waits for as long as the migration takes; once the heartbeat has stood still for 30 seconds, it takes the migration over and finishes it. A backup left by a release before 3.1 carries no heartbeat and is taken over 90 seconds after it was created. See [the lock](/docs/guides/stream-migration#backup-stream-as-a-distributed-lock).
+A pod that finds a `{stream}__migration_backup` waits before provisioning that stream. While the migrating pod's heartbeat keeps changing it waits for as long as the migration takes; once the heartbeat has stood still for {{defaults.migration.takeover}}, it takes the migration over and finishes it. A backup left by a release before 3.1 carries no heartbeat and is taken over {{defaults.migration.legacyGrace}} after it was created. See [the lock](/docs/guides/stream-migration#backup-stream-as-a-distributed-lock).
 
 ### Publisher errors during rolling update
 

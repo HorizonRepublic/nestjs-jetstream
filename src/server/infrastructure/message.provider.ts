@@ -39,7 +39,13 @@ import { minimalSubjectFilters } from './subject-utils';
  * How often a broadcast consumer's position is re-read, so a recreated durable
  * resumes close to where the vanished one stopped instead of replaying history.
  */
-const POSITION_REFRESH_MS = 10_000;
+export const POSITION_REFRESH_MS = 10_000;
+
+/** First restart delay of a self-healing consumer flow; it doubles per failure. */
+export const SELF_HEAL_BASE_DELAY_MS = 100;
+
+/** Longest restart delay of a self-healing consumer flow. */
+export const SELF_HEAL_MAX_DELAY_MS = 30_000;
 
 /** The consumer a flow consumes from, as last read from the server. */
 interface FlowPosition {
@@ -450,7 +456,10 @@ export class MessageProvider {
       repeat({
         delay: () => {
           markDown();
-          const delay = Math.min(100 * Math.pow(2, backoffLevel), 30_000);
+          const delay = Math.min(
+            SELF_HEAL_BASE_DELAY_MS * 2 ** backoffLevel,
+            SELF_HEAL_MAX_DELAY_MS,
+          );
 
           this.logger.warn(`Consumer ${label} stream ended, restarting in ${delay}ms...`);
 
