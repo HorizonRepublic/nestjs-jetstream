@@ -7,9 +7,6 @@ import type { AckExtension, AckExtensionTarget } from './ack-extension.types';
 /** Default ack extension interval fallback when ack_wait is unknown (ms). */
 const DEFAULT_ACK_EXTENSION_INTERVAL = 5_000;
 
-/** Minimum ack extension interval to prevent excessive msg.working() calls (ms). */
-const MIN_ACK_EXTENSION_INTERVAL = 500;
-
 /**
  * How long a single message may be kept alive by extension unless
  * `ackExtension.maxDuration` says otherwise. A hung handler would otherwise
@@ -19,11 +16,11 @@ export const DEFAULT_MAX_ACK_EXTENSION_MS = 300_000;
 
 const logger = new Logger('Jetstream:AckExtension');
 
-/** Half of ack_wait, so the extension fires well before the deadline. */
+/** Half of ack_wait, so the extension fires well before the deadline, even for a sub-second ack_wait. */
 const intervalFromAckWait = (ackWaitNanos: number | undefined): number => {
   if (!ackWaitNanos) return DEFAULT_ACK_EXTENSION_INTERVAL;
 
-  return Math.max(Math.floor(ackWaitNanos / 1_000_000 / 2), MIN_ACK_EXTENSION_INTERVAL);
+  return Math.max(Math.floor(ackWaitNanos / 1_000_000 / 2), 1);
 };
 
 const isPositive = (value: number): boolean => !Number.isNaN(value) && value > 0;
@@ -38,9 +35,12 @@ export const explicitAckExtensionInterval = (
   return undefined;
 };
 
-/** An interval reaching ack_wait lets the server redeliver first; half of ack_wait stays ahead. */
+/**
+ * Past half of ack_wait, timer lateness and the working() round trip can let the
+ * server redeliver first; half of ack_wait keeps the extension well ahead.
+ */
 const fitToAckWait = (intervalMs: number, ackWaitNanos: number | undefined): number =>
-  ackWaitNanos && intervalMs >= ackWaitNanos / 1_000_000
+  ackWaitNanos && intervalMs > ackWaitNanos / 2_000_000
     ? intervalFromAckWait(ackWaitNanos)
     : intervalMs;
 
