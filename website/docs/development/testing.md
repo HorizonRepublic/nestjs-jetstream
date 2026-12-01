@@ -34,7 +34,7 @@ This library handles real-time message delivery, consumer lifecycle, and self-he
 ## Prerequisites
 
 - **Docker**: Testcontainers starts NATS containers automatically. No manual `docker compose up` needed for tests.
-- **Node.js >= 22** and **pnpm**
+- **Node.js >= 22.22** and **pnpm**
 
 ## Test Commands
 
@@ -64,7 +64,7 @@ Unit tests mock all external dependencies and test individual classes/functions 
 - **Location:** `test/**/*.spec.ts`
 - **Timeout:** 30 seconds per test (60s for self-healing scenarios)
 - **Parallelism:** Enabled: each suite starts its own NATS container
-- **Container image:** `nats:2.15.1` with JetStream and persistent store
+- **Container image:** `nats:2.15.3` with JetStream and persistent store
 
 Integration tests verify end-to-end behavior: stream/consumer provisioning, message delivery, RPC round-trips, broadcast fan-out, ordered delivery, dead-letter handling, graceful shutdown, and self-healing recovery.
 

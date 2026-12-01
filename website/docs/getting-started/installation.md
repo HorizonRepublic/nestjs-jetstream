@@ -44,17 +44,21 @@ Optional, install only for the feature that needs it:
 - **TypeScript** >= 5.7 (required by `@nats-io/*` v3 typed array generics), with `moduleResolution` set to `node16`, `nodenext` or `bundler`: the `@nats-io/*` v3 type declarations do not resolve under the legacy `node10` setting
 - **NATS Server** >= 2.10 with JetStream enabled; some features need a newer server, see below
 
+### ES modules and CommonJS
+
+The package ships an ES module and a CommonJS build, and so do the `@nats-io/*` packages it depends on. Load everything the same way within one application: `import` throughout, or `require` throughout, which is what a NestJS project compiled to CommonJS does. Mixing the two loads two copies of the transport and of the NATS client, and `instanceof` checks against NATS classes such as `JetStreamApiError` fail for objects created by the other copy.
+
 ## Compatibility
 
 What the CI workflow runs on every pull request and every push to `main`:
 
-| Component   | Supported range                | Verified in CI                                                                                                                                                         |
-| ----------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NestJS 12   | `^12.0.0`                      | Lint, type check and the full unit and integration suite with coverage, against NestJS 12.3, the release the repository develops on                                    |
-| NestJS 11   | `^11.0.0`                      | Type check, build, loading the built package as CommonJS and as ES module, and the full unit and integration suite                                                     |
-| NestJS 10   | `^10.2.0`                      | Same as NestJS 11, against the latest 10.x; the `10.2.0` floor is not run separately                                                                                   |
-| Node.js     | `>= 22.0.0` (`engines`)        | Every job runs on Node.js 26; Node.js 22 and 24 are within `engines` but not run in CI                                                                                 |
-| NATS Server | `>= 2.10`, see the table below | Integration suites start `nats:2.15.1` per suite through Testcontainers, including a three-node cluster; version gates are checked against 2.10, 2.11 and 2.12 servers |
+| Component   | Supported range                | Verified in CI                                                                                                                                                                     |
+| ----------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NestJS 12   | `^12.0.0`                      | Lint, type check and the full unit and integration suite with coverage, against NestJS 12.6, the release the repository develops on                                                |
+| NestJS 11   | `^11.0.0`                      | Type check, build, loading the built package as CommonJS and as ES module, and the full unit and integration suite                                                                 |
+| NestJS 10   | `^10.2.0`                      | Same as NestJS 11, against the latest 10.x; the `10.2.0` floor is not run separately                                                                                               |
+| Node.js     | `>= 22.0.0` (`engines`)        | Lint, type check and the full suite with coverage on Node.js 26; build, loading the built package as CommonJS and as ES module, and the full suite on the latest Node.js 22 and 24 |
+| NATS Server | `>= 2.10`, see the table below | Integration suites start `nats:2.15.3` per suite through Testcontainers, including a three-node cluster; version gates are checked against 2.10, 2.11 and 2.12 servers             |
 
 What each release changed is in the [release notes](/docs/reference/release-notes), and what to do when upgrading between versions is in the [upgrading guide](/docs/reference/upgrading).
 

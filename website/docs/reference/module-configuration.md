@@ -476,6 +476,45 @@ connectionOptions: {
 }
 ```
 
+### First connection
+
+Without `waitOnFirstConnect`, the first connect fails as soon as no configured server answers, and a [critical connection](/docs/guides/multi-connection) fails startup. `waitOnFirstConnect: true` keeps dialing until a server answers, so the service waits for NATS indefinitely. A function decides after every failed dial instead: it receives the dialed `server`, the `error` and the number of failed `attempts`, and returns `true` to keep dialing. `reconnectTimeWait` paces the dials.
+
+```typescript
+connectionOptions: {
+  // Wait about a minute for NATS at boot, then fail startup
+  waitOnFirstConnect: ({ attempts }) => attempts < 30,
+  reconnectTimeWait: 2_000,
+}
+```
+
+### Async authenticator
+
+An `authenticator` may return a promise, for credentials fetched or signed at connect time. nats.js marks this as experimental. The second argument is an `AbortSignal` that aborts when the connection attempt is abandoned, so a pending fetch can be cancelled.
+
+```typescript
+connectionOptions: {
+  // fetchNatsToken is your own credential source
+  authenticator: async (_nonce, signal) => ({ auth_token: await fetchNatsToken(signal) }),
+}
+```
+
+The promise must resolve within the server's `auth_timeout` (2 seconds by default). When the server rejects a reconnect while the promise is still pending, the transport logs a warning with the server and how long the authenticator had been pending, and the server's authorization error follows as a `TransportEvent.Error`.
+
+### Protocol debugging
+
+`debug: true` prints every protocol frame, credentials and payloads included. A function receives each frame instead, so it can redact before logging:
+
+```typescript
+connectionOptions: {
+  debug: (direction, frame) => {
+    const text = new TextDecoder().decode(frame).replace(/"pass":"[^"]*"/, '"pass":"***"');
+
+    logger.debug(`${direction} ${text}`);
+  },
+}
+```
+
 ## Publisher-only mode
 
 `publisherOnly: true` skips all consumer infrastructure, for API gateways and other services that only publish:
