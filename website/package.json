@@ -33,7 +33,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "pagefind": "^1.6.0",
-    "wrangler": "^4.169.1"
+    "wrangler": "^4.171.0"
   },
   "engines": {
     "node": ">= 22.22.0"
