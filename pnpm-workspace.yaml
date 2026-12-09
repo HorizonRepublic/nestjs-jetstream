@@ -15,7 +15,7 @@ allowBuilds:
 # Security floors for transitive deps (Dependabot advisories). Drop an entry
 # once the parent chain resolves a patched version on its own.
 overrides:
-  vite: ^8.4.1
+  vite: ^8.4.2
   'tinypool@<2.1.2': ^2.2.0
   'minimatch@>=7.0.0 <11.0.1': ^11.0.11
   'glob@>=9.0.0 <14.0.6': ^15.0.2
