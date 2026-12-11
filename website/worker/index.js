@@ -66,6 +66,9 @@ const prefersMarkdown = (accept) => {
   return markdown !== -1 && (html === -1 || markdown < html);
 };
 
+/** Points a Markdown copy at its HTML page, so search engines index only the page. */
+const canonicalLink = (pathname) => `<${SITE}${pathname.replace(/\.md$/, '').replace(/\/$/, '')}>; rel="canonical"`;
+
 const docsPage = async (request, env, url) => {
   if (!url.pathname.endsWith('.md') && prefersMarkdown(request.headers.get('Accept'))) {
     const markdown = await env.ASSETS.fetch(new URL(`${url.pathname.replace(/\/$/, '')}.md`, url));
@@ -75,6 +78,7 @@ const docsPage = async (request, env, url) => {
 
       response.headers.set('Content-Type', 'text/markdown; charset=utf-8');
       response.headers.set('Vary', 'Accept');
+      response.headers.set('Link', canonicalLink(url.pathname));
 
       return response;
     }
@@ -84,6 +88,8 @@ const docsPage = async (request, env, url) => {
   const response = new Response(page.body, page);
 
   response.headers.append('Vary', 'Accept');
+
+  if (page.ok && url.pathname.endsWith('.md')) response.headers.set('Link', canonicalLink(url.pathname));
 
   return response;
 };
