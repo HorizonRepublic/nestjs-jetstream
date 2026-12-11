@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.3.1](https://github.com/HorizonRepublic/nestjs-jetstream/compare/nestjs-jetstream-v3.3.0...nestjs-jetstream-v3.3.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **docs:** point Markdown copies at their HTML page with a canonical header ([d0c7709](https://github.com/HorizonRepublic/nestjs-jetstream/commit/d0c7709bda804b5fc0bd90774df28d68517b1abe))
+* **docs:** serve the docs Worker only on the custom domain ([d0c7709](https://github.com/HorizonRepublic/nestjs-jetstream/commit/d0c7709bda804b5fc0bd90774df28d68517b1abe))
+
 ## [3.3.0](https://github.com/HorizonRepublic/nestjs-jetstream/compare/nestjs-jetstream-v3.2.0...nestjs-jetstream-v3.3.0) (2026-12-01)
 
 
