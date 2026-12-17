@@ -30,7 +30,7 @@
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
     "@resvg/resvg-js": "2.6.2",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "pagefind": "^1.6.0",
     "wrangler": "^4.173.1"
